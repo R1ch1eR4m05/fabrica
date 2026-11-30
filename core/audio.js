@@ -67,6 +67,16 @@ export function musicaDeBiblioteca(estiloId, dirProyecto, ambiente) {
   return null;
 }
 
+// la pista seguida N veces en un solo archivo (WAV, sin -stream_loop), recortada a la duración del video
+async function repetirPista(archivo, veces, D, tmp) {
+  fs.mkdirSync(tmp, { recursive: true });
+  const lista = path.join(tmp, "musica-lista.txt"), sal = path.join(tmp, "musica-repetida.wav");
+  const linea = `file '${path.resolve(archivo).replace(/\\/g, "/").replace(/'/g, "'\\''")}'`;
+  fs.writeFileSync(lista, Array(veces).fill(linea).join("\n") + "\n");
+  await ffmpeg(["-f", "concat", "-safe", "0", "-i", lista, "-t", (D + 1).toFixed(2), "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", sal]);
+  return sal;
+}
+
 export async function mezclar({ estilo, guion, tiempos, voz, salida, tmp, dirProyecto, sugerida, opciones = {} }) {
   fs.mkdirSync(tmp, { recursive: true });
   const s = estilo.sonido || {};
@@ -89,9 +99,13 @@ export async function mezclar({ estilo, guion, tiempos, voz, salida, tmp, dirPro
   else if (s.ambiente) amb = path.join(DIR_ESTILOS, estilo.id, s.ambiente); // archivo de música del estilo
   if (amb && fs.existsSync(amb)) {
     // bucle FINITO: con "-stream_loop -1" el ffmpeg de npm se queda colgado en "Preparando el audio"
+    // 30 nov 2026: también con un número fijo de vueltas el ffmpeg de Windows se quedaba colgado al terminar en los
+    // videos largos (la mezcla salía completa, pero el proceso no cerraba y el render no pasaba de "Preparando el audio").
+    // Ahora la pista se repite ANTES, en un archivo aparte (concat sin -stream_loop), y la mezcla la toma tal cual.
     let veces = 0;
     try { const da = await duracion(amb); if (da > 0 && da < D) veces = Math.ceil(D / da); } catch {}
-    entradas.push(...(veces ? ["-stream_loop", String(veces)] : []), "-i", amb);
+    if (veces > 1) amb = await repetirPista(amb, veces, D, tmp);
+    entradas.push("-i", amb);
     const vol = duck ? (guion.volumenMusica ?? 0.85) : (propia || deBiblioteca) ? (tiempos.sinVoz ? s.volumenMusicaSinVoz ?? 0.9 : s.volumenMusica ?? 0.16) : ((tiempos.sinVoz ? s.volumenSinVoz : null) ?? s.volumenAmbiente ?? 0.35);
     // las pistas reales vienen a volúmenes muy distintos (de -7 a -18 LUFS): se igualan antes de bajarlas
     const iguala = propia || deBiblioteca ? "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000," : "";
@@ -147,6 +161,6 @@ export async function mezclar({ estilo, guion, tiempos, voz, salida, tmp, dirPro
 
   // ráfaga: la mezcla se lleva a -14 LUFS (como los videos de marca; antes salía ~-21 y el QA la rechazaba)
   filtros.push(`${etiquetas.join("")}amix=inputs=${etiquetas.length}:normalize=0:duration=first,${duck ? "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000," : ""}alimiter=limit=0.95[out]`);
-  await ffmpeg([...entradas, "-filter_complex", filtros.join(";"), "-map", "[out]", "-ac", "2", "-ar", String(SR), "-c:a", "aac", "-b:a", "192k", salida]);
+  await ffmpeg([...entradas, "-filter_complex", filtros.join(";"), "-map", "[out]", "-ac", "2", "-ar", String(SR), "-c:a", "aac", "-b:a", "192k", "-t", D.toFixed(2), salida]);
   return salida;
 }
