@@ -277,6 +277,23 @@ function renglones(texto, n) {
   return out;
 }
 
+// gancho en 1-3 renglones parejos: 1 si cabe en ~16 letras; si no, el reparto en 2 (o 3) con el renglón más largo más corto
+function renglonesParejos(texto) {
+  const ws = String(texto).split(/\s+/).filter(Boolean), L = (a) => a.join(" ").length;
+  if (L(ws) <= 16 || ws.length < 2) return [ws.join(" ")];
+  // un renglón no debe acabar en artículo/preposición («ASÍ NACIÓ EL / MITO…»): castigo para que se vaya al siguiente
+  const DEBIL = /^(EL|LA|LOS|LAS|LO|UN|UNA|UNOS|DE|DEL|AL|A|EN|Y|E|O|QUE|POR|PARA|CON|SIN|SU|SUS|TU|TUS|MI|MIS|SE|NO|ES)$/;
+  const costo = (r) => Math.max(...r.map(L)) + r.slice(0, -1).filter((x) => DEBIL.test(x.at(-1))).length * 8;
+  let mejor = null;
+  for (let i = 1; i < ws.length; i++) { const r = [ws.slice(0, i), ws.slice(i)], c = costo(r); if (!mejor || c < mejor.c) mejor = { r, c, m: Math.max(...r.map(L)) }; }
+  if (mejor.m > 20 && ws.length >= 3) {
+    for (let i = 1; i < ws.length - 1; i++) for (let j = i + 1; j < ws.length; j++) {
+      const r = [ws.slice(0, i), ws.slice(i, j), ws.slice(j)], c = costo(r); if (c < mejor.c) mejor = { r, c, m: Math.max(...r.map(L)) };
+    }
+  }
+  return mejor.r.map((x) => x.join(" "));
+}
+
 // grupos de 1-3 palabras que caben en un renglón del área útil (Zack: pocas palabras, grandes, cambiando rápido)
 function grupos(palabras, maxLetras = 14) {
   const out = []; let cur = [];
@@ -302,7 +319,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Gancho,Montserrat ExtraBold,${tamGancho},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,7,3,8,0,0,0,1
+Style: Gancho,Montserrat ExtraBold,${tamGancho},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,9,4,8,0,0,0,1
 Style: Sub,Montserrat ExtraBold,${tamSub},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,7,3,2,0,0,0,1
 
 [Events]
@@ -314,11 +331,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   const finGancho = Math.min(op.finGancho ?? 3, tiempos.duracion || 3);
   if (gancho) {
     // *palabra* = palabra clave en color de acento (se cuenta sin los asteriscos para partir renglones)
-    const marcadas = new Set([...gancho.matchAll(/\*([^*]+)\*/g)].flatMap((m) => m[1].toUpperCase().split(/\s+/)));
-    const lineas = renglones(gancho.replace(/\*/g, "").toUpperCase(), 14).slice(0, 3)
-      .map((l) => l.split(" ").map((w) => (marcadas.has(w) ? `{\\c${colorASS(acento)}}${esc(w)}{\\c&H00FFFFFF&}` : esc(w))).join(" "));
-    const txt = lineas.join("\\N");
-    ev.push(`Dialogue: 1,${tc(0)},${tc(finGancho)},Gancho,,0,0,0,,{\\an8\\pos(${CX},${AREA.y0 + 30})\\fscx72\\fscy72\\t(0,160,\\fscx106\\fscy106)\\t(160,260,\\fscx100\\fscy100)\\fad(0,220)}${txt}`);
+    const marcadas = new Set([...gancho.matchAll(/\*([^*]+)\*/g)].flatMap((m) => m[1].toUpperCase().split(/\s+/).map((w) => w.replace(/^[¿¡"«(]+|[.,;:!?…"»)]+$/g, ""))));
+    // 30 nov 2026 (Richie: «muy espaciado»): renglones parejos (sin palabras sueltas tipo «EL» al final), letra lo más grande
+    // que quepa en el área útil y renglones pegados (interlineado 0.98, cada renglón es su propio evento: ASS no deja ajustarlo)
+    const lineas = renglonesParejos(gancho.replace(/\*/g, "").toUpperCase());
+    const largo = Math.max(...lineas.map((l) => l.length));
+    const fs = Math.round(Math.max(84, Math.min(op.tamGancho || 128, (AREA.x1 - AREA.x0 - 40) / (0.40 * largo))));
+    const paso = Math.round(fs * 0.98);
+    lineas.forEach((l, i) => {
+      const txt = l.split(" ").map((w) => (marcadas.has(w) || marcadas.has(w.replace(/^[¿¡"«(]+|[.,;:!?…"»)]+$/g, "")) ? `{\\c${colorASS(acento)}}${esc(w)}{\\c&H00FFFFFF&}` : esc(w))).join(" ");
+      ev.push(`Dialogue: 1,${tc(0)},${tc(finGancho)},Gancho,,0,0,0,,{\\an8\\pos(${CX},${AREA.y0 + 24 + i * paso})\\fs${fs}\\fscx72\\fscy72\\t(0,160,\\fscx106\\fscy106)\\t(160,260,\\fscx100\\fscy100)\\fad(0,220)}${txt}`);
+    });
   }
   // subtítulos: cada grupo se ve mientras se dice; la palabra que suena va en color de acento y un poco más grande
   const palabras = (tiempos.escenas || []).flatMap((e) => e.palabras || []).filter((p) => String(p.w).trim());
