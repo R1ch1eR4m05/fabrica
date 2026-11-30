@@ -307,8 +307,9 @@ async def _adjuntar(page, ruta: str) -> None:
         buscar = pop.locator("input.search-input, input[type='text']").first
         if await buscar.count() > 0:
             await buscar.fill("")
+        # 29 nov 2026: el botón ahora dice «Subir contenido multimedia» (icono "upload"); se busca por texto o por icono
         subir = pop.locator('button, [role="button"]').filter(
-            has_text=re.compile(r"(Cargar contenido multimedia|Cargar medios|Subir archivo multimedia|Upload media|Subir imagen)", re.I)).first
+            has_text=re.compile(r"(Subir contenido multimedia|Cargar contenido multimedia|Cargar medios|Subir archivo multimedia|Upload media|Subir imagen|^\s*upload)", re.I)).first
         async with page.expect_file_chooser(timeout=8_000) as fc:
             await subir.click(force=True)
         await (await fc.value).set_files(copia)
