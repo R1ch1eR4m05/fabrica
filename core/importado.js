@@ -357,12 +357,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   }
   // subtítulos: cada grupo se ve mientras se dice; la palabra que suena va en color de acento y un poco más grande
   const palabras = (tiempos.escenas || []).flatMap((e) => e.palabras || []).filter((p) => String(p.w).trim());
+  // 30 nov 2026 (Richie: «se ve mucho texto»): un solo texto a la vez. Mientras está el gancho no hay subtítulos;
+  // empiezan cuando el gancho se va (lo que se dice antes lo cubre el gancho). Sin gancho, salen desde el inicio.
+  const desde = gancho ? finGancho : 0;
   const y = AREA.y1 - 40; // base del renglón: justo arriba de la zona de usuario/descripción
   const gs = grupos(palabras);
   for (const [k, gr] of gs.entries()) {
     const finGrupo = gs[k + 1] ? Math.min(gs[k + 1][0].t0, gr.at(-1).t1 + 0.6) : gr.at(-1).t1 + 0.5;
     for (const [j, p] of gr.entries()) {
-      const ini = j === 0 ? p.t0 : p.t0, fin = gr[j + 1] ? gr[j + 1].t0 : finGrupo;
+      const ini = Math.max(p.t0, desde), fin = gr[j + 1] ? gr[j + 1].t0 : finGrupo;
       if (fin - ini < 0.02) continue;
       const texto = gr.map((q, i) => (i === j ? `{\\c${colorASS(acento)}\\fscx112\\fscy112}${esc(q.w).toUpperCase()}{\\c&H00FFFFFF&\\fscx100\\fscy100}` : esc(q.w).toUpperCase())).join(" ");
       const pop = j === 0 ? "\\fscx88\\fscy88\\t(0,90,\\fscx100\\fscy100)" : "";
