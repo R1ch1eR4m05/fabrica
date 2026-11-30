@@ -91,7 +91,48 @@ function estimar(texto, D) {
   return ws.map((w, j) => ({ w, t0: a + j * paso, t1: a + (j + 1) * paso - 0.03 }));
 }
 
+// ElevenLabs Speech to Text con el error real (la de wan.js se lo traga: así no se sabía por qué fallaba)
+async function transcribirEleven(audio) {
+  const { CFG } = await import("./config.js");
+  if (!CFG.elevenKey) return { error: "falta ELEVENLABS_API_KEY en el .env" };
+  try {
+    const fd = new FormData();
+    fd.append("model_id", "scribe_v1"); fd.append("language_code", "spa");
+    fd.append("file", new Blob([fs.readFileSync(audio)], { type: "audio/mpeg" }), "voz.mp3");
+    const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": CFG.elevenKey }, body: fd, signal: AbortSignal.timeout(180000) });
+    const t = await r.text();
+    if (!r.ok) {
+      const permiso = /permission|speech_to_text/i.test(t) || r.status === 401;
+      return { error: `ElevenLabs respondió ${r.status}${permiso ? " (tu llave no tiene permiso de Speech to Text: en elevenlabs.io → Developers → API Keys, edita la llave y activa «Speech to Text»)" : ""}: ${t.slice(0, 160)}` };
+    }
+    const j = JSON.parse(t);
+    const ws = (j.words || []).filter((w) => w.type === "word" && String(w.text).trim()).map((w) => ({ w: String(w.text).trim(), t0: +w.start, t1: +w.end }));
+    return ws.length ? { palabras: ws } : { error: "ElevenLabs no encontró palabras (¿el video trae narración?)" };
+  } catch (e) { return { error: `ElevenLabs: ${e.message}` }; }
+}
+
+// respaldo: Gemini escucha el audio y devuelve cada palabra con su tiempo (aprox., ±0.2 s)
+async function transcribirGemini(audio, D) {
+  const { CFG } = await import("./config.js");
+  if (!CFG.geminiKey) return { error: "sin GEMINI_API_KEY" };
+  try {
+    const { gemini, jsonDe } = await import("./llm.js");
+    const datos = fs.readFileSync(audio).toString("base64");
+    const r = await gemini("Transcribes narraciones en español palabra por palabra con su tiempo exacto en segundos. Devuelve SOLO JSON.",
+      [{ type: "image", source: { media_type: "audio/mp3", data: datos } },
+       { type: "text", text: `Transcribe esta narración (dura ${D.toFixed(1)} s) palabra por palabra, con la puntuación pegada a cada palabra. JSON: {"palabras":[{"w":"palabra","t0":0.00,"t1":0.31}]}` }]);
+    const j = jsonDe(r.texto);
+    const ws = (j.palabras || []).filter((x) => String(x.w || "").trim()).map((x) => ({ w: String(x.w).trim(), t0: Math.max(0, +x.t0 || 0), t1: Math.min(D, +x.t1 || 0) })).filter((x) => x.t1 > x.t0);
+    return ws.length > 5 ? { palabras: ws } : { error: "Gemini no devolvió las palabras" };
+  } catch (e) { return { error: `Gemini: ${e.message.slice(0, 160)}` }; }
+}
+
 export async function prepararImportado(id, avisar = () => {}) {
+  try { return await prepararImportadoX(id, avisar); }
+  catch (e) { const p = leer(id, "proyecto.json"); if (p) { p.errorVoz = e.message; guardar(id, "proyecto.json", p); } throw e; }
+}
+
+async function prepararImportadoX(id, avisar = () => {}) {
   const fuente = await bajar(id, avisar);
   const dir = dirProyecto(id), voz = path.join(dir, "voz.mp3");
   avisar({ paso: "voz", progreso: 0.3, msg: "Sacando el audio de la narración…" });
@@ -99,15 +140,19 @@ export async function prepararImportado(id, avisar = () => {}) {
   const D = await duracion(fuente);
   const g = leer(id, "guion.json") || {};
   let palabras = Array.isArray(g.palabras) && g.palabras.length ? g.palabras : null, origen = "guion";
+  const fallas = [];
   if (!palabras) {
     avisar({ paso: "voz", progreso: 0.5, msg: "Transcribiendo la narración (ElevenLabs) para los subtítulos…" });
-    const { transcribir } = await import("./wan.js");
-    palabras = await transcribir(voz); origen = "elevenlabs";
+    const r = await transcribirEleven(voz); palabras = r.palabras; origen = "elevenlabs"; if (r.error) fallas.push(r.error);
+  }
+  if (!palabras?.length) {
+    avisar({ paso: "voz", progreso: 0.6, msg: "ElevenLabs no transcribió: pruebo con Gemini…" });
+    const r = await transcribirGemini(voz, D); palabras = r.palabras; origen = "gemini"; if (r.error) fallas.push(r.error);
   }
   if (!palabras?.length) {
     const texto = (g.escenas || []).map((e) => e.voz || e.texto).join(" ");
     palabras = estimar(texto, D); origen = "estimadas";
-    if (!palabras.length) throw new Error("No pude sacar las palabras: falta ELEVENLABS_API_KEY (Speech to Text) o pon el texto de la narración en guion.json → escenas.");
+    if (!palabras.length) throw new Error(`No pude transcribir la narración. ${fallas.join(" · ")}`);
   }
   // el guion se arma (o se completa) con lo que dice la narración: una escena por oración. El gancho no se toca.
   const ors = oraciones(palabras);
@@ -124,6 +169,7 @@ export async function prepararImportado(id, avisar = () => {}) {
     try { avisar({ paso: "voz", progreso: 0.9, msg: "Escribiendo el gancho y los títulos…" }); Object.assign(nuevo, await escribirConIA(id)); } catch (e) { if (e.message !== "SIN_IA") console.warn("Gancho con IA:", e.message); }
   }
   marcar(id, "guion", nuevo.gancho ? "listo" : "pendiente");
+  { const p2 = leer(id, "proyecto.json"); if (p2?.errorVoz) { delete p2.errorVoz; guardar(id, "proyecto.json", p2); } }
   avisar({ paso: "voz", progreso: 1, msg: nuevo.gancho ? "Listo." : "Listo. Falta el gancho (título de 0-3 s): escríbelo en el guion o pídeselo a Claude Code." });
   return { duracion: D, palabras: palabras.length, origen, gancho: !!nuevo.gancho };
 }
@@ -141,6 +187,37 @@ export async function escribirConIA(id) {
   const nuevo = { ...leer(id, "guion.json"), gancho: String(j.gancho).trim(), subir: { ...(g.subir || {}), ...(j.subir || {}) }, ganchoPor: "ia" };
   guardar(id, "guion.json", nuevo);
   return { gancho: nuevo.gancho, subir: nuevo.subir };
+}
+
+// ---------------- «Copiar para Claude»: el mismo pedido de la IA, para pegarlo en el chat de Claude y pegar de vuelta su respuesta ----------------
+export function pedidoClaude(id) {
+  const g = leer(id, "guion.json") || {}, narr = (g.escenas || []).map((e) => e.voz || e.texto).join(" ");
+  if (!narr.trim()) throw new Error("Todavía no está la transcripción: espera a que termine de procesar (o dale «Rehacer»).");
+  const reglas = fs.readFileSync(path.join(RAIZ, "estilos", "trauma-zack", "GUION.md"), "utf8");
+  return `Escribe el gancho de pantalla y la publicación de este Short 3D de Trauma (desmiente un mito), en español de México.
+
+REGLAS (de la fábrica):
+${reglas}
+
+NARRACIÓN DEL VIDEO (transcrita):
+${narr}
+
+Usa solo lo que dice la narración; si algún dato te parece dudoso, dímelo aparte. Devuelve SOLO este JSON (sin texto antes ni después):
+{"gancho":"3-7 palabras con *palabra* clave","subir":{"titulos":["…","…","…"],"descripcion":"2-3 líneas que cierran con una pregunta del tema","hashtags":["#…","#…","#…"]}}`;
+}
+
+export async function respuestaClaude(id, texto) {
+  const { jsonDe } = await import("./llm.js");
+  let j; // el celular cambia las comillas por “curvas”: se enderezan si no se deja leer así
+  try { j = jsonDe(String(texto)); } catch { try { j = jsonDe(String(texto).replace(/[“”„«»]/g, '"')); } catch { throw new Error("No entendí la respuesta: pega el JSON completo que te dio Claude."); } }
+  const gancho = String(j.gancho || "").trim();
+  if (!gancho) throw new Error("La respuesta no trae «gancho». Pega el JSON completo que te dio Claude.");
+  const g = leer(id, "guion.json") || {};
+  guardar(id, "guion.json", { ...g, gancho, ganchoPor: "claude", subir: { ...(g.subir || {}), ...(j.subir || {}) } });
+  const c = path.join(dirProyecto(id), "copys.json"); // el copy se rehace con los títulos nuevos (salvo que lo hayas editado a mano)
+  try { if (fs.existsSync(c) && !JSON.parse(fs.readFileSync(c, "utf8")).editado) fs.rmSync(c); } catch {}
+  const p = leer(id, "proyecto.json"); p.estado = { ...(p.estado || {}), guion: "listo" }; guardar(id, "proyecto.json", p); // sin «desactualizar» la transcripción
+  return { gancho };
 }
 
 // ---------------- panel «Trauma · subir videos»: lista, descarga y limpieza ----------------
@@ -177,7 +254,9 @@ export function limpiarDescargados() {
 export function listaImportados(marca) {
   return listarProyectos().filter((p) => esImportado(p) && (!marca || p.nicho === marca)).map((p) => {
     const g = leer(p.id, "guion.json") || {}, dir = dirProyecto(p.id), hay = (f) => fs.existsSync(path.join(dir, f));
-    return { id: p.id, tema: p.idea, creado: p.creado, estado: p.estado, error: p.error || null, gancho: g.gancho || "", titulos: g.subir?.titulos || [], ganchoPor: g.ganchoPor || null,
+    const meta = hay("metadatos.json") ? leer(p.id, "metadatos.json") : null, copys = hay("copys.json") ? leer(p.id, "copys.json") : null;
+    return { id: p.id, tema: p.idea, creado: p.creado, estado: p.estado, error: p.errorVoz || p.error || null,
+      tituloRec: meta?.elegido || copys?.youtube?.titulo || "", copys: copys ? { instagram: copys.instagram || "", facebook: copys.facebook || "", tiktok: copys.tiktok || "", youtube: copys.youtube || {} } : null, gancho: g.gancho || "", titulos: g.subir?.titulos || [], ganchoPor: g.ganchoPor || null,
       transcripcion: (g.escenas || []).map((e) => e.voz || e.texto).join(" "), qa: p.qa?.estado || null,
       final: hay("final.mp4") ? `/proyectos/${encodeURIComponent(p.id)}/final.mp4` : null, portada: hay("portada.jpg") ? `/proyectos/${encodeURIComponent(p.id)}/portada.jpg` : null,
       tieneFuente: fs.existsSync(fuenteDe(p.id)), descargado: p.descargado || null,

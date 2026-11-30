@@ -241,7 +241,14 @@ async function api(req, res, partes) {
       return json(res, 200, { ok: true });
     }
     if (accion === "ia" && m === "POST") { try { await I.escribirConIA(id); encolar(id, "render", (av) => renderConQA(id, av, render)); return json(res, 200, { ok: true }); } catch (e) { return json(res, 400, { error: e.message === "SIN_IA" ? "No hay IA en el servidor (GEMINI_API_KEY): escríbelo tú o pídeselo a Claude Code." : e.message }); } }
-    if (accion === "rehacer" && m === "POST") { await hacerTodoProyecto(id); return json(res, 200, { ok: true }); }
+    if (accion === "rehacer" && m === "POST") { delete p.errorVoz; P.guardar(id, "proyecto.json", p); await hacerTodoProyecto(id); return json(res, 200, { ok: true }); }
+    if (accion === "pedido" && m === "GET") { try { return json(res, 200, { texto: I.pedidoClaude(id) }); } catch (e) { return json(res, 400, { error: e.message }); } }
+    if (accion === "respuesta" && m === "POST") { // lo que contestó Claude (chat) → gancho + títulos + descripción → video
+      const b = await cuerpo(req);
+      try { await I.respuestaClaude(id, b.texto || ""); } catch (e) { return json(res, 400, { error: e.message }); }
+      encolar(id, "render", (av) => renderConQA(id, av, render));
+      return json(res, 200, { ok: true });
+    }
     if (accion === "descargar" && m === "GET") { // descarga y marca: se borra todo en I.MIN_BORRAR minutos (se puede deshacer)
       const f = path.join(P.dirProyecto(id), "final.mp4");
       if (!fs.existsSync(f)) return json(res, 404, { error: "Todavía no está el video." });

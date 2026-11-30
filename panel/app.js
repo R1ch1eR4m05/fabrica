@@ -1522,7 +1522,7 @@ async function traumaVista() {
   let d; try { d = await api("/api/trauma"); } catch (e) { avisar(e.message, true); return; }
   const est = (x) => {
     const e = x.estado || {};
-    if (x.error || [e.voz, e.render].includes("error")) return `<span style="color:#f88">⚠️ ${h(x.error || "Error")}</span>`;
+    if (x.error || [e.voz, e.render].includes("error")) return `<span style="color:#f88">⚠️ ${h(x.error || "Error (dale «Rehacer»)")}</span>`;
     if (e.render === "listo" && x.final) return x.qa === "aprobado" ? "✅ Listo" : `✅ Listo <span class="estado">(QA: ${h(x.qa || "sin revisar")})</span>`;
     if ([e.voz, e.render].some((v) => v === "trabajando" || v === "en-fila")) return "⏳ Procesando…";
     if (e.voz === "listo" && !x.gancho) return "✍️ Falta el gancho";
@@ -1545,6 +1545,17 @@ async function traumaVista() {
           ${x.error || !x.final ? `<button class="btn peq" data-trrehacer="${h(x.id)}">Rehacer</button>` : ""}
           <button class="btn peq" data-trborrar="${h(x.id)}">Borrar</button>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn peq" data-trclaude="${h(x.id)}" ${x.transcripcion ? "" : "disabled title='Espera la transcripción'"}>📋 Copiar para Claude</button>
+        </div>
+        <details style="margin-top:6px" ${x.transcripcion && !x.gancho ? "open" : ""}><summary class="estado">Pegar la respuesta de Claude</summary>
+          <textarea data-trresp="${h(x.id)}" rows="4" style="width:100%" placeholder='{"gancho":"…","subir":{"titulos":[…],"descripcion":"…","hashtags":[…]}}'></textarea>
+          <button class="btn peq primario" data-trusar="${h(x.id)}">Usar la respuesta y sacar el video</button></details>
+        ${x.final && (x.tituloRec || x.copys) ? `<div style="margin-top:10px;border-top:1px solid #2a2d36;padding-top:8px">
+          ${x.tituloRec ? `<label>Título recomendado</label><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${h(x.tituloRec)}</b><button class="btn peq" data-trcopiar="${h(x.tituloRec)}">Copiar</button></div>` : ""}
+          ${x.copys ? `<label style="margin-top:6px">Texto para publicar</label>${[["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"]].filter(([k]) => x.copys[k]).map(([k, n]) => `<details><summary class="estado">${n}</summary><p style="white-space:pre-wrap;margin:4px 0">${h(x.copys[k])}</p><button class="btn peq" data-trcopiar="${h(x.copys[k])}">Copiar ${n}</button></details>`).join("")}
+            ${x.copys.youtube?.titulo ? `<details><summary class="estado">YouTube</summary><p style="white-space:pre-wrap;margin:4px 0"><b>${h(x.copys.youtube.titulo)}</b>\n${h(x.copys.youtube.descripcion || "")}</p><button class="btn peq" data-trcopiar="${h(x.copys.youtube.titulo)}">Copiar título</button> <button class="btn peq" data-trcopiar="${h(x.copys.youtube.descripcion || "")}">Copiar descripción</button></details>` : ""}` : ""}
+        </div>` : ""}
         ${x.transcripcion ? `<details style="margin-top:6px"><summary class="estado">Lo que dice la narración</summary><p class="estado">${h(x.transcripcion)}</p></details>` : ""}
       </div></div>`;
   $("#main").innerHTML = `
@@ -1580,6 +1591,12 @@ async function traumaVista() {
   });
   accion("data-tria", async (id) => { try { await api(`/api/trauma/${encodeURIComponent(id)}/ia`, "POST", {}); avisar("La IA lo escribió: sacando el video…"); traumaVista(); } catch (e) { avisar(e.message, true); } });
   accion("data-trdesc", () => setTimeout(traumaVista, 1500));
+  accion("data-trcopiar", (t) => copiarTexto(t, "Copiado."));
+  accion("data-trclaude", async (id) => { try { const r = await api(`/api/trauma/${encodeURIComponent(id)}/pedido`); copiarTexto(r.texto, "Copiado: pégalo en Claude y luego pega aquí su respuesta."); } catch (e) { avisar(e.message, true); } });
+  accion("data-trusar", async (id) => {
+    const texto = document.querySelector(`[data-trresp="${CSS.escape(id)}"]`).value;
+    try { await api(`/api/trauma/${encodeURIComponent(id)}/respuesta`, "POST", { texto }); avisar("Listo: sacando el video con el gancho de Claude…"); traumaVista(); } catch (e) { avisar(e.message, true); }
+  });
   accion("data-trrehacer", async (id) => { try { await api(`/api/trauma/${encodeURIComponent(id)}/rehacer`, "POST", {}); avisar("En fila otra vez."); traumaVista(); } catch (e) { avisar(e.message, true); } });
   accion("data-trdeshacer", async (id) => { await api(`/api/trauma/${encodeURIComponent(id)}/deshacer`, "POST", {}); traumaVista(); });
   accion("data-trborrar", async (id) => { if (!confirm("¿Borrar este video de la fábrica (original y terminado)?")) return; await api(`/api/trauma/${encodeURIComponent(id)}/borrar`, "POST", {}); traumaVista(); });
