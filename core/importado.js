@@ -96,20 +96,36 @@ function estimar(texto, D) {
 async function transcribirEleven(audio) {
   const { CFG } = await import("./config.js");
   if (!CFG.elevenKey) return { error: "falta ELEVENLABS_API_KEY en el .env" };
-  try {
-    const fd = new FormData();
-    fd.append("model_id", "scribe_v1"); fd.append("language_code", "spa");
-    fd.append("file", new Blob([fs.readFileSync(audio)], { type: "audio/mpeg" }), "voz.mp3");
-    const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": CFG.elevenKey }, body: fd, signal: AbortSignal.timeout(180000) });
-    const t = await r.text();
-    if (!r.ok) {
-      const permiso = /permission|speech_to_text/i.test(t) || r.status === 401;
-      return { error: `ElevenLabs respondió ${r.status}${permiso ? " (tu llave no tiene permiso de Speech to Text: en elevenlabs.io → Developers → API Keys, edita la llave y activa «Speech to Text»)" : ""}: ${t.slice(0, 160)}` };
+  // 30 nov 2026: al pegar la llave nueva salía «fetch failed» sin más. Se limpia la llave (comillas, espacios, caracteres
+  // invisibles que trae el copiar/pegar) y se dice la causa real; los cortes de red se reintentan 3 veces.
+  const llave = String(CFG.elevenKey).replace(/^["']|["']$/g, "").replace(/[^\x21-\x7E]/g, "");
+  const sucia = llave !== CFG.elevenKey;
+  let ultimo = "";
+  for (let intento = 1; intento <= 3; intento++) {
+    try {
+      const fd = new FormData();
+      fd.append("model_id", "scribe_v1"); fd.append("language_code", "spa");
+      fd.append("file", new Blob([fs.readFileSync(audio)], { type: "audio/mpeg" }), "voz.mp3");
+      const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": llave }, body: fd, signal: AbortSignal.timeout(180000) });
+      const t = await r.text();
+      if (!r.ok) {
+        if (r.status >= 500 && intento < 3) { ultimo = `ElevenLabs respondió ${r.status}`; await new Promise((ok) => setTimeout(ok, 3000 * intento)); continue; }
+        const permiso = /permission|speech_to_text/i.test(t) || r.status === 401;
+        return { error: `ElevenLabs respondió ${r.status}${permiso ? " (tu llave no tiene permiso de Speech to Text, o la llave del .env no es la que editaste: en elevenlabs.io → Developers → API Keys, activa «Speech to Text» y revisa que sea la misma)" : ""}: ${t.slice(0, 160)}` };
+      }
+      const j = JSON.parse(t);
+      const ws = (j.words || []).filter((w) => w.type === "word" && String(w.text).trim()).map((w) => ({ w: String(w.text).trim(), t0: +w.start, t1: +w.end }));
+      return ws.length ? { palabras: ws } : { error: "ElevenLabs no encontró palabras (¿el video trae narración?)" };
+    } catch (e) {
+      const causa = e.cause ? ` (${e.cause.code || ""} ${e.cause.message || e.cause}`.replace(/\s+/g, " ").trim() + ")" : "";
+      ultimo = `${e.name === "TimeoutError" ? "tardó más de 3 min" : e.message}${causa ? " " + causa.trim() : ""}`;
+      if (/header/i.test(ultimo)) break; // llave con caracteres inválidos: reintentar no sirve
+      if (intento < 3) await new Promise((ok) => setTimeout(ok, 3000 * intento));
     }
-    const j = JSON.parse(t);
-    const ws = (j.words || []).filter((w) => w.type === "word" && String(w.text).trim()).map((w) => ({ w: String(w.text).trim(), t0: +w.start, t1: +w.end }));
-    return ws.length ? { palabras: ws } : { error: "ElevenLabs no encontró palabras (¿el video trae narración?)" };
-  } catch (e) { return { error: `ElevenLabs: ${e.message}` }; }
+  }
+  const pista = /header/i.test(ultimo) ? " · la llave del .env trae caracteres raros: vuelve a pegarla limpia"
+    : /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|UND_ERR|certificate|tardó/i.test(ultimo) ? " · no se pudo conectar con ElevenLabs desde este equipo (internet, antivirus o VPN): vuelve a darle «Rehacer» en un momento" : "";
+  return { error: `ElevenLabs: ${ultimo}${pista}${sucia ? " (la llave traía comillas o espacios: ya se limpian solos)" : ""}` };
 }
 
 // respaldo: Gemini escucha el audio y devuelve cada palabra con su tiempo (aprox., ±0.2 s)
