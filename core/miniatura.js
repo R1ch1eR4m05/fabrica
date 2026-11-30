@@ -609,6 +609,7 @@ export async function crearPortadaShort(id, { avisar = () => {} } = {}) {
 // Short (9:16) → portada. Gratis (fondos del propio video). No pisa las que ya existen ni las elegidas a mano.
 export async function miniaturasAutomaticas(id, avisar = () => {}) {
   const p = leer(id, "proyecto.json"); if (!p) return null;
+  if (leerEstilo(p.estilo)?.importado) return null; // video ya hecho: su portada es el cuadro con el gancho (core/importado.js)
   const ya = leerMiniaturas(id);
   if (p.formato === "16:9") return ya?.opciones?.length ? null : crearMiniaturas(id, { avisar });
   if (p.formato === "9:16" && !ya?.portada) return crearPortadaShort(id, { avisar });

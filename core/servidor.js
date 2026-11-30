@@ -86,7 +86,7 @@ async function hacerTodoProyecto(id, b = {}) {
   else if (b?.flow && est?.fondo && prompt && (await flowDisponible()))
     encolar(id, "fondo", (av) => clipDeFlow(id, prompt, (a) => av({ ...a, paso: "fondo" }), { maxCreditos: Number(b.flow.maxCreditos) || 25 })
       .catch((e) => { console.error("Flow", e.message); emitir({ id, paso: "fondo", estado: "error", msg: `Flow falló (${e.message}); sigo con Pexels.` }); }));
-  encolar(id, "voz", (av) => (est?.wan ? import("./wan.js").then((W) => W.prepararWan(id, av)) : hacerVoz(id, av)));
+  encolar(id, "voz", (av) => (est?.wan ? import("./wan.js").then((W) => W.prepararWan(id, av)) : est?.importado ? import("./importado.js").then((I) => I.prepararImportado(id, av)) : hacerVoz(id, av)));
   // música a la medida con ElevenLabs (si la pidieron); si falla, el video sale con la música de la biblioteca
   if (b?.musica && CFG.elevenKey && est?.musicaIA) { fila.push({ id, paso: "musica", fn: (av) => musicaIA(id, av).catch((e) => { console.error("Música", e.message); emitir({ id, paso: "musica", estado: "error", msg: `No se pudo generar la música (${e.message}); sigue con la de la biblioteca.` }); }) }); P.marcar(id, "musica", "en-fila"); }
   fila.push({ id, paso: "render", fn: (av) => renderConQA(id, av, render) }); P.marcar(id, "render", "en-fila");
@@ -213,7 +213,8 @@ async function api(req, res, partes) {
   const m = req.method;
 
   if (recurso === "ghl" && id === "cuentas" && m === "GET") {
-    try { return json(res, 200, await GHL.cuentas({ forzar: new URL(req.url, "http://x").searchParams.has("forzar") })); }
+    const q = new URL(req.url, "http://x").searchParams;
+    try { return json(res, 200, await GHL.cuentas({ forzar: q.has("forzar"), marca: q.get("marca") || undefined })); }
     catch (e) { return json(res, 502, { error: e.message }); }
   }
   // cola automática: GET = último plan simulado; POST { accion: "simular" | "confirmar" } (confirmar programa EXACTAMENTE lo simulado)
@@ -479,7 +480,7 @@ async function api(req, res, partes) {
   }
 
   if (recurso === "info") return json(res, 200, {
-    flow: await flowDisponible(), flowSkill: flowSkillListo(), flowCuenta: flowSkillListo() ? (await import("./flowskill.js")).cuentasFlow() : null, laptop: BANCO.hayLaptop(), laptopFlow: BANCO.laptopEstado(), espejo: BANCO.hayEspejo(), apify: !!CFG.apifyToken, ghl: GHL.ghlListo(),
+    flow: await flowDisponible(), flowSkill: flowSkillListo(), flowCuenta: flowSkillListo() ? (await import("./flowskill.js")).cuentasFlow() : null, laptop: BANCO.hayLaptop(), laptopFlow: BANCO.laptopEstado(), espejo: BANCO.hayEspejo(), apify: !!CFG.apifyToken, ghl: GHL.ghlListo(), ghlMarcas: GHL.marcasConCuenta(),
     estilos: listarEstilos(), formatos: FORMATOS, efectos: EFECTOS,
     ia: INV.hayIA(), motorIA: CFG.anthropicKey ? "Claude" : CFG.geminiKey ? "Gemini" : null, voz: !!(CFG.elevenKey || CFG.googleTtsKey), pexels: !!(CFG.pexelsKey || CFG.pixabayKey), gemini: !!CFG.geminiKey, apimart: !!CFG.apimartKey, trabajando: actual ? { id: actual.id, paso: actual.paso } : null,
   });
@@ -714,12 +715,13 @@ async function api(req, res, partes) {
     const b = await cuerpo(req).catch(() => ({}));
     if (Array.isArray(b.escenas) && b.escenas.length) {
       if (leerEstilo(p.estilo)?.wan) return json(res, 400, { error: "En Cine · Toma continua la voz sale del clip de Wan: no se rehace por escena." });
+      if (leerEstilo(p.estilo)?.importado) return json(res, 400, { error: "Este video ya viene hecho: la voz es la del video, no se rehace por escena." });
       encolar(id, "voz", (av) => hacerVoz(id, av, { soloEscenas: b.escenas }));
       if (b.render) { fila.push({ id, paso: "render", fn: (av) => renderConQA(id, av, render) }); P.marcar(id, "render", "en-fila"); }
       return json(res, 200, { ok: true });
     }
   }
-  if (accion === "voz" && m === "POST") { encolar(id, "voz", (av) => (leerEstilo(p.estilo)?.wan ? import("./wan.js").then((W) => W.prepararWan(id, av)) : leerEstilo(p.estilo)?.anuncios && p.opciones?.plantilla === "avatar" ? ANU.prepararAvatar(id, av) : hacerVoz(id, av))); return json(res, 200, { ok: true }); }
+  if (accion === "voz" && m === "POST") { encolar(id, "voz", (av) => (leerEstilo(p.estilo)?.wan ? import("./wan.js").then((W) => W.prepararWan(id, av)) : leerEstilo(p.estilo)?.importado ? import("./importado.js").then((I) => I.prepararImportado(id, av)) : leerEstilo(p.estilo)?.anuncios && p.opciones?.plantilla === "avatar" ? ANU.prepararAvatar(id, av) : hacerVoz(id, av))); return json(res, 200, { ok: true }); }
   if (accion === "wan") { // Cine · Toma continua: GET = costo estimado y referencias; POST = guardar ajustes y, con confirmar, generar (gasta)
     const W = await import("./wan.js");
     if (m === "POST") {

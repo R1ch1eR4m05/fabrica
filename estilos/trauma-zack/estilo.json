@@ -1,0 +1,16 @@
+{
+  "nombre": "Trauma · Mitos 3D (video ya hecho)",
+  "descripcion": "Shorts 3D estilo documental que YA vienen hechos (Higgsfield/Seedance o Flow/Omni). La fábrica solo les pone el gancho de 0-3 s, subtítulos dinámicos palabra por palabra dentro del área segura (810×1160) y los deja listos para la cuenta de GHL de Trauma. No gasta créditos de video.",
+  "orden": 12,
+  "formatos": ["9:16"],
+  "duraciones": { "corto": "25 a 35 segundos (el del video original)" },
+  "tipos": ["narracion"],
+  "visuales": [],
+  "importado": true,
+  "render": "importado",
+  "portadaEn": 0.5,
+  "opciones": [
+    { "clave": "subtitulos", "nombre": "Subtítulos", "valores": { "si": "Con subtítulos", "no": "Sin subtítulos (solo gancho)" } }
+  ],
+  "sonido": { "ambiente": null, "volumenAmbiente": 0, "golpesEn": [], "efectosPorTipo": {} }
+}

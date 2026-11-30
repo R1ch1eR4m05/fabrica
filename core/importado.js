@@ -1,0 +1,218 @@
+// Videos que ya vienen hechos (shorts 3D de Higgsfield/Seedance, Flow/Omni…): la fábrica NO los genera, solo les pone
+// el título de gancho (0-3 s), subtítulos dinámicos palabra por palabra y el audio a -14 LUFS, y los deja listos para
+// programar en la cuenta de GHL de su marca (p. ej. Trauma, con GHL_TOKEN_TRAUMA / GHL_LOCATION_ID_TRAUMA).
+//
+// Zonas (esquema «Ultra-Segura Cross-Platform», 1080×1920, sirve igual en TikTok, Reels y Shorts sin recortes):
+//   arriba 250 px (pestañas Siguiendo / Para ti) · abajo 510 px (usuario, descripción, audio)
+//   derecha 180 px (perfil, like, comentar, guardar) · izquierda 90 px
+//   → área útil 810 × 1160 px: x 90-900, y 250-1410. Gancho en la franja de arriba del área; subtítulos en el tercio de abajo.
+import fs from "node:fs";
+import path from "node:path";
+import { RAIZ } from "./config.js";
+import { crearProyecto, dirProyecto, leer, guardar, listarProyectos, marcar } from "./proyectos.js";
+import { ffmpeg, duracion } from "./ff.js";
+
+export const ZONA = { W: 1080, H: 1920, arriba: 250, abajo: 510, izq: 90, der: 180 };
+export const AREA = { x0: ZONA.izq, x1: ZONA.W - ZONA.der, y0: ZONA.arriba, y1: ZONA.H - ZONA.abajo }; // 90-900 × 250-1410
+const CX = (AREA.x0 + AREA.x1) / 2; // 495: centro del área útil (no del lienzo: la columna de botones va a la derecha)
+
+export const fuenteDe = (id) => path.join(dirProyecto(id), "clips", "fuente.mp4");
+const rutaFiltro = (f) => f.replace(/\\/g, "/").replace(/:/g, "\\:").replace(/'/g, "\\'");
+
+// ---------------- importar: un proyecto por video (no repite el mismo enlace o archivo) ----------------
+// lista: [{ url | archivo, tema, gancho? }] · también acepta texto: una línea por video «url | tema | gancho opcional»
+export function leerLista(texto) {
+  return String(texto || "").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((l) => {
+    const [fuente, tema = "", gancho = ""] = l.split("|").map((x) => x.trim());
+    return /^https?:\/\//i.test(fuente) ? { url: fuente, tema, gancho } : { archivo: fuente, tema, gancho };
+  });
+}
+
+export function asegurarNicho(marca) {
+  const dir = path.join(RAIZ, "investigacion", "nichos"), f = path.join(dir, `${marca}.json`);
+  if (fs.existsSync(f)) return;
+  fs.mkdirSync(dir, { recursive: true });
+  // sin este archivo la fábrica usaría el de Levania (sus hashtags y cierres) en los copys
+  fs.writeFileSync(f, JSON.stringify({
+    id: marca, nombre: marca[0].toUpperCase() + marca.slice(1), canal: marca,
+    descripcion: "Shorts 3D estilo documental que desmienten mitos y cuentan lo que realmente pasó (historia, ciencia, cuerpo humano, animales).",
+    marca: "Narrador seguro y directo; datos verificables; nada de sensacionalismo médico.",
+    hashtags: ["#mitos", "#sabiasque", "#datoscuriosos", "#ciencia", "#historia"], cierres: [], estilos: ["trauma-zack"],
+  }, null, 2));
+}
+
+export function importar(lista, { marca = "trauma", estilo = "trauma-zack" } = {}) {
+  asegurarNicho(marca);
+  const ya = new Set(listarProyectos().map((p) => p.fuente?.url || p.fuente?.archivo).filter(Boolean));
+  const creados = [], repetidos = [];
+  for (const x of lista) {
+    const clave = x.url || x.archivo; if (!clave) continue;
+    if (ya.has(clave)) { repetidos.push(clave); continue; }
+    if (x.archivo && !fs.existsSync(x.archivo)) throw new Error(`No encuentro el archivo ${x.archivo}`);
+    const tema = x.tema || path.basename(String(clave)).replace(/\.mp4$/i, "");
+    const p = crearProyecto({ estilo, titulo: `${marca} ${tema}`, idea: tema, opciones: { subtitulos: "si" } });
+    p.nicho = marca; p.canal = marca; p.fuente = x.url ? { url: x.url } : { archivo: path.resolve(x.archivo) };
+    guardar(p.id, "proyecto.json", p);
+    if (x.gancho) guardar(p.id, "guion.json", { titulo: tema, gancho: x.gancho, escenas: [] });
+    ya.add(clave); creados.push(p.id);
+  }
+  return { creados, repetidos };
+}
+
+// ---------------- paso «voz»: bajar el video, sacar su audio y los tiempos de cada palabra ----------------
+async function bajar(id, avisar) {
+  const p = leer(id, "proyecto.json"), destino = fuenteDe(id);
+  if (fs.existsSync(destino) && fs.statSync(destino).size > 10000) return destino;
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  if (p.fuente?.archivo) { fs.copyFileSync(p.fuente.archivo, destino); return destino; }
+  if (!p.fuente?.url) throw new Error("Este video no tiene fuente: súbelo como clips/fuente.mp4 o vuelve a importarlo con su enlace.");
+  avisar({ paso: "voz", progreso: 0.05, msg: "Bajando el video…" });
+  const r = await fetch(p.fuente.url, { signal: AbortSignal.timeout(300000) });
+  if (!r.ok) throw new Error(`No pude bajar el video (${r.status}). Revisa el enlace o súbelo como clips/fuente.mp4.`);
+  fs.writeFileSync(destino, Buffer.from(await r.arrayBuffer()));
+  return destino;
+}
+
+// oraciones (para el guion y el panel) a partir de las palabras con tiempo
+function oraciones(palabras) {
+  const out = []; let cur = [];
+  for (const [i, w] of palabras.entries()) {
+    cur.push(w);
+    if (/[.!?…]$/.test(w.w) || i === palabras.length - 1) { out.push(cur); cur = []; }
+  }
+  return out;
+}
+
+// sin transcripción: reparte las palabras del guion a lo largo del audio (aprox.)
+function estimar(texto, D) {
+  const ws = String(texto || "").split(/\s+/).filter(Boolean); if (!ws.length) return [];
+  const a = 0.2, paso = Math.max(0.2, (D - 0.6) / ws.length);
+  return ws.map((w, j) => ({ w, t0: a + j * paso, t1: a + (j + 1) * paso - 0.03 }));
+}
+
+export async function prepararImportado(id, avisar = () => {}) {
+  const fuente = await bajar(id, avisar);
+  const dir = dirProyecto(id), voz = path.join(dir, "voz.mp3");
+  avisar({ paso: "voz", progreso: 0.3, msg: "Sacando el audio de la narración…" });
+  await ffmpeg(["-i", fuente, "-vn", "-ac", "1", "-ar", "44100", "-b:a", "160k", voz]);
+  const D = await duracion(fuente);
+  const g = leer(id, "guion.json") || {};
+  let palabras = Array.isArray(g.palabras) && g.palabras.length ? g.palabras : null, origen = "guion";
+  if (!palabras) {
+    avisar({ paso: "voz", progreso: 0.5, msg: "Transcribiendo la narración (ElevenLabs) para los subtítulos…" });
+    const { transcribir } = await import("./wan.js");
+    palabras = await transcribir(voz); origen = "elevenlabs";
+  }
+  if (!palabras?.length) {
+    const texto = (g.escenas || []).map((e) => e.voz || e.texto).join(" ");
+    palabras = estimar(texto, D); origen = "estimadas";
+    if (!palabras.length) throw new Error("No pude sacar las palabras: falta ELEVENLABS_API_KEY (Speech to Text) o pon el texto de la narración en guion.json → escenas.");
+  }
+  // el guion se arma (o se completa) con lo que dice la narración: una escena por oración. El gancho no se toca.
+  const ors = oraciones(palabras);
+  const escenas = ors.map((ws) => ({ tipo: "narracion", voz: ws.map((w) => w.w).join(" ") }));
+  const nuevo = { ...g, titulo: g.titulo || leer(id, "proyecto.json").idea, escenas: g.escenas?.length ? g.escenas : escenas, transcripcion: origen };
+  guardar(id, "guion.json", nuevo);
+  const tiempos = {
+    duracion: D, prueba: false, sinVoz: false, modelo: "narracion-del-video", subtitulos: origen,
+    escenas: ors.map((ws, i) => ({ ini: i ? ws[0].t0 : 0, finVoz: ws.at(-1).t1, fin: i < ors.length - 1 ? ors[i + 1][0].t0 : D, palabras: ws })),
+  };
+  guardar(id, "tiempos.json", tiempos);
+  marcar(id, "guion", nuevo.gancho ? "listo" : "pendiente");
+  avisar({ paso: "voz", progreso: 1, msg: nuevo.gancho ? "Listo." : "Listo. Falta el gancho (título de 0-3 s): escríbelo en el guion o pídeselo a Claude Code." });
+  return { duracion: D, palabras: palabras.length, origen, gancho: !!nuevo.gancho };
+}
+
+// ---------------- render: gancho (0-3 s) + subtítulos dinámicos, todo dentro del área segura ----------------
+const colorASS = (hex) => { const h = String(hex).replace("#", ""); return `&H00${h.slice(4, 6)}${h.slice(2, 4)}${h.slice(0, 2)}`.toUpperCase(); };
+const esc = (t) => String(t).replace(/[{}]/g, "").replace(/\\/g, "");
+const tc = (s) => { s = Math.max(0, s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = (s % 60).toFixed(2).padStart(5, "0"); return `${h}:${String(m).padStart(2, "0")}:${x}`; };
+
+// parte un texto en renglones de máx. n letras (sin cortar palabras)
+function renglones(texto, n) {
+  const out = []; let l = "";
+  for (const w of String(texto).split(/\s+/).filter(Boolean)) { if ((l + " " + w).trim().length > n && l) { out.push(l); l = w; } else l = (l + " " + w).trim(); }
+  if (l) out.push(l);
+  return out;
+}
+
+// grupos de 1-3 palabras que caben en un renglón del área útil (Zack: pocas palabras, grandes, cambiando rápido)
+function grupos(palabras, maxLetras = 14) {
+  const out = []; let cur = [];
+  for (const [i, p] of palabras.entries()) {
+    const sig = palabras[i + 1], largo = [...cur, p].map((x) => x.w).join(" ").length;
+    if (cur.length && largo > maxLetras) { out.push(cur); cur = []; }
+    cur.push(p);
+    if (cur.length >= 3 || /[.,;:!?…]$/.test(p.w) || !sig || sig.t0 - p.t1 > 0.45) { out.push(cur); cur = []; }
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+
+export function archivoASS(guion, tiempos, op = {}) {
+  const acento = op.acento || "#FFD400";
+  const tamGancho = op.tamGancho || 96, tamSub = op.tamSub || 88;
+  const cab = `[Script Info]
+ScriptType: v4.00+
+PlayResX: ${ZONA.W}
+PlayResY: ${ZONA.H}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Gancho,Montserrat ExtraBold,${tamGancho},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,7,3,8,0,0,0,1
+Style: Sub,Montserrat ExtraBold,${tamSub},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,7,3,2,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+  const ev = [];
+  // gancho: franja de arriba del área útil, centrado en el área (no en el lienzo), entra con un golpe de escala y se va a los 3 s
+  const gancho = String(guion.gancho || "").trim();
+  const finGancho = Math.min(op.finGancho ?? 3, tiempos.duracion || 3);
+  if (gancho) {
+    // *palabra* = palabra clave en color de acento (se cuenta sin los asteriscos para partir renglones)
+    const marcadas = new Set([...gancho.matchAll(/\*([^*]+)\*/g)].flatMap((m) => m[1].toUpperCase().split(/\s+/)));
+    const lineas = renglones(gancho.replace(/\*/g, "").toUpperCase(), 14).slice(0, 3)
+      .map((l) => l.split(" ").map((w) => (marcadas.has(w) ? `{\\c${colorASS(acento)}}${esc(w)}{\\c&H00FFFFFF&}` : esc(w))).join(" "));
+    const txt = lineas.join("\\N");
+    ev.push(`Dialogue: 1,${tc(0)},${tc(finGancho)},Gancho,,0,0,0,,{\\an8\\pos(${CX},${AREA.y0 + 30})\\fscx72\\fscy72\\t(0,160,\\fscx106\\fscy106)\\t(160,260,\\fscx100\\fscy100)\\fad(0,220)}${txt}`);
+  }
+  // subtítulos: cada grupo se ve mientras se dice; la palabra que suena va en color de acento y un poco más grande
+  const palabras = (tiempos.escenas || []).flatMap((e) => e.palabras || []).filter((p) => String(p.w).trim());
+  const y = AREA.y1 - 40; // base del renglón: justo arriba de la zona de usuario/descripción
+  const gs = grupos(palabras);
+  for (const [k, gr] of gs.entries()) {
+    const finGrupo = gs[k + 1] ? Math.min(gs[k + 1][0].t0, gr.at(-1).t1 + 0.6) : gr.at(-1).t1 + 0.5;
+    for (const [j, p] of gr.entries()) {
+      const ini = j === 0 ? p.t0 : p.t0, fin = gr[j + 1] ? gr[j + 1].t0 : finGrupo;
+      if (fin - ini < 0.02) continue;
+      const texto = gr.map((q, i) => (i === j ? `{\\c${colorASS(acento)}\\fscx112\\fscy112}${esc(q.w).toUpperCase()}{\\c&H00FFFFFF&\\fscx100\\fscy100}` : esc(q.w).toUpperCase())).join(" ");
+      const pop = j === 0 ? "\\fscx88\\fscy88\\t(0,90,\\fscx100\\fscy100)" : "";
+      ev.push(`Dialogue: 0,${tc(ini)},${tc(fin)},Sub,,0,0,0,,{\\an2\\pos(${CX},${y})${pop}}${texto}`);
+    }
+  }
+  return cab + ev.join("\n") + "\n";
+}
+
+export async function renderImportado(id, avisar = () => {}, tmp) {
+  const p = leer(id, "proyecto.json"), g = leer(id, "guion.json") || {}, t = leer(id, "tiempos.json");
+  if (!t) throw new Error("Primero «Preparar» (baja el video y saca los tiempos de la narración).");
+  const fuente = fuenteDe(id);
+  if (!fs.existsSync(fuente)) throw new Error("Falta el video original (clips/fuente.mp4): vuelve a «Preparar».");
+  if (!String(g.gancho || "").trim()) avisar({ paso: "render", progreso: 0.02, msg: "Ojo: sin gancho, el video sale solo con subtítulos." });
+  const dir = dirProyecto(id), final = path.join(dir, "final.mp4");
+  const ass = path.join(tmp, "subs.ass"), fuentes = path.join(RAIZ, "estilos", "_comun", "fuentes");
+  const conSubs = (p.opciones || {}).subtitulos !== "no";
+  fs.writeFileSync(ass, archivoASS(conSubs ? g : { ...g }, conSubs ? t : { ...t, escenas: [] }, { acento: g.acento, finGancho: g.finGancho }));
+  avisar({ paso: "render", progreso: 0.2, msg: "Poniendo gancho y subtítulos…" });
+  const vf = `scale=${ZONA.W}:${ZONA.H}:force_original_aspect_ratio=increase,crop=${ZONA.W}:${ZONA.H},fps=30,ass='${rutaFiltro(ass)}':fontsdir='${rutaFiltro(fuentes)}',format=yuv420p`;
+  await ffmpeg(["-i", fuente, "-vf", vf, "-map", "0:v:0", "-map", "0:a:0?",
+    "-c:v", "libx264", "-profile:v", "high", "-preset", "veryfast", "-crf", "19",
+    "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", final]);
+  // portada = un cuadro con el gancho completo (Facebook/Reels toman el inicio)
+  await ffmpeg(["-ss", "0.5", "-i", final, "-frames:v", "1", "-q:v", "2", path.join(dir, "portada.jpg")]);
+  try { fs.copyFileSync(path.join(dir, "portada.jpg"), path.join(RAIZ, "listos", `${id}-portada.jpg`)); } catch {}
+  avisar({ paso: "render", progreso: 1, msg: "Listo." });
+}

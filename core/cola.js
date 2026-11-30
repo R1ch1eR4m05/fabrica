@@ -23,9 +23,10 @@ export const calendario = () => { const c = leerAjustes().calendario || {}; retu
 
 // cuentas de GHL de la marca: ajustes.json → "ghlCuentas": { "monarca": ["id", …] }, o las que se llaman como la marca
 export async function cuentasDe(marca, tipo) {
-  const todas = (await GHL.cuentas()).filter((a) => !a.caducada);
+  const propia = GHL.credenciales(marca).propia; // marca con su propia subcuenta de GHL (p. ej. Trauma): todas sus redes son suyas
+  const todas = (await GHL.cuentas({ marca })).filter((a) => !a.caducada);
   const fijas = leerAjustes().ghlCuentas?.[marca];
-  let l = fijas?.length ? todas.filter((a) => fijas.includes(a.id)) : todas.filter((a) => new RegExp(marca, "i").test(a.nombre));
+  let l = fijas?.length ? todas.filter((a) => fijas.includes(a.id)) : propia ? todas : todas.filter((a) => new RegExp(marca, "i").test(a.nombre));
   if (tipo === "largo") l = l.filter((a) => /youtube|facebook/.test(a.plataforma)); // el largo va a YouTube y a Facebook (nativo)
   return l;
 }

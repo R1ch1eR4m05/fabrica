@@ -582,15 +582,18 @@ async function pintarGHL(p, leerForm, guardarAntes, forzar = false) {
   const caja = $("#ghlCaja"); if (!caja) return;
   const prog = (p.ghl?.programados || []).slice(-6).reverse();
   const hechos = prog.length ? `<div class="estado" style="margin-top:6px">Ya programado: ${prog.map((x) => `${h(x.plataforma)} · ${new Date(x.fecha).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" })}`).join(" | ")}</div>` : "";
-  if (!S.info.ghl) { caja.innerHTML = `<b>Programar en GoHighLevel</b><div class="estado">Para programarlo desde aquí, pon <code>GHL_TOKEN</code> y <code>GHL_LOCATION_ID</code> en el .env (cómo sacarlos: .env.example) y reinicia la fábrica. Mientras, copia y pega cada texto en el Social Planner.</div>${hechos}`; return; }
+  // marca con su propia subcuenta de GHL (GHL_TOKEN_<MARCA> en el .env, p. ej. Trauma): sus cuentas salen de ahí y solo esa marca
+  const pm = String(p.nicho || "").toLowerCase(), propia = (S.info.ghlMarcas || []).includes(pm);
+  if (!S.info.ghl && !propia) { caja.innerHTML = `<b>Programar en GoHighLevel</b><div class="estado">Para programarlo desde aquí, pon <code>GHL_TOKEN</code> y <code>GHL_LOCATION_ID</code> en el .env (cómo sacarlos: .env.example) y reinicia la fábrica. Mientras, copia y pega cada texto en el Social Planner.</div>${hechos}`; return; }
   caja.innerHTML = `<b>Programar en GoHighLevel</b> <span class="estado" id="ghlEst">cargando tus cuentas…</span>${hechos}`;
-  let cs; try { cs = await api("/api/ghl/cuentas" + (forzar ? "?forzar=1" : "")); } catch (e) { $("#ghlEst").textContent = e.message; return; }
+  const qs = [forzar ? "forzar=1" : "", propia ? `marca=${encodeURIComponent(pm)}` : ""].filter(Boolean).join("&");
+  let cs; try { cs = await api("/api/ghl/cuentas" + (qs ? "?" + qs : "")); } catch (e) { $("#ghlEst").textContent = e.message; return; }
   // marcas: cada cuenta pertenece a una marca. Por nombre: la que diga "monarca" es de Monarca; las demás, de Levania.
   // Se puede cambiar con "Asignar marcas" (queda guardado en este navegador).
-  const MARCAS = { levania: "Levania", monarca: "Monarca" };
+  const MARCAS = propia ? { [pm]: pm[0].toUpperCase() + pm.slice(1) + " (su cuenta de GHL)" } : { levania: "Levania", monarca: "Monarca" };
   const asignadas = JSON.parse(localStorage.getItem("ghlMarcaDe") || "{}");
-  const marcaDe = (a) => asignadas[a.id] || (/monarca/i.test(a.nombre) ? "monarca" : "levania");
-  const porDefecto = p.estilo === "reflexion-estatuas" || /monarca/i.test(`${p.canal || ""} ${p.nicho || ""}`) ? "monarca" : "levania";
+  const marcaDe = (a) => (propia ? pm : asignadas[a.id] || (/monarca/i.test(a.nombre) ? "monarca" : "levania"));
+  const porDefecto = propia ? pm : p.estilo === "reflexion-estatuas" || /monarca/i.test(`${p.canal || ""} ${p.nicho || ""}`) ? "monarca" : "levania";
   // hora sugerida: el siguiente hueco libre (Shorts 13:00 y 19:00, día tras día; el largo, su hueco semanal). Se puede cambiar.
   let manana = new Date(Date.now() + 864e5); manana.setHours(19, 0, 0, 0);
   try { const hz = await api(`/api/proyectos/${encodeURIComponent(p.id)}/horario`); if (hz?.fecha) manana = new Date(hz.fecha); } catch {}
@@ -674,14 +677,15 @@ async function pintarGHL(p, leerForm, guardarAntes, forzar = false) {
 async function pintarGHLImagenes(p) {
   const caja = $("#ghlImgCaja"); if (!caja) return;
   const im = p.imagenesPost || {}, tags = (im.copy?.hashtags || []).join(" ");
-  if (!S.info.ghl) { caja.innerHTML = `<b>Programar imágenes en GoHighLevel</b><div class="estado">Pon <code>GHL_TOKEN</code> y <code>GHL_LOCATION_ID</code> en el .env y reinicia la fábrica. Mientras, usa «Copiar todo el texto».</div>`; return; }
+  const pm = String(p.nicho || "").toLowerCase(), propia = (S.info.ghlMarcas || []).includes(pm);
+  if (!S.info.ghl && !propia) { caja.innerHTML = `<b>Programar imágenes en GoHighLevel</b><div class="estado">Pon <code>GHL_TOKEN</code> y <code>GHL_LOCATION_ID</code> en el .env y reinicia la fábrica. Mientras, usa «Copiar todo el texto».</div>`; return; }
   caja.innerHTML = `<b>Programar imágenes en GoHighLevel</b> <span class="estado" id="gimEst">cargando tus cuentas…</span>`;
-  let cs; try { cs = await api("/api/ghl/cuentas"); } catch (e) { $("#gimEst").textContent = e.message; return; }
+  let cs; try { cs = await api("/api/ghl/cuentas" + (propia ? `?marca=${encodeURIComponent(pm)}` : "")); } catch (e) { $("#gimEst").textContent = e.message; return; }
   cs = cs.filter((a) => !/youtube/.test(a.plataforma));
-  const MARCAS = { levania: "Levania", monarca: "Monarca" };
+  const MARCAS = propia ? { [pm]: pm[0].toUpperCase() + pm.slice(1) + " (su cuenta de GHL)" } : { levania: "Levania", monarca: "Monarca" };
   const asignadas = JSON.parse(localStorage.getItem("ghlMarcaDe") || "{}");
-  const marcaDe = (a) => asignadas[a.id] || (/monarca/i.test(a.nombre) ? "monarca" : "levania");
-  const porDefecto = p.estilo === "reflexion-estatuas" || /monarca/i.test(`${p.canal || ""} ${p.nicho || ""}`) ? "monarca" : "levania";
+  const marcaDe = (a) => (propia ? pm : asignadas[a.id] || (/monarca/i.test(a.nombre) ? "monarca" : "levania"));
+  const porDefecto = propia ? pm : p.estilo === "reflexion-estatuas" || /monarca/i.test(`${p.canal || ""} ${p.nicho || ""}`) ? "monarca" : "levania";
   const manana = new Date(Date.now() + 864e5); manana.setHours(19, 0, 0, 0);
   const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   caja.innerHTML = `<b>Programar imágenes en GoHighLevel</b> <span class="estado">marca las imágenes que quieras arriba y revisa su descripción</span>

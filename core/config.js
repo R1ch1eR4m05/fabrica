@@ -69,6 +69,8 @@ export function recargarLlaves({ forzar = false } = {}) {
     const { parseEnv } = createRequire(import.meta.url)("node:util");
     const v = parseEnv(fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "")); // el Bloc de notas de Windows a veces guarda con BOM
     for (const [k, nombre] of Object.entries(LLAVES)) if (v[nombre] !== undefined) { process.env[nombre] = v[nombre]; CFG[k] = String(v[nombre]).trim(); }
+    // cuentas de GHL por marca (GHL_TOKEN_TRAUMA, GHL_LOCATION_ID_TRAUMA, GHL_USER_ID_TRAUMA…): también sin reiniciar
+    for (const [k, x] of Object.entries(v)) if (/^GHL_(TOKEN|LOCATION_ID|USER_ID)_[A-Z0-9_]+$/.test(k)) process.env[k] = String(x).trim();
   } catch {}
 }
 try { ultimaLectura = fs.statSync(path.join(RAIZ, ".env")).mtimeMs; } catch {}

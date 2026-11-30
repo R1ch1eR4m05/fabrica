@@ -42,6 +42,9 @@
 //   node fabrica.js ugc-escenas                     qué escenas encuentra (carpeta propia, Drive, Higgsfield) y cuáles faltan
 //   node fabrica.js ugc-estado                      cuántos anuncios UGC van, ganadores y cuántos quedan
 //   node fabrica.js ugc-marcar <id> <publicado|ganador|descartado>
+//   node fabrica.js importar-videos <lista.txt|enlace…> [--marca trauma] [--hacer]   videos ya hechos (shorts 3D de Higgsfield/Flow) → un proyecto
+//        cada uno (estilo trauma-zack): gancho 0-3 s + subtítulos dinámicos en el área segura; --hacer = bajar, transcribir y sacar el video
+//   node fabrica.js ganchos-pendientes [--marca trauma]   (Claude Code) videos importados sin gancho/títulos, con su transcripción
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -176,6 +179,11 @@ async function main() {
     }
     case "listo": P.marcar(libres[0], "guion", "listo"); console.log("Guion marcado como listo."); return;
     case "voz": {
+      const { leerEstilo } = await import("./core/estilos.js");
+      if (leerEstilo(P.leer(libres[0], "proyecto.json")?.estilo)?.importado) { // video ya hecho: bajarlo y transcribir su narración
+        const I = await import("./core/importado.js"); const r = await I.prepararImportado(libres[0], avisar); P.marcar(libres[0], "voz", "listo");
+        console.log(`\nListo: ${r.duracion.toFixed(1)} s, ${r.palabras} palabras (${r.origen})${r.gancho ? "" : " · falta el gancho"}`); return;
+      }
       const { hacerVoz } = await import("./core/voz.js");
       const r = await hacerVoz(libres[0], avisar); P.marcar(libres[0], "voz", "listo");
       console.log(`\nVoz lista: ${r.duracion.toFixed(1)} s${r.prueba ? " (voz de prueba, muda)" : ""}`); return;
@@ -203,11 +211,42 @@ async function main() {
         if (args.includes("--confirmar-gasto")) { q.wan = { ...(q.wan || {}), confirmado: true }; P.guardar(id, "proyecto.json", q); }
         else if (!fs.existsSync(W.clipWan(id))) { console.log(`Wan 3.0: ≈ US$ ${c.costo} (${c.segundos} s, ${c.resolucion}, ${W.MODELOS[c.modelo]}). Para generarlo: node fabrica.js todo ${id} --confirmar-gasto`); return; }
         console.log(JSON.stringify(await W.prepararWan(id, avisar))); P.marcar(id, "voz", "listo");
+      } else if (orden === "todo" && leerEstilo(P.leer(id, "proyecto.json").estilo)?.importado) { // video ya hecho: bajar + transcribir (no gasta voz)
+        const I = await import("./core/importado.js"); console.log(JSON.stringify(await I.prepararImportado(id, avisar))); P.marcar(id, "voz", "listo");
       } else if (orden === "todo") { const { hacerVoz } = await import("./core/voz.js"); await hacerVoz(id, avisar); P.marcar(id, "voz", "listo"); }
       const { render } = await import("./core/render.js");
       const { renderConQA } = await import("./core/qa.js");
       const r = await renderConQA(id, avisar, render); P.marcar(id, "render", "listo");
       console.log(`\nVideo listo en ${r.archivo} (${r.segundos} s) · QA: ${r.qa?.estado}${r.qa?.motivos?.length ? "\n  " + r.qa.motivos.join("\n  ") : ""}`); return;
+    }
+    case "importar-videos": {
+      const I = await import("./core/importado.js");
+      const lista = libres.flatMap((a) => (fs.existsSync(a) && /\.(txt|csv)$/i.test(a) ? I.leerLista(fs.readFileSync(a, "utf8")) : I.leerLista(a)));
+      if (!lista.length) { console.log("Uso: node fabrica.js importar-videos <lista.txt | enlace.mp4 | archivo.mp4> [--marca trauma] [--hacer]"); return; }
+      const r = I.importar(lista, { marca: opc("marca", "trauma") });
+      console.log(`Importados: ${r.creados.length}${r.repetidos.length ? ` · ya estaban: ${r.repetidos.length}` : ""}`);
+      if (!args.includes("--hacer")) { if (r.creados.length) console.log("Siguiente: node fabrica.js todo <id> (o «Hacer todo» en el panel). Antes, escribe los ganchos: node fabrica.js ganchos-pendientes"); return; }
+      const { render } = await import("./core/render.js"), { renderConQA } = await import("./core/qa.js");
+      for (const id of r.creados) {
+        try { console.log(`\n${id}`); await I.prepararImportado(id, avisar); P.marcar(id, "voz", "listo"); await renderConQA(id, avisar, render); P.marcar(id, "render", "listo"); }
+        catch (e) { console.log(`\n  ✗ ${id}: ${e.message}`); P.marcar(id, "render", "error", { error: e.message }); }
+      }
+      return;
+    }
+    case "ganchos-pendientes": { // los importados que esperan gancho y títulos (Claude Code los escribe leyendo la transcripción)
+      const { leerEstilo } = await import("./core/estilos.js");
+      const marca = opc("marca");
+      const ps = P.listarProyectos().filter((p) => leerEstilo(p.estilo)?.importado && (!marca || p.nicho === marca));
+      let n = 0;
+      for (const p of ps) {
+        const g = P.leer(p.id, "guion.json") || {};
+        if (g.gancho && g.subir?.titulos?.length) continue;
+        n++;
+        const texto = (g.escenas || []).map((e) => e.voz || e.texto).join(" ");
+        console.log(`\n${p.id} · ${p.idea}${g.gancho ? "" : " · SIN GANCHO"}${g.subir?.titulos?.length ? "" : " · SIN TÍTULOS"}\n  ${texto || "(sin transcripción: primero node fabrica.js voz " + p.id + ")"}`);
+      }
+      console.log(n ? `\n${n} por escribir. Formato en estilos/trauma-zack/GUION.md (gancho, subir.titulos, subir.descripcion, subir.hashtags).` : "Nada pendiente.");
+      return;
     }
     case "pendientes": { // todo lo que falta, para que Claude Code lo termine con una sola orden: "haz los pendientes"
       const MOT = await import("./core/motion.js");

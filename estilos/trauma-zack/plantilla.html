@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Trauma · Mitos 3D (vista previa)</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style>
+</head><body><canvas id="lienzo"></canvas>
+<script src="../_comun/motor.js"></script>
+<script>
+// Solo vista previa (zonas, gancho y subtítulos): el video real es el MP4 importado y el render lo hace ffmpeg (core/importado.js).
+Motor.iniciar({
+  fuentes: [["Montserrat", "../_comun/fuentes/montserrat-latin-800-normal.woff2", { weight: "800" }]],
+  async preparar(M) {},
+  dibujar(ctx, t, M) {
+    const W = M.W, H = M.H, s = W / 1080, X0 = 90 * s, X1 = 900 * s, Y0 = 250 * s, Y1 = 1410 * s, CX = (X0 + X1) / 2;
+    ctx.fillStyle = "#14161c"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(200,60,60,.18)"; ctx.fillRect(0, 0, W, Y0); ctx.fillRect(0, Y1, W, H - Y1); ctx.fillRect(0, Y0, X0, Y1 - Y0); ctx.fillRect(X1, Y0, W - X1, Y1 - Y0);
+    ctx.setLineDash([14 * s, 10 * s]); ctx.strokeStyle = "#4a8cff"; ctx.lineWidth = 3 * s; ctx.strokeRect(X0, Y0, X1 - X0, Y1 - Y0); ctx.setLineDash([]);
+    ctx.textAlign = "center"; ctx.lineJoin = "round";
+    const g = String(M.guion.gancho || "").replace(/\*/g, "").toUpperCase();
+    if (g && t < 3) { ctx.font = `800 ${82 * s}px Montserrat`; ctx.lineWidth = 14 * s; ctx.strokeStyle = "#000"; ctx.fillStyle = "#fff";
+      const ws = g.split(" "), lin = []; let l = ""; for (const w of ws) { if ((l + " " + w).trim().length > 15 && l) { lin.push(l); l = w; } else l = (l + " " + w).trim(); } if (l) lin.push(l);
+      lin.slice(0, 3).forEach((x, i) => { const y = Y0 + 30 * s + 82 * s * (i + 0.85); ctx.strokeText(x, CX, y); ctx.fillText(x, CX, y); }); }
+    const pal = (M.tiempos?.escenas || []).flatMap((e) => e.palabras || []).filter((p) => p.t0 <= t + 0.05).slice(-3).map((p) => p.w.toUpperCase()).join(" ");
+    if (pal) { ctx.font = `800 ${74 * s}px Montserrat`; ctx.lineWidth = 14 * s; ctx.strokeStyle = "#000"; ctx.strokeText(pal, CX, Y1 - 40 * s); ctx.fillStyle = "#fff"; ctx.fillText(pal, CX, Y1 - 40 * s); }
+  },
+});
+</script></body></html>

@@ -97,6 +97,12 @@ export async function render(id, avisar = () => {}) {
   const t0 = Date.now();
 
   // Cine · Toma continua (Wan 3.0): el clip ya trae imagen, diálogo y sonido; solo se ajusta y se le queman los subtítulos
+  // videos que ya vienen hechos (Trauma · Mitos 3D): solo gancho + subtítulos dinámicos en el área segura y audio a -14 LUFS
+  if (estilo.render === "importado") {
+    const { renderImportado } = await import("./importado.js");
+    await renderImportado(id, avisar, tmp);
+    return await terminar();
+  }
   if (estilo.render === "wan") {
     const { renderWan } = await import("./wan.js");
     await renderWan(id, avisar, tmp);

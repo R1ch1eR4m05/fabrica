@@ -7,6 +7,7 @@ import { dirProyecto, leer, guardar } from "./proyectos.js";
 import { leerCopys } from "./copy.js";
 import { dirImagenes } from "./imagenes-post.js";
 import crypto from "node:crypto";
+import { marcaDe } from "./serie.js";
 
 // ---- registro de programación (idempotente) · listos/programacion.jsonl ----
 // cada línea: { fecha (cuándo se pidió), publica (fecha/hora CDMX de publicación), plataforma, cuenta, titulo, id, archivoHash, guionHash, postId, estado }
@@ -56,27 +57,43 @@ export function olvidarProgramados(id) {
 }
 
 const API = "https://services.leadconnectorhq.com";
-export const ghlListo = () => !!(CFG.ghlToken && CFG.ghlLocation);
-const cab = (extra = {}) => ({ Authorization: `Bearer ${CFG.ghlToken}`, Version: "2021-07-28", Accept: "application/json", ...extra });
+// ---- varias cuentas (subcuentas) de GHL: una por marca ----
+// La de siempre: GHL_TOKEN / GHL_LOCATION_ID / GHL_USER_ID. Una marca con su propia cuenta (p. ej. Trauma):
+// GHL_TOKEN_TRAUMA / GHL_LOCATION_ID_TRAUMA / GHL_USER_ID_TRAUMA (opcional). Cada video usa la cuenta de su marca.
+const sufijo = (marca) => String(marca || "").toUpperCase().replace(/[^A-Z0-9]/g, "_");
+export function credenciales(marca) {
+  const e = process.env, S = sufijo(marca);
+  const token = S && (e[`GHL_TOKEN_${S}`] || "").trim(), location = S && (e[`GHL_LOCATION_ID_${S}`] || "").trim();
+  if (token && location) return { marca: String(marca).toLowerCase(), token, location, usuario: (e[`GHL_USER_ID_${S}`] || "").trim(), propia: true };
+  return { marca: null, token: CFG.ghlToken, location: CFG.ghlLocation, usuario: CFG.ghlUsuario, propia: false };
+}
+// marcas que tienen su propia cuenta de GHL en el .env
+export const marcasConCuenta = () => Object.keys(process.env).map((k) => k.match(/^GHL_TOKEN_([A-Z0-9_]+)$/)?.[1]).filter(Boolean)
+  .map((m) => m.toLowerCase()).filter((m) => credenciales(m).propia);
+export const credencialesDe = (id) => credenciales(marcaDe(leer(id, "proyecto.json")));
+export const ghlListo = (marca) => { const c = credenciales(marca); return !!(c.token && c.location); };
+const cab = (c, extra = {}) => ({ Authorization: `Bearer ${c.token}`, Version: "2021-07-28", Accept: "application/json", ...extra });
 
-async function pedir(metodo, ruta, cuerpo, { form = false, ms = 60000 } = {}) {
-  if (!ghlListo()) throw new Error("Faltan GHL_TOKEN y GHL_LOCATION_ID en el .env.");
-  const r = await fetch(API + ruta, { method: metodo, headers: form ? cab() : cab({ "Content-Type": "application/json" }), body: form ? cuerpo : cuerpo && JSON.stringify(cuerpo), signal: AbortSignal.timeout(ms) });
+async function pedir(metodo, ruta, cuerpo, { form = false, ms = 60000, cred = credenciales() } = {}) {
+  if (!(cred.token && cred.location)) throw new Error("Faltan GHL_TOKEN y GHL_LOCATION_ID en el .env.");
+  const r = await fetch(API + ruta, { method: metodo, headers: form ? cab(cred) : cab(cred, { "Content-Type": "application/json" }), body: form ? cuerpo : cuerpo && JSON.stringify(cuerpo), signal: AbortSignal.timeout(ms) });
   const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = { texto: t }; }
   if (!r.ok) {
     const msg = j.message || j.error || j.texto || r.status;
-    if (r.status === 401 || r.status === 403) throw new Error(`GHL no dejó (${r.status}): revisa que la integración privada tenga los permisos de medias y socialplanner. ${Array.isArray(msg) ? msg.join("; ") : msg}`);
-    throw new Error(`GHL respondió ${r.status}: ${Array.isArray(msg) ? msg.join("; ") : String(msg).slice(0, 300)}`);
+    const cual = cred.propia ? ` (cuenta de ${cred.marca})` : "";
+    if (r.status === 401 || r.status === 403) throw new Error(`GHL no dejó (${r.status})${cual}: revisa que la integración privada tenga los permisos de medias y socialplanner. ${Array.isArray(msg) ? msg.join("; ") : msg}`);
+    throw new Error(`GHL respondió ${r.status}${cual}: ${Array.isArray(msg) ? msg.join("; ") : String(msg).slice(0, 300)}`);
   }
   return j;
 }
 
-let cacheCuentas = { t: 0, l: null };
-export async function cuentas({ forzar = false } = {}) {
-  if (!forzar && cacheCuentas.l && Date.now() - cacheCuentas.t < 2 * 60000) return cacheCuentas.l;
-  const j = await pedir("GET", `/social-media-posting/${CFG.ghlLocation}/accounts`);
-  const lista = (j.results?.accounts || j.accounts || []).map((a) => ({ id: a.id || a._id, plataforma: String(a.platform || "").toLowerCase(), nombre: a.name || a.displayName || a.platform, tipo: a.type || "", caducada: !!a.isExpired }));
-  cacheCuentas = { t: Date.now(), l: lista };
+const cacheCuentas = new Map(); // por subcuenta (location)
+export async function cuentas({ forzar = false, marca } = {}) {
+  const cred = credenciales(marca), c = cacheCuentas.get(cred.location);
+  if (!forzar && c && Date.now() - c.t < 2 * 60000) return c.l;
+  const j = await pedir("GET", `/social-media-posting/${cred.location}/accounts`, null, { cred });
+  const lista = (j.results?.accounts || j.accounts || []).map((a) => ({ id: a.id || a._id, plataforma: String(a.platform || "").toLowerCase(), nombre: a.name || a.displayName || a.platform, tipo: a.type || "", caducada: !!a.isExpired, ...(cred.propia ? { marca: cred.marca } : {}) }));
+  cacheCuentas.set(cred.location, { t: Date.now(), l: lista });
   return lista;
 }
 
@@ -85,12 +102,14 @@ export async function subirVideo(id) {
   const p = leer(id, "proyecto.json"), f = path.join(dirProyecto(id), "final.mp4");
   if (!fs.existsSync(f)) throw new Error("Primero saca el video.");
   const mt = fs.statSync(f).mtimeMs;
-  if (p.ghl?.media?.mtime === mt && p.ghl.media.url) return p.ghl.media.url;
+  if (p.ghl?.media?.mtime === mt && p.ghl.media.url && (p.ghl.media.location || CFG.ghlLocation) === credencialesDe(id).location) return p.ghl.media.url;
   const form = new FormData();
   form.append("file", new Blob([fs.readFileSync(f)], { type: "video/mp4" }), `${id}.mp4`);
   form.append("hosted", "false"); form.append("name", `${id}.mp4`);
-  const j = await pedir("POST", "/medias/upload-file", form, { form: true, ms: 300000 });
-  p.ghl = { ...(p.ghl || {}), media: { url: j.url, fileId: j.fileId, mtime: mt } }; guardar(id, "proyecto.json", p);
+  const cred = credencialesDe(id);
+  if (p.ghl?.media?.location && p.ghl.media.location !== cred.location) delete p.ghl.media; // otra subcuenta: hay que volver a subirlo
+  const j = await pedir("POST", "/medias/upload-file", form, { form: true, ms: 300000, cred });
+  p.ghl = { ...(p.ghl || {}), media: { url: j.url, fileId: j.fileId, mtime: mt, location: cred.location } }; guardar(id, "proyecto.json", p);
   return j.url;
 }
 
@@ -100,12 +119,13 @@ async function subirMiniatura(id) {
   const p = leer(id, "proyecto.json"), f = [`${id}-miniatura.jpg`, `${id}-portada.jpg`].map((x) => path.join(DIR_LISTOS, x)).find((x) => fs.existsSync(x));
   if (!f) return null;
   const mt = fs.statSync(f).mtimeMs;
-  if (p.ghl?.miniatura?.mtime === mt && p.ghl.miniatura.url) return p.ghl.miniatura.url;
+  if (p.ghl?.miniatura?.mtime === mt && p.ghl.miniatura.url && (p.ghl.miniatura.location || CFG.ghlLocation) === credencialesDe(id).location) return p.ghl.miniatura.url;
   const form = new FormData();
   form.append("file", new Blob([fs.readFileSync(f)], { type: "image/jpeg" }), path.basename(f));
   form.append("hosted", "false"); form.append("name", path.basename(f));
-  const j = await pedir("POST", "/medias/upload-file", form, { form: true, ms: 120000 });
-  p.ghl = { ...(p.ghl || {}), miniatura: { url: j.url, mtime: mt } }; guardar(id, "proyecto.json", p);
+  const cred = credencialesDe(id);
+  const j = await pedir("POST", "/medias/upload-file", form, { form: true, ms: 120000, cred });
+  p.ghl = { ...(p.ghl || {}), miniatura: { url: j.url, mtime: mt, location: cred.location } }; guardar(id, "proyecto.json", p);
   return j.url;
 }
 
@@ -123,18 +143,19 @@ const textoPara = (c, plataforma) => {
 };
 
 // GHL exige quién crea la publicación (userId). Si no está GHL_USER_ID en el .env, se busca solo: el dueño/admin de la subcuenta
-let cacheUsuario = null;
-async function usuarioGHL() {
-  if (CFG.ghlUsuario) return CFG.ghlUsuario;
-  if (cacheUsuario) return cacheUsuario;
+const cacheUsuario = new Map();
+async function usuarioGHL(cred = credenciales()) {
+  if (cred.usuario) return cred.usuario;
+  if (cacheUsuario.has(cred.location)) return cacheUsuario.get(cred.location);
+  const S = cred.propia ? `_${sufijo(cred.marca)}` : "";
   let us = [];
-  try { const j = await pedir("GET", `/users/?locationId=${CFG.ghlLocation}`); us = j.users || []; }
-  catch (e) { throw new Error(`GHL pide el usuario que publica y no pude buscarlo (${e.message.slice(0, 120)}). Pon GHL_USER_ID en el .env: en GHL ve a Settings → My Staff, edita tu usuario y copia el id que sale en la dirección. O dale a la integración privada el permiso users.readonly.`); }
+  try { const j = await pedir("GET", `/users/?locationId=${cred.location}`, null, { cred }); us = j.users || []; }
+  catch (e) { throw new Error(`GHL pide el usuario que publica y no pude buscarlo (${e.message.slice(0, 120)}). Pon GHL_USER_ID${S} en el .env: en GHL ve a Settings → My Staff, edita tu usuario y copia el id que sale en la dirección. O dale a la integración privada el permiso users.readonly.`); }
   const ok = us.filter((u) => !u.deleted);
   const elegido = ok.find((u) => /admin/i.test(u.roles?.role || "") && /agency/i.test(u.roles?.type || "")) || ok.find((u) => /admin/i.test(u.roles?.role || "")) || ok[0];
-  if (!elegido) throw new Error("GHL no regresó usuarios de esta subcuenta. Pon GHL_USER_ID en el .env (Settings → My Staff → tu usuario → id en la dirección).");
-  cacheUsuario = elegido.id;
-  return cacheUsuario;
+  if (!elegido) throw new Error(`GHL no regresó usuarios de esta subcuenta. Pon GHL_USER_ID${S} en el .env (Settings → My Staff → tu usuario → id en la dirección).`);
+  cacheUsuario.set(cred.location, elegido.id);
+  return elegido.id;
 }
 
 // GHL rechaza (422) cualquier fecha a menos de 1 min de "ahora". Subir el video tarda, así que se revisa ANTES de subir
@@ -154,8 +175,9 @@ const aTiempo = (cuando) => (cuando.getTime() < Date.now() + MARGEN ? new Date(D
 // Publicar de verdad exige una simulación previa del MISMO archivo en esas redes (últimas 72 h) y el QA aprobado.
 export async function programar(id, { cuentasIds = [], fecha, simular = false } = {}, avisar = () => {}) {
   if (!cuentasIds.length) throw new Error("Elige al menos una cuenta.");
-  const todas = await cuentas(), elegidas = todas.filter((a) => cuentasIds.includes(a.id));
-  if (!elegidas.length) throw new Error("Esas cuentas ya no están conectadas en GHL.");
+  const cred = credencialesDe(id); // cada marca publica en su propia subcuenta de GHL (si tiene)
+  const todas = await cuentas({ marca: cred.marca }), elegidas = todas.filter((a) => cuentasIds.includes(a.id));
+  if (!elegidas.length) throw new Error(`Esas cuentas ya no están conectadas en ${cred.propia ? `la cuenta de GHL de ${cred.marca}` : "GHL"}.`);
   let cuando = revisarFecha(fecha);
   // QA que bloquea: sin aprobado no se programa (ni se simula como "listo")
   const QA = await import("./qa.js");
@@ -184,7 +206,7 @@ export async function programar(id, { cuentasIds = [], fecha, simular = false } 
   }
   avisar({ progreso: 0.1, msg: "Subiendo el video a GoHighLevel…" });
   const url = await subirVideo(id);
-  const usuario = await usuarioGHL();
+  const usuario = await usuarioGHL(cred);
   const miniatura = libres.some((a) => /youtube/.test(a.plataforma)) ? await subirMiniatura(id) : null;
   const porRed = {};
   for (const a of libres) (porRed[a.plataforma] ||= []).push(a.id);
@@ -198,7 +220,7 @@ export async function programar(id, { cuentasIds = [], fecha, simular = false } 
       type: /instagram|facebook/.test(plataforma) ? "reel" : "post", userId: usuario,
       ...(esYoutube ? { youtubePostDetails: { title: paraYoutube(c.youtube?.titulo || leer(id, "guion.json")?.titulo || id).slice(0, 100), privacyLevel: "public", type: "video" } } : {}) };
     let j;
-    try { j = await pedir("POST", `/social-media-posting/${CFG.ghlLocation}/posts`, cuerpo); }
+    try { j = await pedir("POST", `/social-media-posting/${cred.location}/posts`, cuerpo, { cred }); }
     catch (e) { for (const cu of ids) anotar({ id, plataforma, cuenta: cu, titulo: h.titulo, ...h, publica: cuando.toISOString(), postId: null, estado: "error", error: e.message.slice(0, 200) }); throw e; }
     const postId = j.results?.post?._id || j.results?.post?.id || j.post?._id || j.id || null;
     for (const cu of ids) anotar({ id, plataforma, cuenta: cu, titulo: h.titulo, ...h, publica: cuando.toISOString(), postId, estado: "programado" });
@@ -220,7 +242,7 @@ async function subirImagen(id, archivo) {
   const form = new FormData();
   form.append("file", new Blob([fs.readFileSync(f)], { type: "image/jpeg" }), `${id}-${archivo}`);
   form.append("hosted", "false"); form.append("name", `${id}-${archivo}`);
-  const j = await pedir("POST", "/medias/upload-file", form, { form: true, ms: 120000 });
+  const j = await pedir("POST", "/medias/upload-file", form, { form: true, ms: 120000, cred: credencialesDe(id) });
   const p2 = leer(id, "proyecto.json");
   p2.ghl = { ...(p2.ghl || {}), imagenes: { ...(p2.ghl?.imagenes || {}), [archivo]: { url: j.url, mtime: mt } } }; guardar(id, "proyecto.json", p2);
   return j.url;
@@ -231,14 +253,15 @@ async function subirImagen(id, archivo) {
 export async function programarImagenes(id, { cuentasIds = [], fecha, posts = [] } = {}, avisar = () => {}) {
   if (!cuentasIds.length) throw new Error("Elige al menos una cuenta.");
   if (!posts.length) throw new Error("Elige al menos una imagen.");
-  const todas = await cuentas(), elegidas = todas.filter((a) => cuentasIds.includes(a.id) && !/youtube/.test(a.plataforma));
+  const cred = credencialesDe(id);
+  const todas = await cuentas({ marca: cred.marca }), elegidas = todas.filter((a) => cuentasIds.includes(a.id) && !/youtube/.test(a.plataforma));
   if (!elegidas.length) throw new Error("Elige una red que acepte imágenes (Instagram, Facebook…). YouTube no.");
   const base = revisarFecha(fecha);
   for (const x of posts) {
     if (!x.archivos?.length || x.archivos.some((a) => !/^(frase|carrusel-\d+)\.jpg$/.test(a))) throw new Error("Imagen no válida.");
     if (!String(x.texto || "").trim()) throw new Error("Cada publicación necesita su descripción.");
   }
-  const usuario = await usuarioGHL();
+  const usuario = await usuarioGHL(cred);
   const porRed = {};
   for (const a of elegidas) (porRed[a.plataforma] ||= []).push(a.id);
   const hechos = [];
@@ -248,7 +271,7 @@ export async function programarImagenes(id, { cuentasIds = [], fecha, posts = []
     const cuando = aTiempo(new Date(base.getTime() + i * 864e5));
     for (const [plataforma, ids] of Object.entries(porRed)) {
       const cuerpo = { accountIds: ids, summary: String(x.texto), media: urls.map((u) => ({ url: u, type: "image/jpeg" })), status: "scheduled", scheduleDate: cuando.toISOString(), type: "post", userId: usuario };
-      const j = await pedir("POST", `/social-media-posting/${CFG.ghlLocation}/posts`, cuerpo);
+      const j = await pedir("POST", `/social-media-posting/${cred.location}/posts`, cuerpo, { cred });
       hechos.push({ plataforma, tipo: x.archivos.length > 1 ? "carrusel" : "imagen", imagenes: x.archivos, cuentas: ids, fecha: cuando.toISOString(), postId: j.results?.post?._id || j.results?.post?.id || j.post?._id || j.id || null });
     }
   }
@@ -304,7 +327,7 @@ export async function programarDia(fecha, { cuentasIds = [], simular = false, pu
       const texto = (await import("./imagenes-dia.js")).textoPara(x, destino), base = { id, tipo: "imagen", titulo: x.frase, archivoHash: hash, publica: cuando.toISOString(), formato: "4:5" };
       if (simular) { for (const a of cs) anotar({ ...base, plataforma: a.plataforma, cuenta: a.id, postId: null, estado: "simulado" }); hechos.push({ n: x.n, hora: x.hora, destino, cuentas: cs.map((a) => a.nombre), texto }); continue; }
       try {
-        const j = await pedir("POST", `/social-media-posting/${CFG.ghlLocation}/posts`, { accountIds: cs.map((a) => a.id), summary: texto, media: [{ url, type: "image/jpeg" }], status: "scheduled", scheduleDate: cuando.toISOString(), type: "post", userId: usuario });
+        const j = await pedir("POST", `/social-media-posting/${credenciales().location}/posts`, { accountIds: cs.map((a) => a.id), summary: texto, media: [{ url, type: "image/jpeg" }], status: "scheduled", scheduleDate: cuando.toISOString(), type: "post", userId: usuario });
         const postId = j.results?.post?._id || j.results?.post?.id || j.post?._id || j.id || null;
         for (const a of cs) anotar({ ...base, plataforma: a.plataforma, cuenta: a.id, postId, estado: "programado" });
         hechos.push({ n: x.n, hora: x.hora, destino, cuentas: cs.map((a) => a.nombre), postId });
