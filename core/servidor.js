@@ -212,6 +212,47 @@ async function api(req, res, partes) {
   const [, , recurso, id, accion] = partes; // /api/<recurso>/<id>/<accion>
   const m = req.method;
 
+  // Trauma · subir videos ya hechos (shorts 3D): subir/enlaces → bajar, transcribir, gancho (IA o a mano) → video con gancho y subtítulos
+  if (recurso === "trauma") {
+    const I = await import("./importado.js");
+    if (m === "GET" && !id) { I.limpiarDescargados(); return json(res, 200, { lista: I.listaImportados("trauma"), ia: INV.hayIA(), minBorrar: I.MIN_BORRAR }); }
+    if (m === "POST" && id === "subir") { // el .mp4 va en el cuerpo; el nombre en la cabecera x-nombre
+      const nombre = decodeURIComponent(req.headers["x-nombre"] || "video.mp4");
+      if (!/\.(mp4|mov|m4v|webm)$/i.test(nombre)) return json(res, 400, { error: "Sube un video (.mp4, .mov o .webm)." });
+      const p = I.crearDesdeSubida(nombre, { gancho: new URL(req.url, "http://x").searchParams.get("gancho") || "" });
+      try { await new Promise((ok, mal) => { const w = fs.createWriteStream(I.fuenteDe(p.id)); req.pipe(w); w.on("finish", ok); w.on("error", mal); req.on("error", mal); }); }
+      catch (e) { try { I.borrarProyecto(p.id); } catch {} return json(res, 500, { error: "Se cortó la subida: " + e.message }); }
+      await hacerTodoProyecto(p.id);
+      return json(res, 200, { ok: true, id: p.id });
+    }
+    if (m === "POST" && id === "enlaces") {
+      const b = await cuerpo(req), r = I.importar(I.leerLista(b.texto || ""));
+      for (const x of r.creados) await hacerTodoProyecto(x);
+      return json(res, 200, r);
+    }
+    const p = id && P.leer(id, "proyecto.json");
+    if (!p || !I.esImportado(p)) return json(res, 404, { error: "No existe ese video." });
+    if (accion === "gancho" && m === "POST") { // Richie escribe/cambia el gancho (y títulos) → se vuelve a sacar el video
+      const b = await cuerpo(req), g = P.leer(id, "guion.json") || {};
+      const titulos = (b.titulos || []).map((t) => String(t).trim()).filter(Boolean);
+      P.guardar(id, "guion.json", { ...g, gancho: String(b.gancho || "").trim(), ganchoPor: "richie", subir: { ...(g.subir || {}), ...(titulos.length ? { titulos } : {}) } });
+      P.marcar(id, "guion", String(b.gancho || "").trim() ? "listo" : "pendiente");
+      if (!P.leer(id, "tiempos.json")) await hacerTodoProyecto(id); else encolar(id, "render", (av) => renderConQA(id, av, render));
+      return json(res, 200, { ok: true });
+    }
+    if (accion === "ia" && m === "POST") { try { await I.escribirConIA(id); encolar(id, "render", (av) => renderConQA(id, av, render)); return json(res, 200, { ok: true }); } catch (e) { return json(res, 400, { error: e.message === "SIN_IA" ? "No hay IA en el servidor (GEMINI_API_KEY): escríbelo tú o pídeselo a Claude Code." : e.message }); } }
+    if (accion === "rehacer" && m === "POST") { await hacerTodoProyecto(id); return json(res, 200, { ok: true }); }
+    if (accion === "descargar" && m === "GET") { // descarga y marca: se borra todo en I.MIN_BORRAR minutos (se puede deshacer)
+      const f = path.join(P.dirProyecto(id), "final.mp4");
+      if (!fs.existsSync(f)) return json(res, 404, { error: "Todavía no está el video." });
+      p.descargado = new Date().toISOString(); P.guardar(id, "proyecto.json", p);
+      res.writeHead(200, { "content-type": "video/mp4", "content-length": fs.statSync(f).size, "content-disposition": `attachment; filename="${id}.mp4"` });
+      return fs.createReadStream(f).pipe(res);
+    }
+    if (accion === "deshacer" && m === "POST") { delete p.descargado; P.guardar(id, "proyecto.json", p); return json(res, 200, { ok: true }); }
+    if (accion === "borrar" && m === "POST") { I.borrarProyecto(id); return json(res, 200, { ok: true }); }
+    return json(res, 404, { error: "No conozco esa acción." });
+  }
   if (recurso === "ghl" && id === "cuentas" && m === "GET") {
     const q = new URL(req.url, "http://x").searchParams;
     try { return json(res, 200, await GHL.cuentas({ forzar: q.has("forzar"), marca: q.get("marca") || undefined })); }

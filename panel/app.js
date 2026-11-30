@@ -1483,6 +1483,10 @@ function escuchar() {
       else if (S.vista === "inv" && ev.msg && ev.estado === "trabajando") avisar(ev.msg);
       return;
     }
+    if (S.vista === "trauma" && ev.id && !ev.id.startsWith("_")) { // Trauma: refresca la tarjeta al terminar cada paso
+      const est = document.querySelector(`[data-trprog="${CSS.escape(ev.id)}"]`); if (est && ev.msg) est.textContent = ev.msg;
+      if (["listo", "error"].includes(ev.estado)) { clearTimeout(S.relojTrauma); S.relojTrauma = setTimeout(traumaVista, 400); }
+    }
     if (ev.id === "_ugc") { // Anuncios UGC por combinaciones
       if (ev.estado === "listo") { const r = ev.resultado || {}; avisar(`Listos ${r.hechos?.length || 0} anuncios${r.faltantes?.length ? ` (faltan escenas: ${r.faltantes.join(", ")})` : ""}.`, !!r.faltantes?.length); }
       if (ev.estado === "error") avisar(ev.msg, true);
@@ -1510,6 +1514,76 @@ function escuchar() {
 $("#btnNuevo").onclick = () => inicio();
 $("#btnInv").onclick = () => investigador();
 $("#btnClonar").onclick = () => clonador();
+$("#btnTrauma").onclick = () => traumaVista();
+
+// ---------- Trauma · subir videos 3D ya hechos (Higgsfield/Flow): gancho 0-3 s + subtítulos dinámicos en el área segura ----------
+async function traumaVista() {
+  S.actual = null; S.vista = "trauma"; parar(); pintarLista(); history.replaceState(null, "", "#trauma");
+  let d; try { d = await api("/api/trauma"); } catch (e) { avisar(e.message, true); return; }
+  const est = (x) => {
+    const e = x.estado || {};
+    if (x.error || [e.voz, e.render].includes("error")) return `<span style="color:#f88">⚠️ ${h(x.error || "Error")}</span>`;
+    if (e.render === "listo" && x.final) return x.qa === "aprobado" ? "✅ Listo" : `✅ Listo <span class="estado">(QA: ${h(x.qa || "sin revisar")})</span>`;
+    if ([e.voz, e.render].some((v) => v === "trabajando" || v === "en-fila")) return "⏳ Procesando…";
+    if (e.voz === "listo" && !x.gancho) return "✍️ Falta el gancho";
+    return "⏳ En fila";
+  };
+  const tarjeta = (x) => `<div class="card" style="margin-bottom:12px;display:flex;gap:12px;flex-wrap:wrap">
+      ${x.final ? `<video src="${x.final}?v=${Date.now()}" ${x.portada ? `poster="${x.portada}?v=${Date.now()}"` : ""} controls preload="none" style="width:160px;height:284px;border-radius:8px;background:#000"></video>` : `<div style="width:160px;height:284px;border-radius:8px;background:#111;display:flex;align-items:center;justify-content:center" class="estado">sin video aún</div>`}
+      <div style="flex:1;min-width:220px">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>${h(x.tema)}</b><span>${est(x)}</span></div>
+        <div class="estado" data-trprog="${h(x.id)}" style="min-height:1.2em"></div>
+        <label>Gancho (0-3 s · *palabra* = en amarillo)${x.ganchoPor === "ia" ? ' <span class="estado">· lo escribió la IA</span>' : ""}</label>
+        <input data-trg="${h(x.id)}" value="${h(x.gancho)}" placeholder="Tragar chicle NO dura *7 años*" style="width:100%">
+        <label>Títulos (uno por renglón, para YouTube y el QA)</label>
+        <textarea data-trt="${h(x.id)}" rows="3" style="width:100%">${h(x.titulos.join("\n"))}</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn peq primario" data-trguardar="${h(x.id)}">Guardar y sacar el video</button>
+          ${d.ia ? `<button class="btn peq" data-tria="${h(x.id)}">Que lo escriba la IA</button>` : ""}
+          ${x.final && !x.descargado ? `<a class="btn peq" href="/api/trauma/${encodeURIComponent(x.id)}/descargar" data-trdesc="${h(x.id)}">⬇ Descargar</a>` : ""}
+          ${x.descargado ? `<span class="estado">Descargado · se borra en ${x.borraEn} min</span><button class="btn peq" data-trdeshacer="${h(x.id)}">No borrar</button>` : ""}
+          ${x.error || !x.final ? `<button class="btn peq" data-trrehacer="${h(x.id)}">Rehacer</button>` : ""}
+          <button class="btn peq" data-trborrar="${h(x.id)}">Borrar</button>
+        </div>
+        ${x.transcripcion ? `<details style="margin-top:6px"><summary class="estado">Lo que dice la narración</summary><p class="estado">${h(x.transcripcion)}</p></details>` : ""}
+      </div></div>`;
+  $("#main").innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <h2 style="margin-top:0">Trauma · subir videos 3D</h2>
+      <p class="estado">Sube los shorts ya hechos (Higgsfield, Flow…). La fábrica transcribe la narración, ${d.ia ? "la IA escribe el gancho y los títulos (puedes cambiarlos)" : "tú escribes el gancho (o Claude Code: «escribe los ganchos de Trauma»)"} y saca el video con el gancho de 0-3 s y subtítulos dinámicos dentro del área segura (810×1160). No gasta créditos de video. Al descargar, en ${d.minBorrar} min se borra todo de la fábrica.</p>
+      <div id="trZona" style="border:2px dashed #4a8cff;border-radius:10px;padding:22px;text-align:center;cursor:pointer">Arrastra aquí los videos (.mp4) o toca para elegirlos<input type="file" id="trArchivos" accept="video/*" multiple style="display:none"></div>
+      <div class="estado" id="trSubiendo" style="margin-top:8px"></div>
+      <details style="margin-top:8px"><summary class="estado">…o pega enlaces (uno por renglón: enlace | tema | gancho)</summary>
+        <textarea id="trEnlaces" rows="4" style="width:100%" placeholder="https://…/video.mp4 | murcielagos"></textarea><button class="btn peq" id="trImportar">Importar enlaces</button></details>
+    </div>
+    ${d.lista.length ? d.lista.map(tarjeta).join("") : `<p class="estado">Aún no hay videos.</p>`}`;
+  const subir = async (files) => {
+    const xs = [...files].filter((f) => /video|\.mp4$|\.mov$/i.test(f.type || f.name)); if (!xs.length) return;
+    for (const [i, f] of xs.entries()) {
+      $("#trSubiendo").textContent = `Subiendo ${i + 1} de ${xs.length}: ${f.name}…`;
+      try { const r = await fetch("/api/trauma/subir", { method: "POST", headers: { "x-nombre": encodeURIComponent(f.name) }, body: f }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "No se pudo subir."); }
+      catch (e) { avisar(`${f.name}: ${e.message}`, true); }
+    }
+    $("#trSubiendo").textContent = ""; avisar(`${xs.length} video(s) subidos: ya están en fila.`); traumaVista();
+  };
+  const zona = $("#trZona");
+  zona.onclick = () => $("#trArchivos").click();
+  $("#trArchivos").onchange = (e) => subir(e.target.files);
+  zona.ondragover = (e) => { e.preventDefault(); zona.style.background = "rgba(74,140,255,.12)"; };
+  zona.ondragleave = () => { zona.style.background = ""; };
+  zona.ondrop = (e) => { e.preventDefault(); zona.style.background = ""; subir(e.dataTransfer.files); };
+  $("#trImportar").onclick = async () => { try { const r = await api("/api/trauma/enlaces", "POST", { texto: $("#trEnlaces").value }); avisar(`Importados ${r.creados.length}${r.repetidos.length ? ` (ya estaban ${r.repetidos.length})` : ""}.`); traumaVista(); } catch (e) { avisar(e.message, true); } };
+  const accion = (sel, fn) => { for (const b of document.querySelectorAll(`[${sel}]`)) b.onclick = (ev) => fn(b.getAttribute(sel), ev); };
+  accion("data-trguardar", async (id) => {
+    const gancho = document.querySelector(`[data-trg="${CSS.escape(id)}"]`).value, titulos = document.querySelector(`[data-trt="${CSS.escape(id)}"]`).value.split("\n");
+    try { await api(`/api/trauma/${encodeURIComponent(id)}/gancho`, "POST", { gancho, titulos }); avisar("Guardado: sacando el video…"); traumaVista(); } catch (e) { avisar(e.message, true); }
+  });
+  accion("data-tria", async (id) => { try { await api(`/api/trauma/${encodeURIComponent(id)}/ia`, "POST", {}); avisar("La IA lo escribió: sacando el video…"); traumaVista(); } catch (e) { avisar(e.message, true); } });
+  accion("data-trdesc", () => setTimeout(traumaVista, 1500));
+  accion("data-trrehacer", async (id) => { try { await api(`/api/trauma/${encodeURIComponent(id)}/rehacer`, "POST", {}); avisar("En fila otra vez."); traumaVista(); } catch (e) { avisar(e.message, true); } });
+  accion("data-trdeshacer", async (id) => { await api(`/api/trauma/${encodeURIComponent(id)}/deshacer`, "POST", {}); traumaVista(); });
+  accion("data-trborrar", async (id) => { if (!confirm("¿Borrar este video de la fábrica (original y terminado)?")) return; await api(`/api/trauma/${encodeURIComponent(id)}/borrar`, "POST", {}); traumaVista(); });
+}
 $("#btnUGC").onclick = () => anunciosUGC();
 
 // ---------- Anuncios UGC por combinaciones (estilo UGCdrop): escenas ya hechas + gancho + cierre → MP4 terminados ----------
@@ -1606,5 +1680,5 @@ async function clonador() {
   if (t?.estado === "trabajando") relojClonar = setTimeout(() => { if (S.vista === "clonar") clonador(); }, 4000);
 }
 $(".logo").onclick = inicio; $(".logo").style.cursor = "pointer";
-cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
+cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "trauma" ? traumaVista() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
   .catch((e) => avisar("No pude conectar con la fábrica: " + e.message, true));

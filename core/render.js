@@ -86,7 +86,7 @@ export async function render(id, avisar = () => {}) {
   const proyecto = leer(id, "proyecto.json");
   const tiempos = leer(id, "tiempos.json");
   const guion = leer(id, "guion.json");
-  if (!tiempos) throw new Error("Primero hace falta la voz.");
+  if (!tiempos) throw new Error(leerEstilo(proyecto.estilo)?.importado ? "No se pudo transcribir la narración: revisa ELEVENLABS_API_KEY (Speech to Text) en el .env y dale «Rehacer»." : "Primero hace falta la voz.");
   const estilo = leerEstilo(proyecto.estilo);
   const fmt = FORMATOS[proyecto.formato];
   const dir = dirProyecto(id);

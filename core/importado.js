@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { RAIZ } from "./config.js";
 import { crearProyecto, dirProyecto, leer, guardar, listarProyectos, marcar } from "./proyectos.js";
+import { leerEstilo } from "./estilos.js";
 import { ffmpeg, duracion } from "./ff.js";
 
 export const ZONA = { W: 1080, H: 1920, arriba: 250, abajo: 510, izq: 90, der: 180 };
@@ -118,9 +119,70 @@ export async function prepararImportado(id, avisar = () => {}) {
     escenas: ors.map((ws, i) => ({ ini: i ? ws[0].t0 : 0, finVoz: ws.at(-1).t1, fin: i < ors.length - 1 ? ors[i + 1][0].t0 : D, palabras: ws })),
   };
   guardar(id, "tiempos.json", tiempos);
+  // sin gancho: lo escribe la IA del servidor (Gemini/Claude) leyendo la narración; si no hay IA, lo escribe Richie en el panel o Claude Code
+  if (!nuevo.gancho) {
+    try { avisar({ paso: "voz", progreso: 0.9, msg: "Escribiendo el gancho y los títulos…" }); Object.assign(nuevo, await escribirConIA(id)); } catch (e) { if (e.message !== "SIN_IA") console.warn("Gancho con IA:", e.message); }
+  }
   marcar(id, "guion", nuevo.gancho ? "listo" : "pendiente");
   avisar({ paso: "voz", progreso: 1, msg: nuevo.gancho ? "Listo." : "Listo. Falta el gancho (título de 0-3 s): escríbelo en el guion o pídeselo a Claude Code." });
   return { duracion: D, palabras: palabras.length, origen, gancho: !!nuevo.gancho };
+}
+
+// ---------------- gancho, títulos y descripción con la IA del servidor (sin IA: SIN_IA) ----------------
+export async function escribirConIA(id) {
+  const { hayIA, pedir, jsonDe } = await import("./llm.js");
+  if (!hayIA()) throw new Error("SIN_IA");
+  const g = leer(id, "guion.json") || {}, narr = (g.escenas || []).map((e) => e.voz || e.texto).join(" ").slice(0, 2000);
+  if (!narr.trim()) throw new Error("No hay narración transcrita.");
+  const reglas = fs.readFileSync(path.join(RAIZ, "estilos", "trauma-zack", "GUION.md"), "utf8");
+  const sistema = `Escribes el texto de pantalla y la publicación de un Short 3D que desmiente un mito, en español de México. Sigue estas reglas:\n${reglas}\nUsa SOLO lo que dice la narración: no agregues datos. Devuelve SOLO JSON: {"gancho":"...","subir":{"titulos":["...","...","..."],"descripcion":"...","hashtags":["#...","#...","#..."]}}`;
+  const j = jsonDe(await pedir(sistema, `Narración del video:\n${narr}`));
+  if (!String(j.gancho || "").trim()) throw new Error("La IA no devolvió el gancho.");
+  const nuevo = { ...leer(id, "guion.json"), gancho: String(j.gancho).trim(), subir: { ...(g.subir || {}), ...(j.subir || {}) }, ganchoPor: "ia" };
+  guardar(id, "guion.json", nuevo);
+  return { gancho: nuevo.gancho, subir: nuevo.subir };
+}
+
+// ---------------- panel «Trauma · subir videos»: lista, descarga y limpieza ----------------
+// Al descargar el video terminado se marca y, pasados unos minutos (por si la descarga se cortó), se borra TODO el proyecto
+// (original, audio, video final y sus copias en listos/). Mientras tanto se puede «Deshacer».
+export const MIN_BORRAR = 15;
+export const esImportado = (p) => !!leerEstilo(p?.estilo)?.importado;
+
+export function crearDesdeSubida(nombreArchivo, { marca = "trauma", gancho = "" } = {}) {
+  asegurarNicho(marca);
+  const tema = String(nombreArchivo || "video").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 60) || "video";
+  const p = crearProyecto({ estilo: "trauma-zack", titulo: `${marca} ${tema}`, idea: tema, opciones: { subtitulos: "si" } });
+  p.nicho = marca; p.canal = marca; p.fuente = { subido: String(nombreArchivo || "") }; guardar(p.id, "proyecto.json", p);
+  if (gancho) guardar(p.id, "guion.json", { titulo: tema, gancho, escenas: [] });
+  fs.mkdirSync(path.dirname(fuenteDe(p.id)), { recursive: true });
+  return p;
+}
+
+export function borrarProyecto(id) {
+  const dir = dirProyecto(id);
+  if (!fs.existsSync(path.join(dir, "proyecto.json")) || !esImportado(leer(id, "proyecto.json"))) throw new Error("Solo se borran aquí los videos importados.");
+  fs.rmSync(dir, { recursive: true, force: true });
+  const listos = path.join(RAIZ, "listos");
+  for (const f of fs.existsSync(listos) ? fs.readdirSync(listos) : []) if (f.startsWith(`${id}-`)) fs.rmSync(path.join(listos, f), { force: true });
+}
+
+// borra los descargados hace más de MIN_BORRAR minutos; devuelve los ids borrados
+export function limpiarDescargados() {
+  const out = [];
+  for (const p of listarProyectos()) if (esImportado(p) && p.descargado && Date.now() - new Date(p.descargado).getTime() > MIN_BORRAR * 60000) { try { borrarProyecto(p.id); out.push(p.id); } catch {} }
+  return out;
+}
+
+export function listaImportados(marca) {
+  return listarProyectos().filter((p) => esImportado(p) && (!marca || p.nicho === marca)).map((p) => {
+    const g = leer(p.id, "guion.json") || {}, dir = dirProyecto(p.id), hay = (f) => fs.existsSync(path.join(dir, f));
+    return { id: p.id, tema: p.idea, creado: p.creado, estado: p.estado, error: p.error || null, gancho: g.gancho || "", titulos: g.subir?.titulos || [], ganchoPor: g.ganchoPor || null,
+      transcripcion: (g.escenas || []).map((e) => e.voz || e.texto).join(" "), qa: p.qa?.estado || null,
+      final: hay("final.mp4") ? `/proyectos/${encodeURIComponent(p.id)}/final.mp4` : null, portada: hay("portada.jpg") ? `/proyectos/${encodeURIComponent(p.id)}/portada.jpg` : null,
+      tieneFuente: fs.existsSync(fuenteDe(p.id)), descargado: p.descargado || null,
+      borraEn: p.descargado ? Math.max(0, Math.ceil(MIN_BORRAR - (Date.now() - new Date(p.descargado).getTime()) / 60000)) : null };
+  });
 }
 
 // ---------------- render: gancho (0-3 s) + subtítulos dinámicos, todo dentro del área segura ----------------
