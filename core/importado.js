@@ -12,6 +12,7 @@ import { RAIZ } from "./config.js";
 import { crearProyecto, dirProyecto, leer, guardar, listarProyectos, marcar } from "./proyectos.js";
 import { leerEstilo } from "./estilos.js";
 import { ffmpeg, duracion } from "./ff.js";
+import { leerAjustes, guardarAjustes } from "./ajustes.js";
 
 export const ZONA = { W: 1080, H: 1920, arriba: 250, abajo: 510, izq: 90, der: 180 };
 export const AREA = { x0: ZONA.izq, x1: ZONA.W - ZONA.der, y0: ZONA.arriba, y1: ZONA.H - ZONA.abajo }; // 90-900 × 250-1410
@@ -51,7 +52,7 @@ export function importar(lista, { marca = "trauma", estilo = "trauma-zack" } = {
     if (ya.has(clave)) { repetidos.push(clave); continue; }
     if (x.archivo && !fs.existsSync(x.archivo)) throw new Error(`No encuentro el archivo ${x.archivo}`);
     const tema = x.tema || path.basename(String(clave)).replace(/\.mp4$/i, "");
-    const p = crearProyecto({ estilo, titulo: `${marca} ${tema}`, idea: tema, opciones: { subtitulos: "si" } });
+    const p = crearProyecto({ estilo, titulo: `${marca} ${tema}`, idea: tema, opciones: { subtitulos: "si", gancho: ganchoInicial() } });
     p.nicho = marca; p.canal = marca; p.fuente = x.url ? { url: x.url } : { archivo: path.resolve(x.archivo) };
     guardar(p.id, "proyecto.json", p);
     if (x.gancho) guardar(p.id, "guion.json", { titulo: tema, gancho: x.gancho, escenas: [] });
@@ -226,10 +227,21 @@ export async function respuestaClaude(id, texto) {
 export const MIN_BORRAR = 15;
 export const esImportado = (p) => !!leerEstilo(p?.estilo)?.importado;
 
+// «Gancho en pantalla» (30 nov 2026, prueba A/B de Richie: Zack D Films no lo pone): ajustes.json → traumaGancho =
+// "si" | "no" | "alternar" (por defecto "si"). Con "alternar" cada video nuevo toma el contrario del anterior.
+export function ganchoInicial() {
+  const a = leerAjustes(), modo = ["si", "no", "alternar"].includes(a.traumaGancho) ? a.traumaGancho : "si";
+  if (modo !== "alternar") return modo;
+  const v = a.traumaUltimo === "si" ? "no" : "si";
+  guardarAjustes({ traumaUltimo: v });
+  return v;
+}
+export const conGancho = (p) => (p?.opciones || {}).gancho !== "no";
+
 export function crearDesdeSubida(nombreArchivo, { marca = "trauma", gancho = "" } = {}) {
   asegurarNicho(marca);
   const tema = String(nombreArchivo || "video").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 60) || "video";
-  const p = crearProyecto({ estilo: "trauma-zack", titulo: `${marca} ${tema}`, idea: tema, opciones: { subtitulos: "si" } });
+  const p = crearProyecto({ estilo: "trauma-zack", titulo: `${marca} ${tema}`, idea: tema, opciones: { subtitulos: "si", gancho: ganchoInicial() } });
   p.nicho = marca; p.canal = marca; p.fuente = { subido: String(nombreArchivo || "") }; guardar(p.id, "proyecto.json", p);
   if (gancho) guardar(p.id, "guion.json", { titulo: tema, gancho, escenas: [] });
   fs.mkdirSync(path.dirname(fuenteDe(p.id)), { recursive: true });
@@ -256,7 +268,7 @@ export function listaImportados(marca) {
     const g = leer(p.id, "guion.json") || {}, dir = dirProyecto(p.id), hay = (f) => fs.existsSync(path.join(dir, f));
     const meta = hay("metadatos.json") ? leer(p.id, "metadatos.json") : null, copys = hay("copys.json") ? leer(p.id, "copys.json") : null;
     return { id: p.id, tema: p.idea, creado: p.creado, estado: p.estado, error: p.errorVoz || p.error || null,
-      tituloRec: meta?.elegido || copys?.youtube?.titulo || "", copys: copys ? { instagram: copys.instagram || "", facebook: copys.facebook || "", tiktok: copys.tiktok || "", youtube: copys.youtube || {} } : null, gancho: g.gancho || "", titulos: g.subir?.titulos || [], ganchoPor: g.ganchoPor || null,
+      tituloRec: meta?.elegido || copys?.youtube?.titulo || "", copys: copys ? { instagram: copys.instagram || "", facebook: copys.facebook || "", tiktok: copys.tiktok || "", youtube: copys.youtube || {} } : null, gancho: g.gancho || "", titulos: g.subir?.titulos || [], ganchoPor: g.ganchoPor || null, conGancho: conGancho(p),
       transcripcion: (g.escenas || []).map((e) => e.voz || e.texto).join(" "), qa: p.qa?.estado || null,
       final: hay("final.mp4") ? `/proyectos/${encodeURIComponent(p.id)}/final.mp4` : null, portada: hay("portada.jpg") ? `/proyectos/${encodeURIComponent(p.id)}/portada.jpg` : null,
       tieneFuente: fs.existsSync(fuenteDe(p.id)), descargado: p.descargado || null,
@@ -365,11 +377,12 @@ export async function renderImportado(id, avisar = () => {}, tmp) {
   if (!t) throw new Error("Primero «Preparar» (baja el video y saca los tiempos de la narración).");
   const fuente = fuenteDe(id);
   if (!fs.existsSync(fuente)) throw new Error("Falta el video original (clips/fuente.mp4): vuelve a «Preparar».");
-  if (!String(g.gancho || "").trim()) avisar({ paso: "render", progreso: 0.02, msg: "Ojo: sin gancho, el video sale solo con subtítulos." });
+  const ganchoSi = conGancho(p);
+  if (ganchoSi && !String(g.gancho || "").trim()) avisar({ paso: "render", progreso: 0.02, msg: "Ojo: sin gancho, el video sale solo con subtítulos." });
   const dir = dirProyecto(id), final = path.join(dir, "final.mp4");
   const ass = path.join(tmp, "subs.ass"), fuentes = path.join(RAIZ, "estilos", "_comun", "fuentes");
   const conSubs = (p.opciones || {}).subtitulos !== "no";
-  fs.writeFileSync(ass, archivoASS(conSubs ? g : { ...g }, conSubs ? t : { ...t, escenas: [] }, { acento: g.acento, finGancho: g.finGancho }));
+  fs.writeFileSync(ass, archivoASS(ganchoSi ? g : { ...g, gancho: "" }, conSubs ? t : { ...t, escenas: [] }, { acento: g.acento, finGancho: g.finGancho }));
   avisar({ paso: "render", progreso: 0.2, msg: "Poniendo gancho y subtítulos…" });
   const vf = `scale=${ZONA.W}:${ZONA.H}:force_original_aspect_ratio=increase,crop=${ZONA.W}:${ZONA.H},fps=30,ass='${rutaFiltro(ass)}':fontsdir='${rutaFiltro(fuentes)}',format=yuv420p`;
   await ffmpeg(["-i", fuente, "-vf", vf, "-map", "0:v:0", "-map", "0:a:0?",

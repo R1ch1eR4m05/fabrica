@@ -1532,6 +1532,9 @@ async function traumaVista() {
       ${x.final ? `<video src="${x.final}?v=${Date.now()}" ${x.portada ? `poster="${x.portada}?v=${Date.now()}"` : ""} controls preload="none" style="width:160px;height:284px;border-radius:8px;background:#000"></video>` : `<div style="width:160px;height:284px;border-radius:8px;background:#111;display:flex;align-items:center;justify-content:center" class="estado">sin video aún</div>`}
       <div style="flex:1;min-width:220px">
         <div style="display:flex;justify-content:space-between;gap:8px"><b>${h(x.tema)}</b><span>${est(x)}</span></div>
+        <div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span class="estado">Gancho en pantalla:</span>
+          <button class="btn peq ${x.conGancho ? "primario" : ""}" data-trop="${h(x.id)}" data-v="si">Con gancho</button>
+          <button class="btn peq ${x.conGancho ? "" : "primario"}" data-trop="${h(x.id)}" data-v="no">Sin gancho</button></div>
         <div class="estado" data-trprog="${h(x.id)}" style="min-height:1.2em"></div>
         <label>Gancho (0-3 s · *palabra* = en amarillo)${x.ganchoPor === "ia" ? ' <span class="estado">· lo escribió la IA</span>' : ""}</label>
         <input data-trg="${h(x.id)}" value="${h(x.gancho)}" placeholder="Tragar chicle NO dura *7 años*" style="width:100%">
@@ -1562,6 +1565,9 @@ async function traumaVista() {
     <div class="card" style="margin-bottom:16px">
       <h2 style="margin-top:0">Trauma · subir videos 3D</h2>
       <p class="estado">Sube los shorts ya hechos (Higgsfield, Flow…). La fábrica transcribe la narración, ${d.ia ? "la IA escribe el gancho y los títulos (puedes cambiarlos)" : "tú escribes el gancho (o Claude Code: «escribe los ganchos de Trauma»)"} y saca el video con el gancho de 0-3 s y subtítulos dinámicos dentro del área segura (810×1160). No gasta créditos de video. Al descargar, en ${d.minBorrar} min se borra todo de la fábrica.</p>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><span class="estado">Gancho en pantalla para los nuevos:</span>
+        <select id="trModo">${[["si", "Siempre"], ["no", "Nunca (como Zack)"], ["alternar", "Alternar uno y uno (prueba A/B)"]].map(([v, n]) => `<option value="${v}" ${d.ganchoModo === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      <p class="estado" style="margin-top:0">Para la prueba: el archivo que descargas dice «con-gancho» o «sin-gancho». Compara la retención de los primeros 3 s en TikTok y YouTube después de 1-2 semanas.</p>
       <div id="trZona" style="border:2px dashed #4a8cff;border-radius:10px;padding:22px;text-align:center;cursor:pointer">Arrastra aquí los videos (.mp4) o toca para elegirlos<input type="file" id="trArchivos" accept="video/*" multiple style="display:none"></div>
       <div class="estado" id="trSubiendo" style="margin-top:8px"></div>
       <details style="margin-top:8px"><summary class="estado">…o pega enlaces (uno por renglón: enlace | tema | gancho)</summary>
@@ -1585,6 +1591,8 @@ async function traumaVista() {
   zona.ondrop = (e) => { e.preventDefault(); zona.style.background = ""; subir(e.dataTransfer.files); };
   $("#trImportar").onclick = async () => { try { const r = await api("/api/trauma/enlaces", "POST", { texto: $("#trEnlaces").value }); avisar(`Importados ${r.creados.length}${r.repetidos.length ? ` (ya estaban ${r.repetidos.length})` : ""}.`); traumaVista(); } catch (e) { avisar(e.message, true); } };
   const accion = (sel, fn) => { for (const b of document.querySelectorAll(`[${sel}]`)) b.onclick = (ev) => fn(b.getAttribute(sel), ev); };
+  $("#trModo").onchange = async (e) => { try { await api("/api/trauma/ajuste", "POST", { gancho: e.target.value }); avisar("Guardado para los videos nuevos."); } catch (er) { avisar(er.message, true); } };
+  accion("data-trop", async (id, ev) => { try { await api(`/api/trauma/${encodeURIComponent(id)}/opcion`, "POST", { gancho: ev.currentTarget.dataset.v }); avisar("Cambiado: sacando el video otra vez…"); traumaVista(); } catch (e) { avisar(e.message, true); } });
   accion("data-trguardar", async (id) => {
     const gancho = document.querySelector(`[data-trg="${CSS.escape(id)}"]`).value, titulos = document.querySelector(`[data-trt="${CSS.escape(id)}"]`).value.split("\n");
     try { await api(`/api/trauma/${encodeURIComponent(id)}/gancho`, "POST", { gancho, titulos }); avisar("Guardado: sacando el video…"); traumaVista(); } catch (e) { avisar(e.message, true); }

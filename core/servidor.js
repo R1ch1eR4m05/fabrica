@@ -215,7 +215,12 @@ async function api(req, res, partes) {
   // Trauma · subir videos ya hechos (shorts 3D): subir/enlaces → bajar, transcribir, gancho (IA o a mano) → video con gancho y subtítulos
   if (recurso === "trauma") {
     const I = await import("./importado.js");
-    if (m === "GET" && !id) { I.limpiarDescargados(); return json(res, 200, { lista: I.listaImportados("trauma"), ia: INV.hayIA(), minBorrar: I.MIN_BORRAR }); }
+    if (m === "GET" && !id) { I.limpiarDescargados(); return json(res, 200, { lista: I.listaImportados("trauma"), ia: INV.hayIA(), minBorrar: I.MIN_BORRAR, ganchoModo: leerAjustes().traumaGancho || "si" }); }
+    if (m === "POST" && id === "ajuste") { // gancho en pantalla para los videos NUEVOS: si | no | alternar (prueba A/B)
+      const b = await cuerpo(req);
+      if (!["si", "no", "alternar"].includes(b.gancho)) return json(res, 400, { error: "Elige si, no o alternar." });
+      guardarAjustes({ traumaGancho: b.gancho }); return json(res, 200, { ok: true });
+    }
     if (m === "POST" && id === "subir") { // el .mp4 va en el cuerpo; el nombre en la cabecera x-nombre
       const nombre = decodeURIComponent(req.headers["x-nombre"] || "video.mp4");
       if (!/\.(mp4|mov|m4v|webm)$/i.test(nombre)) return json(res, 400, { error: "Sube un video (.mp4, .mov o .webm)." });
@@ -253,8 +258,15 @@ async function api(req, res, partes) {
       const f = path.join(P.dirProyecto(id), "final.mp4");
       if (!fs.existsSync(f)) return json(res, 404, { error: "Todavía no está el video." });
       p.descargado = new Date().toISOString(); P.guardar(id, "proyecto.json", p);
-      res.writeHead(200, { "content-type": "video/mp4", "content-length": fs.statSync(f).size, "content-disposition": `attachment; filename="${id}.mp4"` });
+      res.writeHead(200, { "content-type": "video/mp4", "content-length": fs.statSync(f).size, "content-disposition": `attachment; filename="${id}-${I.conGancho(p) ? "con" : "sin"}-gancho.mp4"` });
       return fs.createReadStream(f).pipe(res);
+    }
+    if (accion === "opcion" && m === "POST") { // gancho en pantalla sí/no de ESTE video → se vuelve a sacar si ya había
+      const b = await cuerpo(req);
+      if (!["si", "no"].includes(b.gancho)) return json(res, 400, { error: "Elige si o no." });
+      p.opciones = { ...(p.opciones || {}), gancho: b.gancho }; P.guardar(id, "proyecto.json", p);
+      if (P.leer(id, "tiempos.json") && fs.existsSync(I.fuenteDe(id))) encolar(id, "render", (av) => renderConQA(id, av, render));
+      return json(res, 200, { ok: true });
     }
     if (accion === "deshacer" && m === "POST") { delete p.descargado; P.guardar(id, "proyecto.json", p); return json(res, 200, { ok: true }); }
     if (accion === "borrar" && m === "POST") { I.borrarProyecto(id); return json(res, 200, { ok: true }); }
