@@ -376,7 +376,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     // que quepa en el área útil y renglones pegados (interlineado 0.98, cada renglón es su propio evento: ASS no deja ajustarlo)
     const lineas = renglonesParejos(gancho.replace(/\*/g, "").toUpperCase());
     const largo = Math.max(...lineas.map((l) => l.length));
-    const fs = Math.round(Math.max(84, Math.min(op.tamGancho || 128, (AREA.x1 - AREA.x0 - 40) / (0.40 * largo))));
+    const fs = Math.round(Math.max(72, Math.min(op.tamGancho || 128, (AREA.x1 - AREA.x0 - 30) / (0.47 * largo))));
     const paso = Math.round(fs * 0.98);
     lineas.forEach((l, i) => {
       const txt = l.split(" ").map((w) => (marcadas.has(w) || marcadas.has(w.replace(/^[¿¡"«(]+|[.,;:!?…"»)]+$/g, "")) ? `{\\c${colorASS(acento)}}${esc(w)}{\\c&H00FFFFFF&}` : esc(w))).join(" ");
