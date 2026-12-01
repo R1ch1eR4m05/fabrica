@@ -1,7 +1,7 @@
 // Servidor del panel. En la laptop escucha solo en 127.0.0.1.
 // En el VPS: HOST=0.0.0.0 y PANEL_CLAVE=algo en el .env (pide usuario "fabrica" y esa clave).
 import http from "node:http";
-import { CFG, FORMATOS, DIR_LISTOS } from "./config.js";
+import { CFG, FORMATOS, DIR_LISTOS, RAIZ } from "./config.js";
 import { listarEstilos, leerEstilo } from "./estilos.js";
 import * as P from "./proyectos.js";
 import { servirArchivo } from "./estatico.js";
@@ -242,6 +242,7 @@ async function api(req, res, partes) {
       const titulos = (b.titulos || []).map((t) => String(t).trim()).filter(Boolean);
       P.guardar(id, "guion.json", { ...g, gancho: String(b.gancho || "").trim(), ganchoPor: "richie", subir: { ...(g.subir || {}), ...(titulos.length ? { titulos } : {}) } });
       P.marcar(id, "guion", String(b.gancho || "").trim() ? "listo" : "pendiente");
+      I.ponerTema(id);
       if (!P.leer(id, "tiempos.json")) await hacerTodoProyecto(id); else encolar(id, "render", (av) => renderConQA(id, av, render));
       return json(res, 200, { ok: true });
     }
@@ -271,6 +272,23 @@ async function api(req, res, partes) {
     if (accion === "deshacer" && m === "POST") { delete p.descargado; P.guardar(id, "proyecto.json", p); return json(res, 200, { ok: true }); }
     if (accion === "borrar" && m === "POST") { I.borrarProyecto(id); return json(res, 200, { ok: true }); }
     return json(res, 404, { error: "No conozco esa acción." });
+  }
+  // conectar una subcuenta de GHL para una marca desde el panel (30 nov 2026): prueba las llaves y, si responden, las escribe
+  // en el .env de ESTE equipo como GHL_TOKEN_<MARCA> / GHL_LOCATION_ID_<MARCA> / GHL_USER_ID_<MARCA>
+  if (recurso === "ghl" && id === "conectar" && m === "POST") {
+    const b = await cuerpo(req), marca = String(b.marca || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const token = String(b.token || "").replace(/[^\x21-\x7E]/g, ""), location = String(b.location || "").replace(/[^\x21-\x7E]/g, ""), usuario = String(b.usuario || "").replace(/[^\x21-\x7E]/g, "");
+    if (!marca || !token || !location) return json(res, 400, { error: "Falta la marca, el token o el Location ID." });
+    const S = marca.toUpperCase(), antes = { t: process.env[`GHL_TOKEN_${S}`], l: process.env[`GHL_LOCATION_ID_${S}`], u: process.env[`GHL_USER_ID_${S}`] };
+    Object.assign(process.env, { [`GHL_TOKEN_${S}`]: token, [`GHL_LOCATION_ID_${S}`]: location, [`GHL_USER_ID_${S}`]: usuario });
+    try {
+      const lista = await GHL.cuentas({ forzar: true, marca });
+      (await import("./tunel.js")).ponerEnv(path.join(RAIZ, ".env"), { [`GHL_TOKEN_${S}`]: token, [`GHL_LOCATION_ID_${S}`]: location, [`GHL_USER_ID_${S}`]: usuario });
+      return json(res, 200, { ok: true, cuentas: lista });
+    } catch (e) {
+      for (const [k, v] of [["TOKEN", antes.t], ["LOCATION_ID", antes.l], ["USER_ID", antes.u]]) { if (v === undefined) delete process.env[`GHL_${k}_${S}`]; else process.env[`GHL_${k}_${S}`] = v; }
+      return json(res, 400, { error: `GHL no aceptó esas llaves: ${e.message}. Revisa que el token sea de una Private Integration de ESA subcuenta (con permisos de Social Planner y Medios) y que el Location ID sea el de esa subcuenta.` });
+    }
   }
   if (recurso === "ghl" && id === "cuentas" && m === "GET") {
     const q = new URL(req.url, "http://x").searchParams;

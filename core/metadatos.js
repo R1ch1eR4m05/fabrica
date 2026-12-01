@@ -17,7 +17,7 @@ const sinAcentos = (t) => String(t || "").toLowerCase().normalize("NFD").replace
 
 const AUTORES = /\b(marco aurelio|seneca|epicteto|zenon|lao ?tse|lao ?tzu|chuang ?tzu|zhuangzi|confucio|buda|budismo|zen|tao(ismo)?|sun ?tzu|musashi|socrates|platon|aristoteles|nietzsche|estoic[oa]s?|estoicismo|catón|caton|diogenes|epicuro|alan watts|thich nhat hanh|krishnamurti)\b/;
 const PROBLEMAS = /\b(preocup\w*|ansiedad|ansios\w*|estres|enojo|ira|miedo|soledad|solo|tristeza|depresi\w*|culpa|celos|envidia|pereza|procrastin\w*|opinion|critica\w*|rechazo|control\w*|dinero|deudas?|trabajo|jefe|familia|padres|pareja|ruptura|perdida|muerte|vejez|tiempo|distraccion\w*|celular|redes|atencion|disciplina|habitos?|vicios?|fracas\w*|err(or|ores)|dolor|sufr\w*|calma|paz|insomnio|sobrepensar|overthinking|ego|orgullo|traicion|amistad|amigos|respeto|limites|energia)\b/;
-const PROMESA = /(\b\d+\b|\b(uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b|\bcomo\b|\bpor que\b|\bpara (dejar|no|ser|tener|vencer|controlar|soltar|dominar|recuperar|dormir|sanar|superar|ganar|vivir|encontrar)\b|\bdeja de\b|\blecci[oó]n|\breglas?\b|\bsenales\b|\bclaves?\b|\bhabitos\b|\berrores\b|\bverdades?\b|\bque hacer\b|\blo que nadie\b|\bnunca\b|\bsecreto\b|\baprende\b|\basi se\b|\bel truco\b|\bel metodo\b|\bejercicio\b|\bpaso\b|\blo que [a-z ]{2,30} (haria|harias|diria|te diria|hacia|sabia|entendio|descubrio)\b|\bsi [a-z ]{2,30} (hiciera|supiera|viviera)\b)/;
+const PROMESA = /(\b\d+\b|\b(uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b|\bcomo\b|\bpor que\b|\bpara (dejar|no|ser|tener|vencer|controlar|soltar|dominar|recuperar|dormir|sanar|superar|ganar|vivir|encontrar)\b|\bdeja de\b|\blecci[oó]n|\breglas?\b|\bsenales\b|\bclaves?\b|\bhabitos\b|\berrores\b|\bverdad(es)?\b|\bmitos?\b|\brealmente\b|\ben realidad\b|\basi (nacio|empezo|surgio)\b|\blo que (paso|pasa|pasaba)\b|\bque hacer\b|\blo que nadie\b|\bnunca\b|\bsecreto\b|\baprende\b|\basi se\b|\bel truco\b|\bel metodo\b|\bejercicio\b|\bpaso\b|\blo que [a-z ]{2,30} (haria|harias|diria|te diria|hacia|sabia|entendio|descubrio)\b|\bsi [a-z ]{2,30} (hiciera|supiera|viviera)\b)/;
 const GENERICOS = /^(reflexion|reflexiones|frase del dia|frases?|estoicismo|motivacion|filosofia|mensaje|video|short|reel|pensamiento|sabiduria)( (del dia|de hoy|estoica|estoico|corta))?$/;
 
 // puntaje con criterio explícito; "bloquea" = no se puede publicar con ese título
@@ -27,6 +27,8 @@ export function puntuarTitulo(t0) {
   if (!t) bloquea.push("vacío");
   else {
     if (/untitled|sin titulo|^(video|short|reel|nuevo video)\s*\d*$/.test(n)) bloquea.push("es «Untitled» o un nombre de archivo");
+    // 30 nov 2026: un video subido con nombre tipo «8ff10a10-d4da-4625…» ganaba por los números: es un nombre de archivo, no un título
+    else if (/\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{6,}\b/i.test(t) || /\b(img|vid|video|pxl|dsc|screen ?recording|grabacion)[ _-]?\d{3,}/i.test(t)) bloquea.push("es un nombre de archivo");
     if (t.length < 20) bloquea.push("muy corto (menos de 20 letras)");
     if (t.length > 100) bloquea.push("más de 100 letras (YouTube lo corta)");
     if (GENERICOS.test(n) || n.split(" ").length < 4) bloquea.push("genérico: no dice de qué trata");
@@ -42,7 +44,10 @@ export const CRITERIO = "Gana el título válido con más puntos: promesa concre
 
 function candidatos(id) {
   const g = leer(id, "guion.json") || {}, p = leer(id, "proyecto.json") || {}, s = g.subir || {};
-  return [...new Set([...(Array.isArray(s.titulos) ? s.titulos : []), s.titulo, g.titulo, p.titulo].map((x) => String(x || "").trim()).filter(Boolean))];
+  // 30 nov 2026: el título del proyecto (a veces el nombre del archivo subido) solo entra si ninguno de los escritos pasa
+  const limpia = (l) => [...new Set(l.map((x) => String(x || "").trim()).filter(Boolean))];
+  const escritos = limpia([...(Array.isArray(s.titulos) ? s.titulos : []), s.titulo]);
+  return escritos.some((t) => puntuarTitulo(t).ok) ? escritos : limpia([...escritos, g.titulo, p.titulo]);
 }
 
 async function titulosIA(id, ya) {

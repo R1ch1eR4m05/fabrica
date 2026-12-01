@@ -1529,7 +1529,7 @@ async function traumaVista() {
     return "⏳ En fila";
   };
   const tarjeta = (x) => `<div class="card" style="margin-bottom:12px;display:flex;gap:12px;flex-wrap:wrap">
-      ${x.final ? `<video src="${x.final}?v=${Date.now()}" ${x.portada ? `poster="${x.portada}?v=${Date.now()}"` : ""} controls preload="none" style="width:160px;height:284px;border-radius:8px;background:#000"></video>` : `<div style="width:160px;height:284px;border-radius:8px;background:#111;display:flex;align-items:center;justify-content:center" class="estado">sin video aún</div>`}
+      ${x.final ? `<video src="${x.final}?v=${Date.now()}" ${x.portada ? `poster="${x.portada}?v=${Date.now()}"` : ""} controls playsinline preload="metadata" style="width:160px;height:284px;border-radius:8px;background:#000"></video>` : `<div style="width:160px;height:284px;border-radius:8px;background:#111;display:flex;align-items:center;justify-content:center" class="estado">sin video aún</div>`}
       <div style="flex:1;min-width:220px">
         <div style="display:flex;justify-content:space-between;gap:8px"><b>${h(x.tema)}</b><span>${est(x)}</span></div>
         <div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span class="estado">Gancho en pantalla:</span>
@@ -1546,6 +1546,7 @@ async function traumaVista() {
           ${x.final && !x.descargado ? `<a class="btn peq" href="/api/trauma/${encodeURIComponent(x.id)}/descargar" data-trdesc="${h(x.id)}">⬇ Descargar</a>` : ""}
           ${x.descargado ? `<span class="estado">Descargado · se borra en ${x.borraEn} min</span><button class="btn peq" data-trdeshacer="${h(x.id)}">No borrar</button>` : ""}
           ${x.error || !x.final ? `<button class="btn peq" data-trrehacer="${h(x.id)}">Rehacer</button>` : ""}
+          ${x.final ? `<button class="btn peq" data-trghl="${h(x.id)}">📅 Programar en GHL</button>` : ""}
           <button class="btn peq" data-trborrar="${h(x.id)}">Borrar</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -1573,7 +1574,9 @@ async function traumaVista() {
       <details style="margin-top:8px"><summary class="estado">…o pega enlaces (uno por renglón: enlace | tema | gancho)</summary>
         <textarea id="trEnlaces" rows="4" style="width:100%" placeholder="https://…/video.mp4 | murcielagos"></textarea><button class="btn peq" id="trImportar">Importar enlaces</button></details>
     </div>
-    ${d.lista.length ? d.lista.map(tarjeta).join("") : `<p class="estado">Aún no hay videos.</p>`}`;
+    ${d.lista.length ? d.lista.map(tarjeta).join("") : `<p class="estado">Aún no hay videos.</p>`}
+    <div class="card" id="trGHL" style="margin-top:16px"><b>Cuenta de GHL de Trauma</b> <span class="estado">revisando…</span></div>`;
+  traumaGHL();
   const subir = async (files) => {
     const xs = [...files].filter((f) => /video|\.mp4$|\.mov$/i.test(f.type || f.name)); if (!xs.length) return;
     for (const [i, f] of xs.entries()) {
@@ -1607,7 +1610,34 @@ async function traumaVista() {
   });
   accion("data-trrehacer", async (id) => { try { await api(`/api/trauma/${encodeURIComponent(id)}/rehacer`, "POST", {}); avisar("En fila otra vez."); traumaVista(); } catch (e) { avisar(e.message, true); } });
   accion("data-trdeshacer", async (id) => { await api(`/api/trauma/${encodeURIComponent(id)}/deshacer`, "POST", {}); traumaVista(); });
+  accion("data-trghl", (id) => abrir(id));
   accion("data-trborrar", async (id) => { if (!confirm("¿Borrar este video de la fábrica (original y terminado)?")) return; await api(`/api/trauma/${encodeURIComponent(id)}/borrar`, "POST", {}); traumaVista(); });
+}
+// cuenta (subcuenta) de GHL de Trauma: se conecta desde aquí; las llaves se prueban y se guardan en el .env de ESTE equipo
+async function traumaGHL(cambiar = false) {
+  const caja = $("#trGHL"); if (!caja) return;
+  const conectada = (S.info.ghlMarcas || []).includes("trauma");
+  if (conectada && !cambiar) {
+    let cs = []; try { cs = await api("/api/ghl/cuentas?marca=trauma"); } catch (e) { caja.innerHTML = `<b>Cuenta de GHL de Trauma</b><p style="color:#f88">${h(e.message)}</p><button class="btn peq" id="trGhlCambiar">Cambiar las llaves</button>`; $("#trGhlCambiar").onclick = () => traumaGHL(true); return; }
+    caja.innerHTML = `<b>Cuenta de GHL de Trauma</b> <span>✅ Conectada</span>
+      <p class="estado">Redes: ${cs.length ? cs.map((a) => `${h(a.plataforma)} · ${h(a.nombre)}${a.caducada ? " ⚠️ caducada" : ""}`).join(" | ") : "ninguna todavía: conéctalas en el Social Planner de esa subcuenta"}. Para programar un video, «📅 Programar en GHL» en su tarjeta.</p>
+      <button class="btn peq" id="trGhlCambiar">Cambiar las llaves</button>`;
+    $("#trGhlCambiar").onclick = () => traumaGHL(true); return;
+  }
+  caja.innerHTML = `<b>${conectada ? "Cambiar" : "Agregar"} la cuenta de GHL de Trauma</b>
+    <p class="estado">En la subcuenta de Trauma de GoHighLevel: Settings → Private Integrations → crea una con permisos de Social Planner y Medios y copia el token. El Location ID está en Settings → Business Profile. Se prueban antes de guardarse en el .env de este equipo${S.info.laptop ? "" : " (si también usas la fábrica del otro equipo, conéctala ahí igual)"}.</p>
+    <label>Token (Private Integration)</label><input id="trGhlTok" type="password" autocomplete="off" style="width:100%" placeholder="pit-…">
+    <label>Location ID</label><input id="trGhlLoc" autocomplete="off" style="width:100%">
+    <label>User ID (opcional)</label><input id="trGhlUsr" autocomplete="off" style="width:100%">
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn peq primario" id="trGhlOk">Probar y guardar</button>${conectada ? `<button class="btn peq" id="trGhlNo">Cancelar</button>` : ""}</div>`;
+  if (conectada) $("#trGhlNo").onclick = () => traumaGHL();
+  $("#trGhlOk").onclick = async () => {
+    $("#trGhlOk").disabled = true; $("#trGhlOk").textContent = "Probando…";
+    try {
+      const r = await api("/api/ghl/conectar", "POST", { marca: "trauma", token: $("#trGhlTok").value.trim(), location: $("#trGhlLoc").value.trim(), usuario: $("#trGhlUsr").value.trim() });
+      S.info = await api("/api/info"); avisar(`Conectada: ${r.cuentas.length} red(es) en esa subcuenta.`); traumaGHL();
+    } catch (e) { avisar(e.message, true); $("#trGhlOk").disabled = false; $("#trGhlOk").textContent = "Probar y guardar"; }
+  };
 }
 $("#btnUGC").onclick = () => anunciosUGC();
 

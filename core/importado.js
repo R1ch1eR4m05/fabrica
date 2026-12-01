@@ -203,6 +203,7 @@ export async function escribirConIA(id) {
   if (!String(j.gancho || "").trim()) throw new Error("La IA no devolvió el gancho.");
   const nuevo = { ...leer(id, "guion.json"), gancho: String(j.gancho).trim(), subir: { ...(g.subir || {}), ...(j.subir || {}) }, ganchoPor: "ia" };
   guardar(id, "guion.json", nuevo);
+  ponerTema(id);
   return { gancho: nuevo.gancho, subir: nuevo.subir };
 }
 
@@ -234,6 +235,7 @@ export async function respuestaClaude(id, texto) {
   const c = path.join(dirProyecto(id), "copys.json"); // el copy se rehace con los títulos nuevos (salvo que lo hayas editado a mano)
   try { if (fs.existsSync(c) && !JSON.parse(fs.readFileSync(c, "utf8")).editado) fs.rmSync(c); } catch {}
   const p = leer(id, "proyecto.json"); p.estado = { ...(p.estado || {}), guion: "listo" }; guardar(id, "proyecto.json", p); // sin «desactualizar» la transcripción
+  ponerTema(id);
   return { gancho };
 }
 
@@ -254,9 +256,19 @@ export function ganchoInicial() {
 }
 export const conGancho = (p) => (p?.opciones || {}).gancho !== "no";
 
+// nombre de archivo que no dice nada (hash, «IMG_1234»…) → el tema se pone cuando haya títulos
+export const temaFeo = (t) => !String(t || "").trim() || /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{6,}\b/i.test(t) || /^(img|vid|video|pxl|dsc|screen ?recording|grabacion)?[ _-]?\d+$/i.test(String(t).trim());
+export function ponerTema(id) { // el primer título bueno se vuelve el tema y el título del proyecto (si el nombre era feo)
+  const p = leer(id, "proyecto.json"), g = leer(id, "guion.json") || {}, t = (g.subir?.titulos || []).map((x) => String(x).trim()).find(Boolean);
+  if (!p || !t || !temaFeo(p.idea)) return;
+  p.idea = t; p.titulo = t; guardar(id, "proyecto.json", p);
+  if (temaFeo(g.titulo)) guardar(id, "guion.json", { ...g, titulo: t });
+}
+
 export function crearDesdeSubida(nombreArchivo, { marca = "trauma", gancho = "" } = {}) {
   asegurarNicho(marca);
-  const tema = String(nombreArchivo || "video").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 60) || "video";
+  let tema = String(nombreArchivo || "video").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 60) || "video";
+  if (temaFeo(tema)) tema = `video ${new Date().toLocaleString("es-MX", { timeZone: "America/Mexico_City", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}`;
   const p = crearProyecto({ estilo: "trauma-zack", titulo: `${marca} ${tema}`, idea: tema, opciones: { subtitulos: "si", gancho: ganchoInicial() } });
   p.nicho = marca; p.canal = marca; p.fuente = { subido: String(nombreArchivo || "") }; guardar(p.id, "proyecto.json", p);
   if (gancho) guardar(p.id, "guion.json", { titulo: tema, gancho, escenas: [] });

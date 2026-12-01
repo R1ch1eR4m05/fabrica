@@ -59,7 +59,7 @@ export function iniciarTunel(alConectar = () => {}) {
 // ---------- configuración (una vez, en la laptop) ----------
 const correr = (bin, args, opts = {}) => spawnSync(bin, args, { encoding: "utf8", ...opts });
 
-function ponerEnv(archivo, valores) {
+export function ponerEnv(archivo, valores) {
   // respeta los saltos de Windows (\r\n); la primera aparición se actualiza y las repetidas se comentan (en .env gana la última)
   const txt = fs.existsSync(archivo) ? fs.readFileSync(archivo, "utf8") : "";
   const nl = txt.includes("\r\n") ? "\r\n" : "\n";
@@ -70,7 +70,7 @@ function ponerEnv(archivo, valores) {
       if (!new RegExp(`^\\s*#?\\s*${k}=`).test(lineas[i])) continue;
       const comentada = /^\s*#/.test(lineas[i]);
       if (!hecho) { lineas[i] = `${k}=${v}`; hecho = true; }
-      else if (!comentada) lineas[i] = `# (reemplazada por conectar-vps) ${k}=…`;
+      else if (!comentada) lineas[i] = `# (reemplazada) ${k}=…`;
     }
     if (!hecho) { while (lineas.length && lineas[lineas.length - 1] === "") lineas.pop(); lineas.push(`${k}=${v}`, ""); }
   }
