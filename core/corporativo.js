@@ -8,7 +8,7 @@
 // Sobreimpresos: "sobre" (texto grande al centro) y "etiqueta" (texto chico, p. ej. lugar o dato).
 import fs from "node:fs";
 import path from "node:path";
-import { FORMATOS } from "./config.js";
+import { FORMATOS, RAIZ } from "./config.js";
 import { dirProyecto, leer, guardar } from "./proyectos.js";
 import { ffmpeg, duracion, medidas } from "./ff.js";
 import { dirClips, clipDeEscena } from "./historia.js";
@@ -25,7 +25,15 @@ export function resolverMaterial(id, ref) {
   const nombre = path.basename(String(ref).replace(/\\/g, "/"));
   const lista = material(id);
   const x = lista.find((f) => f === nombre) || lista.find((f) => f.replace(/\.[^.]+$/, "").toLowerCase() === nombre.replace(/\.[^.]+$/, "").toLowerCase());
-  return x ? path.join(dirMaterial(id), x) : null;
+  if (x) return path.join(dirMaterial(id), x);
+  // material de la marca (cierre con el logo, etc.): estilos/corporativo/marcas/<guion.marca>/
+  const marca = String((leer(id, "guion.json") || {}).marca || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+  if (!marca) return null;
+  const dm = path.join(RAIZ, "estilos", "corporativo", "marcas", marca);
+  if (!fs.existsSync(dm)) return null;
+  const sin = (f) => f.replace(/\.[^.]+$/, "").toLowerCase();
+  const y = fs.readdirSync(dm).find((f) => (VID.test(f) || IMG.test(f)) && (f === nombre || sin(f) === sin(nombre)));
+  return y ? path.join(dm, y) : null;
 }
 
 // tomas de Wan que faltan: escenas con "wan" (texto) y sin clip propio

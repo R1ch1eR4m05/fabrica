@@ -2,7 +2,7 @@
   "titulo": "SRYLED MÉXICO · Short 3D #1 · ¿Qué significa P10, P3.9 o P1.8?",
   "formato": "9:16",
   "duracion": "corto",
-  "idea": "Primer short vertical (~50 s) de la serie educativa de SRYLED MÉXICO «Pantallas sin misterio»: qué es el pixel pitch (la P) y cómo elegirlo por la distancia del público, con los pitches reales del Catálogo 2026 (P10, P3.9, P2.6, P1.8). Todo en 3D de Blender: no necesita material ni tomas de IA (no gasta). Es el que diseña el mundo 3D de la serie: los siguientes lo reutilizan.",
+  "idea": "Primer short vertical (~50 s) de la serie educativa de SRYLED MÉXICO «Pantallas sin misterio»: qué es el pixel pitch (la P) y cómo elegirlo por la distancia del público, con los pitches reales del Catálogo 2026 (P10, P3.9, P2.6, P1.8). Todo en 3D de Blender más el cierre de marca fijo: no necesita material ni tomas de IA (no gasta). Es el que diseña el mundo 3D de la serie: los siguientes lo reutilizan.",
   "opciones": {
     "subtitulos": "si"
   },
@@ -94,16 +94,12 @@
         }
       },
       {
-        "voz": "En nuestro showroom de Morelia las ves lado a lado antes de comprar. SRYLED México.",
-        "fuente": "3D-e08.mp4",
-        "tresd": {
-          "id": "e08",
-          "familia": "cierre",
-          "segundos": 7.0,
-          "texto": "SRYLED MÉXICO · SHOWROOM MORELIA",
-          "idea": "Los cuatro gabinetes del short alineados, encendidos lado a lado; la cámara se aleja y aparece «SRYLED MÉXICO» y debajo «SHOWROOM · MORELIA»."
-        },
-        "nota": "Sin logo en material/: el nombre va como texto 3D, no como logo."
+        "voz": "Ven a verlas lado a lado a nuestro showroom en Morelia. SRYLED México.",
+        "fuente": "CIERRE.mp4",
+        "desde": 0,
+        "hasta": 4.8,
+        "etiqueta": "SHOWROOM · MORELIA",
+        "nota": "Cierre de marca fijo (estilos/corporativo/marcas/sryled/CIERRE.mp4): el LED en macro que se aleja hasta el logo con chispas. Se usa igual en todos los shorts de SRYLED."
       }
     ],
     "fuentes": [
@@ -149,6 +145,7 @@
         "#PixelPitch",
         "#Eventos"
       ]
-    }
+    },
+    "marca": "sryled"
   }
 }
