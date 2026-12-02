@@ -1,81 +1,92 @@
 {
-  "titulo": "SRYLED MÉXICO · Short 3D #1 · 400 m² en dos meses",
+  "titulo": "SRYLED MÉXICO · Short 3D #1 · ¿Qué significa P8, P3 o P2.6?",
   "formato": "9:16",
   "duracion": "corto",
-  "idea": "Primer short vertical (~55 s) de la serie 3D de SRYLED MÉXICO: el estadio de los Algodoneros de Guasave contado con material real, gráficos 3D de Blender (cifras, mapa, calendario, sello) y una toma de MiniMax H3. Es el que diseña el mundo 3D de la serie: los siguientes lo reutilizan.",
+  "idea": "Primer short vertical (~50 s) de la serie educativa de SRYLED MÉXICO «Pantallas sin misterio»: qué es el pixel pitch (la P) y cómo elegirlo por la distancia del público, explicado con planos 3D de Blender (acercamiento a un módulo, comparación P8 contra P2.6, persona que se aleja de la pantalla) y los casos reales de SRYLED (estadio P8 en Guasave, arena P2.6). Sin tomas de IA: no gasta. Es el que diseña el mundo 3D de la serie: los siguientes lo reutilizan.",
   "opciones": { "subtitulos": "si" },
   "guion": {
-    "titulo": "400 m² de pantalla, en dos meses",
-    "serie": "SRYLED MÉXICO · Proyectos que se ven",
-    "wanEstilo": "Cinematic commercial shot, vertical 9:16 framing, shot on ARRI Alexa, shallow depth of field, rich contrast, warm highlights and deep shadows, natural film grain",
+    "titulo": "¿Qué significa P8, P3 o P2.6?",
+    "serie": "SRYLED MÉXICO · Pantallas sin misterio",
+    "miniatura": "¿QUÉ ES LA P?",
     "escenas": [
       {
-        "voz": "Cuatrocientos metros cuadrados de pantalla. Dos meses.",
+        "voz": "¿Qué significa P8, P3 o P2.6?",
         "fuente": "3D-e01.mp4",
-        "tresd": { "id": "e01", "familia": "cifra", "segundos": 4.5, "texto": "400 m²", "clave": true,
-          "idea": "Gancho: módulos LED que caen y encajan uno por uno sobre la superficie oscura hasta formar el número 400 m², la cámara sube en grúa mientras se enciende en el color de la marca" },
-        "nota": "Gancho: tiene que leerse completo antes de 2 s."
+        "tresd": { "id": "e01", "familia": "cifra", "segundos": 3, "texto": "P8 · P3 · P2.6", "clave": true,
+          "idea": "Gancho: tres etiquetas grandes «P8», «P3» y «P2.6» encendidas en el color de la marca sobre módulos LED apagados, apiladas en vertical; la cámara empuja rápido hacia «P2.6». Se lee completo desde el cuadro 0." },
+        "nota": "Gancho: se lee entero antes de 2 s."
       },
       {
-        "voz": "Esto es Guasave, Sinaloa. El estadio de los Algodoneros.",
-        "fuente": "V1.mp4", "desde": 0, "hasta": 5,
-        "etiqueta": "KURODA PARK · ALGODONEROS DE GUASAVE",
+        "voz": "Es la distancia, en milímetros, entre un LED y el siguiente.",
+        "fuente": "3D-e02.mp4",
+        "tresd": { "id": "e02", "familia": "macro", "segundos": 4.5, "texto": "8 mm",
+          "idea": "La cámara se mete a un módulo LED hasta que solo se ven dos LEDs; entre ellos aparece una regla con la cota «8 mm» que se mide de centro a centro." }
+      },
+      {
+        "voz": "En el mismo metro cuadrado, una P2.6 lleva casi diez veces más LEDs que una P8.",
+        "fuente": "3D-e03.mp4",
+        "tresd": { "id": "e03", "familia": "comparar", "segundos": 5.5, "texto": "P8: 15,625 / m²  ·  P2.6: 147,929 / m²",
+          "idea": "Dos placas de 1 m² una arriba de otra (cuadro vertical): la de arriba P8 con pocos puntos de luz, la de abajo P2.6 llenándose de puntos; un contador sube en cada una y al final se marca «≈ 10×»." },
+        "nota": "Cálculo: (1000/8)² = 15,625 y (1000/2.6)² ≈ 147,929 píxeles por m²."
+      },
+      {
+        "voz": "Por eso, de cerca, una P8 se ve como cuadritos. Y a unos ocho metros, se ve perfecta.",
+        "fuente": "3D-e04.mp4",
+        "tresd": { "id": "e04", "familia": "distancia", "segundos": 5.5, "texto": "8 m",
+          "idea": "Una silueta frente a una pantalla P8: de cerca la imagen se ve en cuadritos; la silueta camina hacia atrás, una línea en el piso marca «8 m» y la imagen se vuelve nítida." }
+      },
+      {
+        "voz": "La regla rápida: cada milímetro pide, más o menos, un metro de distancia.",
+        "fuente": "3D-e05.mp4",
+        "tresd": { "id": "e05", "familia": "regla", "segundos": 4.5, "texto": "1 mm ≈ 1 m",
+          "idea": "Una cinta métrica se desenrolla sola sobre la superficie y deja grabado «1 mm ≈ 1 m»; luz rasante cálida." },
+        "nota": "Es una regla aproximada: cada fabricante usa una distinta. Por eso la voz dice «más o menos»."
+      },
+      {
+        "voz": "En un estadio, el público está lejos: con P8 basta. Así es la de los Algodoneros de Guasave.",
+        "fuente": "V1.mp4", "desde": 0, "hasta": 6,
+        "sobre": "P8",
+        "etiqueta": "ESTADIO · ALGODONEROS DE GUASAVE",
         "nota": "Ajusta desde/hasta a la toma más abierta del estadio con la pantalla encendida."
       },
       {
-        "voz": "La pantalla salió de nuestra fábrica en Shenzhen.",
-        "fuente": "3D-e02.mp4",
-        "tresd": { "id": "e02", "familia": "mapa", "segundos": 4.5, "texto": "SHENZHEN → GUASAVE",
-          "idea": "Mapa en relieve sobre la mesa: un hilo del color de la marca viaja de Shenzhen a Guasave cruzando el Pacífico; la cámara lo sigue de arriba hacia abajo (cuadro vertical)" }
+        "voz": "En una arena techada, con la gente más cerca, se usa P2.6.",
+        "fuente": "I5.jpg", "camara": "acercar",
+        "sobre": "P2.6",
+        "etiqueta": "ARENA PROFESIONAL DE BALONCESTO · MÉXICO",
+        "nota": "Usa la foto del cubo central de la arena (proyecto P2.6 de SRYLED). Si I5 no es esa, cámbiala."
       },
       {
-        "voz": "Diez mil metros cuadrados, donde cada módulo se calibra antes de salir.",
-        "fuente": "I8.jpg", "camara": "acercar",
-        "sobre": "10,000 m² DE FÁBRICA"
+        "voz": "Número más chico, imagen más fina… y metro más caro. Elegir de más es pagar de más.",
+        "fuente": "3D-e06.mp4",
+        "tresd": { "id": "e06", "familia": "balanza", "segundos": 5, "texto": "MÁS FINA = MÁS CARA",
+          "idea": "Una balanza con un módulo P2.6 de un lado y uno P8 del otro; se inclina hacia el P2.6 y aparece «MÁS FINA = MÁS CARA»." }
       },
       {
-        "voz": "Del pedido a la instalación: dos meses.",
-        "fuente": "3D-e03.mp4",
-        "tresd": { "id": "e03", "familia": "calendario", "segundos": 3.5, "texto": "2 MESES",
-          "idea": "Un calendario de mesa cuyas hojas pasan solas de un mes al siguiente y se detiene; se marca «2 MESES» con un sello del color de la marca" }
-      },
-      {
-        "voz": "Con el equipo de SRYLED en sitio, de principio a fin.",
-        "fuente": "I4.jpg", "camara": "derecha"
-      },
-      {
-        "voz": "Para que nadie se pierda una jugada, desde ningún asiento.",
-        "wan": "Night baseball stadium seen from the upper stands, thousands of fans on their feet, a gigantic outdoor LED screen behind the outfield shows bright moving colors, slow vertical tilt up from the crowd to the screen, no text, no logos",
-        "duracionToma": 6,
-        "refs": ["I3.jpg"],
-        "nota": "Única toma de IA (MiniMax H3 por Comfy Cloud): estadio genérico, sin logos ni texto."
-      },
-      {
-        "voz": "Soporte local y garantía de tres años.",
-        "fuente": "3D-e04.mp4",
-        "tresd": { "id": "e04", "familia": "sello", "segundos": 3.5, "texto": "GARANTÍA 3 AÑOS",
-          "idea": "Un sello metálico baja sobre una hoja de garantía y deja «3 AÑOS» en el color de la marca; luz cálida rasante" }
-      },
-      {
-        "voz": "SRYLED México. Lo que imaginas, lo encendemos.",
+        "voz": "En nuestro showroom de Morelia las ves lado a lado antes de comprar. SRYLED México.",
         "fuente": "I2.jpg", "camara": "alejar",
         "sobre": "SRYLED MÉXICO",
         "etiqueta": "SHOWROOM · EUCALIPTO 238, MORELIA"
       }
     ],
     "fuentes": [
-      { "dato": "Fábrica de 10,000 m² en Shenzhen; garantía de 3 años", "url": "https://www.sryleddisplay.com/" },
-      { "dato": "Estadio de 400+ m² P8, Algodoneros de Guasave, del pedido a la instalación en 2 meses", "url": "https://www.sryleddisplay.com/mexico-stadium-led-project-400-sqm-p8-outdoor-led-display/" },
-      { "dato": "Showroom en Morelia y soporte local", "url": "https://sryled-mx.netlify.app" }
+      { "dato": "El pixel pitch es la distancia en milímetros de centro a centro entre LEDs; más chico = más resolución y se puede ver más de cerca", "url": "https://insights.samsung.com/2018/03/27/considering-led-displays-first-make-sure-you-understand-pixel-pitch" },
+      { "dato": "Mismo concepto; pitch grande para estadios y espectaculares, fino para lobbies y tiendas", "url": "https://www.daktronics.com/en-us/support/kb/000030569" },
+      { "dato": "Regla aproximada de 1 mm de pitch ≈ 1 m de distancia mínima (Absen; las reglas varían entre fabricantes)", "url": "https://www.sixteen-nine.net/?p=15497" },
+      { "dato": "Regla de 1 mm ≈ 1 m como distancia mínima cómoda", "url": "https://europe.4wall.com/help/help-led-wall-viewing-distance-n-102" },
+      { "dato": "Gran parte del costo de una pantalla LED depende de la densidad de LEDs", "url": "https://insights.samsung.com/?p=26213" },
+      { "dato": "Estadio de los Algodoneros de Guasave: 400+ m², P8 exterior", "url": "https://www.sryleddisplay.com/mexico-stadium-led-project-400-sqm-p8-outdoor-led-display/" },
+      { "dato": "Arena profesional de baloncesto en México con cubo central P2.6", "url": "https://www.sryleddisplay.com/mexico-professional-basketball-arena-central-hanging-display-system-upgrade/" },
+      { "dato": "Showroom en Morelia para probar la pantalla antes de comprar", "url": "https://sryled-mx.netlify.app" }
     ],
     "subir": {
       "titulos": [
-        "400 m² de pantalla LED en 2 meses: así se hizo el estadio de Guasave",
-        "Del pedido a la instalación en 2 meses | SRYLED MÉXICO",
-        "Por qué este estadio de Sinaloa ya no se pierde una jugada"
+        "¿Qué significa P8, P3 o P2.6 en una pantalla LED?",
+        "Por qué tu pantalla LED se ve en cuadritos (y cómo evitarlo)",
+        "La regla de 1 milímetro = 1 metro para elegir pantalla LED"
       ],
-      "descripcion": "De nuestra fábrica en Shenzhen al estadio de los Algodoneros de Guasave: 400 m² de pantalla exterior instalada en dos meses, con soporte local y garantía de tres años.\n\n¿Qué evento te gustaría ver en una pantalla así?\n\nShowroom: Eucalipto 238, Morelia, Michoacán.",
-      "hashtags": ["#PantallasLED", "#SRYLEDMexico", "#Beisbol", "#Eventos"]
+      "descripcion": "La «P» de una pantalla LED es la distancia en milímetros entre un LED y el siguiente. Más chica, más fina se ve de cerca… y más cuesta. La regla rápida: cada milímetro pide más o menos un metro de distancia. Por eso un estadio usa P8 y una arena techada P2.6.\n\n¿Desde qué distancia te van a ver a ti?\n\nShowroom: Eucalipto 238, Morelia, Michoacán.",
+      "hashtags": ["#PantallasLED", "#SRYLEDMexico", "#PixelPitch", "#Eventos"]
     }
   }
 }

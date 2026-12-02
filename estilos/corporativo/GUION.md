@@ -63,7 +63,7 @@ Pon en el guion `"tierra": { "lugar": "MORELIA", "detalle": "SHOWROOM · EUCALIP
 
 
 ## Short 3D vertical (diciembre de 2026): 1 al día, por series
-Short de 45-60 s en 9:16 que mezcla material real, **planos 3D de Blender** (cifras, mapas, calendarios, sellos, documentos: lo que lleva letras) y, si hace falta, una toma de cine de MiniMax H3 (motor «comfy»). Ejemplo precargado: `ejemplos/sryled-short-3d-01.json` (SRYLED MÉXICO, serie «Proyectos que se ven»).
+Short de 45-60 s en 9:16 que mezcla material real, **planos 3D de Blender** (cifras, mapas, calendarios, sellos, documentos: lo que lleva letras) y, si hace falta, una toma de cine de MiniMax H3 (motor «comfy»). Ejemplo precargado: `ejemplos/sryled-short-3d-01.json` (SRYLED MÉXICO, serie educativa «Pantallas sin misterio»: qué significa P8, P3 o P2.6; sin tomas de IA).
 - **Ritmo de short:** gancho que se lee completo en ≤ 2 s (mejor un plano 3D con la cifra), 7-10 escenas de 3-6 s, 110-140 palabras de voz, cierre fuerte sin pedir compartir.
 - **Un plano 3D** es una escena con `"fuente": "3D-e01.mp4"` y `"tresd": { "id": "e01", "familia": "cifra", "segundos": 4.5, "texto": "400 m²", "idea": "…" }`: `familia` = el módulo 3D que lo construye, `segundos` = lo que dura (un poco más que su voz), `idea` = qué hace el objeto y la cámara. Lo que lleve letras va en 3D, nunca en una toma de IA.
 - **Los planos 3D los hace Claude Code** con la skill del Documental 3D (`.claude/skills/adrian-saenz-documental-3d`, `references/short.md`): el panel muestra «Planos 3D» y «📋 Pedido para Claude Code (3D)». Renderiza en la laptop (EEVEE, perfil `local-seguro`): unos 25-60 min por short. Quedan en `material/3D-eNN.mp4` y el video se saca como siempre.
