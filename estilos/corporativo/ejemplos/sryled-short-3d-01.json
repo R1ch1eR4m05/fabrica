@@ -1,0 +1,81 @@
+{
+  "titulo": "SRYLED MÉXICO · Short 3D #1 · 400 m² en dos meses",
+  "formato": "9:16",
+  "duracion": "corto",
+  "idea": "Primer short vertical (~55 s) de la serie 3D de SRYLED MÉXICO: el estadio de los Algodoneros de Guasave contado con material real, gráficos 3D de Blender (cifras, mapa, calendario, sello) y una toma de MiniMax H3. Es el que diseña el mundo 3D de la serie: los siguientes lo reutilizan.",
+  "opciones": { "subtitulos": "si" },
+  "guion": {
+    "titulo": "400 m² de pantalla, en dos meses",
+    "serie": "SRYLED MÉXICO · Proyectos que se ven",
+    "wanEstilo": "Cinematic commercial shot, vertical 9:16 framing, shot on ARRI Alexa, shallow depth of field, rich contrast, warm highlights and deep shadows, natural film grain",
+    "escenas": [
+      {
+        "voz": "Cuatrocientos metros cuadrados de pantalla. Dos meses.",
+        "fuente": "3D-e01.mp4",
+        "tresd": { "id": "e01", "familia": "cifra", "segundos": 4.5, "texto": "400 m²", "clave": true,
+          "idea": "Gancho: módulos LED que caen y encajan uno por uno sobre la superficie oscura hasta formar el número 400 m², la cámara sube en grúa mientras se enciende en el color de la marca" },
+        "nota": "Gancho: tiene que leerse completo antes de 2 s."
+      },
+      {
+        "voz": "Esto es Guasave, Sinaloa. El estadio de los Algodoneros.",
+        "fuente": "V1.mp4", "desde": 0, "hasta": 5,
+        "etiqueta": "KURODA PARK · ALGODONEROS DE GUASAVE",
+        "nota": "Ajusta desde/hasta a la toma más abierta del estadio con la pantalla encendida."
+      },
+      {
+        "voz": "La pantalla salió de nuestra fábrica en Shenzhen.",
+        "fuente": "3D-e02.mp4",
+        "tresd": { "id": "e02", "familia": "mapa", "segundos": 4.5, "texto": "SHENZHEN → GUASAVE",
+          "idea": "Mapa en relieve sobre la mesa: un hilo del color de la marca viaja de Shenzhen a Guasave cruzando el Pacífico; la cámara lo sigue de arriba hacia abajo (cuadro vertical)" }
+      },
+      {
+        "voz": "Diez mil metros cuadrados, donde cada módulo se calibra antes de salir.",
+        "fuente": "I8.jpg", "camara": "acercar",
+        "sobre": "10,000 m² DE FÁBRICA"
+      },
+      {
+        "voz": "Del pedido a la instalación: dos meses.",
+        "fuente": "3D-e03.mp4",
+        "tresd": { "id": "e03", "familia": "calendario", "segundos": 3.5, "texto": "2 MESES",
+          "idea": "Un calendario de mesa cuyas hojas pasan solas de un mes al siguiente y se detiene; se marca «2 MESES» con un sello del color de la marca" }
+      },
+      {
+        "voz": "Con el equipo de SRYLED en sitio, de principio a fin.",
+        "fuente": "I4.jpg", "camara": "derecha"
+      },
+      {
+        "voz": "Para que nadie se pierda una jugada, desde ningún asiento.",
+        "wan": "Night baseball stadium seen from the upper stands, thousands of fans on their feet, a gigantic outdoor LED screen behind the outfield shows bright moving colors, slow vertical tilt up from the crowd to the screen, no text, no logos",
+        "duracionToma": 6,
+        "refs": ["I3.jpg"],
+        "nota": "Única toma de IA (MiniMax H3 por Comfy Cloud): estadio genérico, sin logos ni texto."
+      },
+      {
+        "voz": "Soporte local y garantía de tres años.",
+        "fuente": "3D-e04.mp4",
+        "tresd": { "id": "e04", "familia": "sello", "segundos": 3.5, "texto": "GARANTÍA 3 AÑOS",
+          "idea": "Un sello metálico baja sobre una hoja de garantía y deja «3 AÑOS» en el color de la marca; luz cálida rasante" }
+      },
+      {
+        "voz": "SRYLED México. Lo que imaginas, lo encendemos.",
+        "fuente": "I2.jpg", "camara": "alejar",
+        "sobre": "SRYLED MÉXICO",
+        "etiqueta": "SHOWROOM · EUCALIPTO 238, MORELIA"
+      }
+    ],
+    "fuentes": [
+      { "dato": "Fábrica de 10,000 m² en Shenzhen; garantía de 3 años", "url": "https://www.sryleddisplay.com/" },
+      { "dato": "Estadio de 400+ m² P8, Algodoneros de Guasave, del pedido a la instalación en 2 meses", "url": "https://www.sryleddisplay.com/mexico-stadium-led-project-400-sqm-p8-outdoor-led-display/" },
+      { "dato": "Showroom en Morelia y soporte local", "url": "https://sryled-mx.netlify.app" }
+    ],
+    "subir": {
+      "titulos": [
+        "400 m² de pantalla LED en 2 meses: así se hizo el estadio de Guasave",
+        "Del pedido a la instalación en 2 meses | SRYLED MÉXICO",
+        "Por qué este estadio de Sinaloa ya no se pierde una jugada"
+      ],
+      "descripcion": "De nuestra fábrica en Shenzhen al estadio de los Algodoneros de Guasave: 400 m² de pantalla exterior instalada en dos meses, con soporte local y garantía de tres años.\n\n¿Qué evento te gustaría ver en una pantalla así?\n\nShowroom: Eucalipto 238, Morelia, Michoacán.",
+      "hashtags": ["#PantallasLED", "#SRYLEDMexico", "#Beisbol", "#Eventos"]
+    }
+  }
+}

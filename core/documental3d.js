@@ -40,7 +40,7 @@ function leerEnv() {
   } catch { return {}; }
 }
 
-function entorno() {
+export function entorno() {
   const v = leerEnv(), env = { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" };
   for (const k of ["COMFY_API_KEY", "COMFY_CLOUD_API_KEY", "COMFY_DESTINO", "COMFY_URL", "ELEVENLABS_API_KEY", "DOCUMENTAL_HOME", "DOCUMENTAL_STT_URL"])
     if (v[k]) env[k] = String(v[k]).trim();
@@ -58,6 +58,31 @@ export function configuracion() {
     blender: inst.blender || "", perfil: inst.perfil_3d || "normal", segPorFotograma: inst.blender_s_por_fotograma || null,
   };
 }
+
+// Un clip de MiniMax H3 por ComfyUI (Comfy Cloud o propio) con el conector de la skill. Lo usa el estilo Corporativo
+// cuando el motor de sus tomas es «comfy» (core/wan.js → generarClip). La confirmación del gasto la pide quien llama.
+export async function clipComfy({ prompt, segundos, vertical = true, refs = [], carpeta }, avisar = () => {}) {
+  const py = pythonSkill();
+  if (!py) throw new Error("Falta preparar la skill del Documental 3D (panel → 🎞️ Documental 3D → «Preparar la skill»).");
+  const env = entorno();
+  if (!(env.COMFY_API_KEY || env.COMFY_CLOUD_API_KEY) && (env.COMFY_DESTINO || "cloud") === "cloud") throw new Error("Falta COMFY_API_KEY en el .env (llave de platform.comfy.org).");
+  const dir = path.join(carpeta, "comfy", "tandas"); fs.mkdirSync(dir, { recursive: true });
+  const index = Date.now(), tanda = path.join(dir, `toma-${index}.json`), res = path.join(dir, `resultado-${index}.json`);
+  escribir(tanda, { herramienta: "generate_video_batch", requests: [{ index, params: { model: "minimax_h3", duration: Math.min(15, Math.max(5, Math.round(segundos))),
+    aspect_ratio: vertical ? "9:16" : "16:9", prompt, medias: refs.map((r) => ({ role: "image_references", value: r })) } }] });
+  avisar({ progreso: 0.1, msg: `MiniMax H3 en ${env.COMFY_DESTINO === "local" ? "tu ComfyUI" : "Comfy Cloud"}: ${segundos} s. Tarda unos minutos…` });
+  await new Promise((ok, mal) => {
+    const p = spawn(py, [path.join(SCRIPTS, "comfy.py"), "enviar", "--tanda", tanda, "--resultados", res, "--confirmo"], { cwd: SCRIPTS, env, windowsHide: true });
+    let err = ""; p.stderr.on("data", (d) => { err += d; const l = String(d).trim().split("\n").pop(); if (l) avisar({ progreso: 0.5, msg: l.slice(0, 160) }); });
+    p.on("error", mal); p.on("close", (c) => (c === 0 ? ok() : mal(new Error("comfy.py: " + err.slice(-400)))));
+  });
+  const r = (leer(res, []) || []).find((x) => x.index === index);
+  if (!r?.url) throw new Error("ComfyUI no devolvió el clip (mira " + path.relative(RAIZ, dir) + ").");
+  const { fileURLToPath } = await import("node:url");
+  return fs.readFileSync(fileURLToPath(r.url));
+}
+// costo aproximado en Comfy Cloud por segundo de clip (21 s de GPU por segundo × 4,54 US$/h); se corrige tras el piloto
+export const USD_POR_SEGUNDO_COMFY = +(21 / 3600 * 4.54).toFixed(4);
 
 // ───────── documentales ─────────
 const slug = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "documental";

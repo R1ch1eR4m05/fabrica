@@ -71,7 +71,11 @@ async function clipHiggsfield(o, avisar) {
 }
 
 // un clip de Wan con el motor elegido. refs = rutas locales de imágenes de referencia
-export async function generarClip({ motor = "apimart", modelo = "wan3.0-video", prompt, segundos, resolucion, vertical = true, refs = [], audio = true }, avisar = () => {}) {
+export async function generarClip({ motor = "apimart", modelo = "wan3.0-video", prompt, segundos, resolucion, vertical = true, refs = [], audio = true, carpeta }, avisar = () => {}) {
+  if (motor === "comfy") { // MiniMax H3 en Comfy Cloud / ComfyUI propio, con el conector de la skill del Documental 3D
+    const D = await import("./documental3d.js");
+    return D.clipComfy({ prompt, segundos, vertical, refs, carpeta: carpeta || path.join(RAIZ, "cache") }, avisar);
+  }
   if (motor === "higgsfield") {
     const st = await estadoHiggsfield(); if (!st.ok) throw new Error(st.error);
     return clipHiggsfield({ prompt, segundos, resolucion, vertical, refs }, avisar);
@@ -101,9 +105,10 @@ export function configWan(p) {
   // Corporativo: varias tomas cortas (las que falten); el costo es la suma
   const tomas = (g.escenas || []).some((e) => typeof e.wan === "string") ? tomasPendientes(p.id) : null;
   const segundos = tomas ? tomas.reduce((a, x) => a + segundosToma(x.e), 0) : Math.min(30, Math.max(2, Math.round(+w.duracion || fin || 30)));
-  const costo = +(segundos * PRECIO[modelo][resolucion]).toFixed(2);
+  const motorPedido = w.motor || leerAjustes().wanMotor;
+  const motor = ["higgsfield", "comfy"].includes(motorPedido) ? motorPedido : "apimart";
+  const costo = +(segundos * (motor === "comfy" ? 0.0265 : PRECIO[modelo][resolucion])).toFixed(2); // comfy: ≈ 21 s de GPU por s × 4,54 US$/h
   const tope = +(leerAjustes().wanTopeUSD ?? 8);
-  const motor = w.motor === "higgsfield" || (!w.motor && leerAjustes().wanMotor === "higgsfield") ? "higgsfield" : "apimart";
   return { modelo, resolucion, segundos, costo, tope: tomas ? Math.max(tope, +(leerAjustes().wanTopeCorporativoUSD ?? 20)) : tope, motor, ...(tomas ? { tomas: tomas.map((x) => ({ n: x.n, segundos: segundosToma(x.e) })) } : {}) };
 }
 

@@ -31,7 +31,8 @@
     "numero",
     "cierre",
     "duracion",
-    "pausa"
+    "pausa",
+    "tresd"
   ],
   "preparar": "corporativo",
   "render": "ffmpeg",

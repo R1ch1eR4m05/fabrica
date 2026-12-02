@@ -75,6 +75,10 @@ rentada con `nube-ultra` si `blender.py --probar-gpu` confirma allí que EEVEE d
 Si llega un **documental ligero ya montado** para pasar a 3D, se entra por el paso 7b: su plan, su voz y sus
 tiempos no se tocan.
 
+Si lo que llega es **un short vertical de la fábrica** (estilo Corporativo, 9:16, 45-60 s, escenas con `tresd`), no se
+sigue este recorrido: la fábrica arma el video y aquí solo se hacen sus planos 3D en vertical, con `tresd/short.py`
+(`references/short.md`).
+
 Lee cada referencia cuando toque su paso, no todas al principio. `references/flujo-base.md` es el recorrido de la
 versión ligera con sus órdenes y sus reglas; `references/3d-render.md`, el de la fase 3D.
 

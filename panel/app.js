@@ -325,6 +325,7 @@ function pintarProyecto() {
           ${est?.preparar === "historia" ? panelClips(p) : ""}
           ${est?.preparar === "corporativo" ? panelMaterial(p) : ""}
           ${est?.wan || est?.preparar === "corporativo" ? `<div id="wanPanel" class="card" style="margin:8px 0;padding:12px"><span class="estado">Cargando Wan…</span></div>` : ""}
+          ${est?.preparar === "corporativo" && JSON.stringify(p.guion?.escenas || []).includes('"tresd"') ? `<div id="tresdPanel" class="card" style="margin:8px 0;padding:12px"><span class="estado">Cargando planos 3D…</span></div>` : ""}
         </div></section>
 
       <section class="paso">${pasoCab(3, "render", "Vista previa y video", `<button class="btn peq" id="rTodo" title="${est?.anuncios ? "Imágenes con APIMart (las que falten) y luego todas las medidas" : "Hace la voz y luego el video, sin esperar"}" ${p.estado.guion !== "listo" || S.sucio || ocupado("voz") || ocupado("render") ? "disabled" : ""}>${est?.anuncios ? "Hacer todo" : "Voz + video"}</button><button class="btn peq ${p.estado.voz === "listo" ? "primario" : ""}" id="rHacer" ${(est?.anuncios && p.opciones?.tipo !== "video" && p.opciones?.plantilla !== "avatar" ? p.estado.guion !== "listo" : p.estado.voz !== "listo") || ocupado("render") || ocupado("fondo") ? "disabled" : ""}>${est?.anuncios ? (p.opciones?.tipo === "video" || p.opciones?.plantilla === "avatar" ? "Sacar videos (todas las medidas)" : "Sacar imágenes (todas las medidas)") : p.tieneFinal ? "Volver a sacar el video" : "Sacar el video"}</button>`)}
@@ -393,6 +394,7 @@ function pintarProyecto() {
   if ($("#iTexto")) $("#iTexto").onclick = async () => { const t = await (await fetch(`/proyectos/${p.id}/imagenes/texto.txt?v=${Date.now()}`)).text(); try { await navigator.clipboard.writeText(t); avisar("Texto copiado."); } catch { prompt("Copia el texto:", t); } };
   for (const b of document.querySelectorAll("[data-copiaimg]")) b.onclick = async () => { const c = p.imagenesPost?.copy || {}; const t = `${c[b.dataset.copiaimg] || ""}${c.hashtags?.length ? "\n\n" + c.hashtags.join(" ") : ""}`; try { await navigator.clipboard.writeText(t); avisar("Copy copiado."); } catch { prompt("Copia el texto:", t); } };
   if ($("#wanPanel")) pintarWan(p);
+  if ($("#tresdPanel")) pintarTresd(p);
   if ($("#matSubir")) $("#matSubir").onclick = () => subir(p.id, "material", "video/*,image/*");
   for (const b of document.querySelectorAll("[data-quitarmat]")) b.onclick = async () => { if (!confirm(`¿Quitar ${b.dataset.quitarmat} del material?`)) return; await fetch(`/api/proyectos/${p.id}/archivo?tipo=material&nombre=${encodeURIComponent(b.dataset.quitarmat)}`, { method: "DELETE" }); abrir(p.id, { mantener: true }); };
   if ($("#mSubirMini")) $("#mSubirMini").onclick = () => subir(p.id, "miniatura", "image/jpeg,image/png,image/webp");
@@ -1061,6 +1063,17 @@ function panelMaterial(p) {
     <button class="btn peq" id="matSubir" style="margin-top:8px">Subir video o foto</button></div>`;
 }
 
+// ---------- Short 3D (Corporativo con planos de Blender): los hace Claude Code con la skill del Documental 3D ----------
+async function pintarTresd(p) {
+  const caja = $("#tresdPanel"); if (!caja) return;
+  let t; try { t = await api(`/api/proyectos/${p.id}/tresd`); } catch (e) { caja.innerHTML = `<span class="estado">${h(e.message)}</span>`; return; }
+  caja.innerHTML = `<b>Planos 3D (Blender, vertical)</b> <span class="estado">— ${t.planos.length} plano(s), ${t.hechos} con clip. Los construye Claude Code con la skill del Documental 3D y quedan en material/ como 3D-eNN.mp4.</span>
+    <div class="fila" style="margin-top:8px;gap:6px;flex-wrap:wrap">${t.planos.map((x) => `<span class="chip ${x.clip ? "ok" : ""}">${h(x.id)} · ${h(x.familia || "?")} · ${x.segundos || "?"} s${x.clip ? " ✓" : ""}</span>`).join("")}</div>
+    <div class="fila" style="margin-top:8px"><button class="btn peq" id="tresdPedido">📋 Pedido para Claude Code (3D)</button>
+    <span class="estado">${t.hechos === t.planos.length ? "Todo el 3D listo: «Sacar el video»." : "Renderiza en la laptop (horas de gráfica): Claude Code avisa antes."}</span></div>`;
+  $("#tresdPedido").onclick = () => copiarTexto(t.pedido, "Copiado: pégalo en Claude Code abierto en la carpeta de la fábrica.");
+}
+
 // ---------- Cine · Toma continua (Wan 3.0): costo, referencias y botón que confirma el gasto ----------
 async function pintarWan(p) {
   const caja = $("#wanPanel"); if (!caja) return;
@@ -1068,7 +1081,7 @@ async function pintarWan(p) {
   const refs = Object.entries(w.refs || {});
   caja.innerHTML = `<b>Wan 3.0 · ${w.tomas ? `tomas de cine (${w.tomas.length} por generar${w.tomas.length ? ": escenas " + w.tomas.map((t) => t.n).join(", ") : ""})` : "toma continua"}</b> <span class="estado">— ${w.tomas ? "solo las escenas con «wan» en el guion; las demás usan tu material real." : "un solo plano con diálogo y sonido. Lo único que gasta es el clip."}</span>
     <div class="fila" style="margin-top:8px;align-items:center;gap:8px">
-      <select id="wanMotor" style="width:auto"><option value="apimart" ${w.motor === "apimart" ? "selected" : ""}>APIMart (dólares)</option><option value="higgsfield" ${w.motor === "higgsfield" ? "selected" : ""}>Higgsfield (créditos de tu plan)${w.higgsfield?.ok ? "" : " · no listo aquí"}</option></select>
+      <select id="wanMotor" style="width:auto"><option value="apimart" ${w.motor === "apimart" ? "selected" : ""}>APIMart (dólares)</option><option value="higgsfield" ${w.motor === "higgsfield" ? "selected" : ""}>Higgsfield (créditos de tu plan)${w.higgsfield?.ok ? "" : " · no listo aquí"}</option><option value="comfy" ${w.motor === "comfy" ? "selected" : ""}>MiniMax H3 · Comfy Cloud (dólares, estimado)</option></select>
       <select id="wanModelo" style="width:auto">${Object.entries(w.modelos).map(([k, n]) => `<option value="${k}" ${k === w.modelo ? "selected" : ""}>${h(n)}</option>`).join("")}</select>
       <select id="wanRes" style="width:auto">${w.resoluciones.map((r) => `<option ${r === w.resolucion ? "selected" : ""}>${r}</option>`).join("")}</select>
       ${w.tomas ? `<span class="estado">${w.segundos} s en total</span><input id="wanSeg" type="hidden" value="${w.segundos}">` : `<input id="wanSeg" type="number" min="2" max="30" value="${w.segundos}" style="width:70px"><span class="estado">s</span>`}
@@ -1078,13 +1091,13 @@ async function pintarWan(p) {
     <div class="fila" style="margin-top:8px"><button class="btn peq primario" id="wanIr" ${(w.tomas && !w.tomas.length) ? "disabled" : ""}>${w.tomas ? "Generar las tomas con Wan" : w.clip ? "Rehacer con Wan" : "Generar con Wan"}</button>
     ${w.clip ? `<span class="estado">Ya hay un clip: «Sacar el video» lo usa sin volver a gastar.</span>` : ""}</div>`;
   const recalcular = async (confirmar = false) => api(`/api/proyectos/${p.id}/wan`, "POST", { motor: $("#wanMotor").value, modelo: $("#wanModelo").value, resolucion: $("#wanRes").value, duracion: +$("#wanSeg").value, confirmar });
-  const txtCosto = (c) => (c.motor === "higgsfield" ? (c.creditos ? `${c.creditos} créditos de Higgsfield` : "créditos de Higgsfield (no pude calcularlos)") : `≈ US$ ${c.costo} en APIMart`);
+  const txtCosto = (c) => (c.motor === "higgsfield" ? (c.creditos ? `${c.creditos} créditos de Higgsfield` : "créditos de Higgsfield (no pude calcularlos)") : c.motor === "comfy" ? `≈ US$ ${c.costo} de GPU en Comfy Cloud (estimado: lo real lo dice el uso de Comfy)` : `≈ US$ ${c.costo} en APIMart`);
   $("#wanMotor").onchange = async () => { try { await recalcular(); pintarWan(p); } catch (e) { avisar(e.message, true); } };
   for (const sel of ["#wanModelo", "#wanRes", "#wanSeg"]) $(sel).onchange = async () => { try { const c = await recalcular(); $("#wanCosto").textContent = txtCosto(c); } catch (e) { avisar(e.message, true); } };
   $("#wanIr").onclick = async () => {
     try {
       const c = await recalcular();
-      if (!confirm(`Wan 3.0 va a generar ${c.segundos} s a ${c.resolucion}.\nCosto: ${txtCosto(c)} (se cobra aunque no te guste el resultado).\n¿Generar?`)) return;
+      if (!confirm(`${c.motor === "comfy" ? "MiniMax H3 (Comfy Cloud)" : "Wan 3.0"} va a generar ${c.segundos} s${c.motor === "comfy" ? " (1080p)" : ` a ${c.resolucion}`}.\nCosto: ${txtCosto(c)} (se cobra aunque no te guste el resultado).\n¿Generar?`)) return;
       await recalcular(true); avisar("Wan en camino: tarda varios minutos."); abrir(p.id, { mantener: true });
     } catch (e) { avisar(e.message, true); }
   };

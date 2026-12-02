@@ -36,6 +36,10 @@ def _lee_mundo():
 
 MUNDO = _lee_mundo()
 FPS = int(float(MUNDO.get("fps") or 24))
+# Formato del cuadro: 16:9 (documental) o 9:16 (short vertical de la fábrica: `"formato": "9:16"` en mundo.json).
+# En vertical, la cámara de cada pieza se piensa para un cuadro alto: lo que se lee, en el tercio central.
+VERTICAL = str(MUNDO.get("formato", "16:9")) == "9:16"
+RES = (1080, 1920) if VERTICAL else (1920, 1080)
 
 
 def cm(x):
@@ -102,12 +106,12 @@ def reinicia():
     return sc
 
 
-def render_cfg(ini=1, fin=48, res=(1920, 1080), muestras=32, mb=True, obturador=0.5, trazado=True,
+def render_cfg(ini=1, fin=48, res=None, muestras=32, mb=True, obturador=0.5, trazado=True,
                vol_tesela='8', vol_muestras=48, vol_ini=0.05, vol_fin=120.0,
                look='AgX - Medium High Contrast', exposicion=0.0):
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
-    sc.render.resolution_x, sc.render.resolution_y = res
+    sc.render.resolution_x, sc.render.resolution_y = res or RES
     sc.render.resolution_percentage = 100
     sc.render.fps = FPS
     sc.frame_start, sc.frame_end = int(ini), int(fin)
