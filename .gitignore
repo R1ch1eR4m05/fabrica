@@ -23,3 +23,8 @@ imagenes-dia/
 # Anuncios UGC (combinaciones): escenas y foto del producto viven en cada compu
 ugcdrop/escenas/
 ugcdrop/producto.png
+
+# Documental 3D: cada documental vive en cada compu (renders pesados)
+documentales/
+__pycache__/
+*.pyc

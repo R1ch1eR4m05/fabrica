@@ -1,0 +1,20 @@
+<!-- Marcador de un plano que se hará en 3D. Sirve para la MAQUETA: ocupa el sitio y los tiempos del plano y dice qué
+     se verá. Cópialo a <PROYECTO>/piezas/<familia>.html: el nombre del archivo es el de la familia 3D que lo construirá
+     (piezas/aparato.html → tresd/lib/p_aparato.py). En el plan:
+
+       G piezas/aparato.html | Un móvil sobre la mesa de un despacho recibe una llamada | motivo: movil_entrante | texto: Llamada entrante | en: "marca el número"
+
+     El primer campo es lo que cuenta el plano (lo recibe quien lo construye en e["pos"][0]); `motivo`, la variante dentro
+     de la familia; `texto`, lo que se leerá en el objeto (solo si es verdad: lo que dice la voz o un rótulo genérico).
+     Para lo que lleva letras, cifras o interfaces, esto sustituye a un plano de vídeo `V`: nace en 3D y no gasta créditos. -->
+<style>
+  .p3d { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; text-align: center; }
+  .p3d .marca { font-size: 30px; letter-spacing: .32em; opacity: .5; border: 3px solid currentColor; border-radius: 8px; padding: 10px 28px; }
+  .p3d .que { font-size: 58px; line-height: 1.22; max-width: 1400px; opacity: .85; }
+  .p3d .txt { font-size: 92px; font-weight: 700; line-height: 1.1; max-width: 1500px; }
+</style>
+<div class="p3d">
+  <div class="marca">PLANO 3D</div>
+  <div class="que">{{1}}</div>
+  <div class="txt">{{texto| }}</div>
+</div>

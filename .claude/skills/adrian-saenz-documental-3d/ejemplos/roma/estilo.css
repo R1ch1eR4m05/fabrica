@@ -1,0 +1,32 @@
+/* Roma, 44 a. C. Un muro de piedra oscura; encima, lápidas de mármol con las letras talladas y
+   nichos de bronce para los bustos. Nada de papel, cinta ni chinchetas. */
+
+/* el muro: el mismo mármol generado, oscurecido hasta parecer piedra en penumbra */
+.mundo-marmol .suelo.con-imagen { background-color: #54453a; background-blend-mode: multiply !important; }
+.mundo-marmol .luz-foco { background: radial-gradient(64% 70% at 40% 36%, rgba(255,226,170,.20) 0%, rgba(0,0,0,0) 44%, rgba(8,5,2,.74) 100%); }
+
+/* una lápida: mármol claro, bisel y letra tallada (la usan las piezas libres y la cifra) */
+.lapida, .pz-cifra .caja {
+  background-color: #e6dcc6; background-image: linear-gradient(155deg, rgba(255,250,236,.30), rgba(120,96,62,.30)), url(@textura-marmol);
+  background-size: cover, 1500px 1500px; color: #3b2a18;
+  box-shadow: 0 50px 90px rgba(0,0,0,.72), 0 6px 14px rgba(0,0,0,.5), inset 0 0 0 3px rgba(255,248,230,.5), inset 0 0 0 14px rgba(96,74,44,.16), inset 0 0 110px rgba(70,48,22,.30);
+  text-shadow: 0 2px 0 rgba(255,252,240,.55), 0 -2px 1px rgba(40,24,8,.34);
+}
+
+/* los bustos: sin marco de fotografía, en un nicho de bronce con el nombre en relieve */
+.pz-foto .cuerpo { padding: 16px; background: linear-gradient(145deg, #9a7740, #4a3416 55%, #86672f); box-shadow: 0 46px 80px rgba(0,0,0,.72), inset 0 0 0 2px rgba(255,224,160,.32), inset 0 0 0 7px rgba(40,24,6,.35); }
+.pz-foto.con-pie .cuerpo { padding-bottom: 118px; }
+.pz-foto .img::after { box-shadow: inset 0 0 100px rgba(16,8,0,.66); }
+.pz-foto .pie { left: 0; right: 0; bottom: 30px; padding: 0; text-align: center; background: none; color: #f3dfae; font-weight: 700; font-size: 46px; letter-spacing: .3em; margin-right: -.3em; text-shadow: 0 2px 0 rgba(0,0,0,.65), 0 -1px 0 rgba(255,232,176,.3); }
+
+/* la cifra, tallada en su lápida */
+.pz-cifra .caja { display: flex; box-sizing: border-box; width: 100%; height: 100%; justify-content: center; align-items: center; border-left: 0; padding: 40px 70px; gap: 18px; }
+.pz-cifra .eti { font-weight: 700; font-size: 38px; opacity: .8; letter-spacing: .4em; margin-right: -.4em; }
+.pz-cifra .n { font-weight: 900; font-size: 190px; }
+.pz-cifra .u { font-weight: 700; font-size: 58px; color: #8f2a1f; letter-spacing: .1em; text-transform: uppercase; }
+
+/* rótulos y cartelas a pantalla completa: capitales romanas sobre una banda roja */
+.rotulo .a { background: #8f2a1f; color: #f6ead0; font-weight: 700; letter-spacing: .3em; padding: 16px 30px 12px; }
+.rotulo .b { background: #f1e7d2; color: #3b2a18; }
+.golpe .t { font-weight: 900; letter-spacing: .06em; }
+.golpe .s { font-size: 40px; letter-spacing: .5em; margin-right: -.5em; font-weight: 700; }

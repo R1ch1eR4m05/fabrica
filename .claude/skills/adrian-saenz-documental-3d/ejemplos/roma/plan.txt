@@ -1,0 +1,30 @@
+// Muestra de estilo: el mismo motor con otro mundo. Roma, 44 a. C.: mármol, inscripciones
+// grabadas, bronce y rojo pompeyano. Nada del tablero de corcho del otro piloto.
+
+@video titulo="Los idus de marzo" idioma=es fps=24
+@estilo acento=#b8322a fondo=#14110d tinta=#f1e7d2 marca=#8f2a1f hilo=#8f2a1f papel=#e2cf9e tinta_papel=#3b2a18
+@estilo cinta=transparent cinta_tinta=#3b2a18 foto_borde=#5c4526 foto_filtro="sepia(0.28) contrast(1.06) saturate(0.82)"
+@estilo f_titular="'Cinzel', serif" f_etiqueta="'Cinzel', serif" f_fino="'Cinzel', serif" f_cuerpo="'IM Fell English', serif"
+@look Cinematic photograph of ancient Rome in 44 BC, dramatic chiaroscuro like a classical oil painting, marble, bronze and deep red cloth, dust in shafts of light, shallow depth of field
+@voz tipo=element id=<voice_id>
+@textura marmol | honed cream travertine marble slab with fine grey and ochre veins, slightly worn and matte
+
+== Los idus
+@mundo marmol fondo=@textura-marmol chinchetas=no hilos=no atrezo=no
+
+> Roma, quince de marzo del año cuarenta y cuatro antes de Cristo. | pausa: 0.6
+O libre piezas/fecha.html | ancho: 1400 | alto: 700
+
+> Julio César entra en el Senado. | pausa: 0.3
+O foto | marble bust of Julius Caesar wearing a laurel wreath, three-quarter view, museum lighting against a dark background | pie: Julio César
+
+~ 2.2
+F | wide shot inside a marble Roman curia: senators in white togas with red stripes seated on tiered benches, one man in a purple toga walking in from a bright doorway | rotulo: El Senado | mov: push
+
+> Lo esperan sesenta conspiradores. Entre ellos, Bruto. | pausa: 0.8
+O cifra | 60 | unidad: conspiradores | etiqueta: Lo esperan | en: "sesenta"
+O foto | marble bust of Marcus Junius Brutus with a stern expression, three-quarter view, museum lighting against a dark background | pie: Bruto
+
+> Veintitrés puñaladas después, la República está herida de muerte. | pausa: 1.6
+O libre piezas/punaladas.html | ancho: 1500 | alto: 720
+G piezas/republica.html | en: "la República"

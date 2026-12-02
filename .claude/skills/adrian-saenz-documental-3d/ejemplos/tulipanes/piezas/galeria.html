@@ -1,0 +1,57 @@
+<style>
+  /* la galería: tres cuadros reales en una pared; la cámara pasa de uno a otro sin cortar mientras se dice lo que se
+     cuenta de cada uno, y al final se aleja, los enseña juntos y una raya de pluma tacha lo que se contaba.
+     uno, dos, tres: las imágenes (@archivo/…) · textos 1-6: el pie de cada cuadro, en dos renglones (el segundo, en
+     bermellón) · textos 7 y 8: lo que queda al final · pasa, sigue: cuándo va al segundo y al tercer cuadro ·
+     cierra: cuándo se aleja y tacha */
+  .gal { position: absolute; inset: 0; overflow: hidden; color: #f5e9cb; }
+  .gal::after { content: ""; position: absolute; inset: 0; background: radial-gradient(84% 86% at 46% 38%, rgba(255,214,150,.08) 0%, rgba(0,0,0,0) 56%, rgba(4,2,0,.72) 100%); pointer-events: none; }
+  .gal .gal-tira { position: absolute; left: 0; top: 0; width: 4920px; height: 1080px; transform-origin: 0 0; }
+  .gal .gal-cuadro { position: absolute; top: 70px; width: 1180px; height: 724px; background: #15100c; overflow: hidden; box-shadow: 0 50px 90px rgba(0,0,0,.84), 0 0 0 14px #1d1610, 0 0 0 18px #b08a42, 0 0 0 34px #241b13, 0 0 0 36px #6a5642; }
+  .gal .gal-cuadro img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gal .gal-c1 { left: 370px; } .gal .gal-c2 { left: 1870px; } .gal .gal-c3 { left: 3370px; }
+  .gal .gal-pie { position: absolute; top: 856px; width: 1410px; text-align: center; font-family: "IM Fell English SC", serif; font-size: 88px; line-height: 1.05; text-shadow: 0 3px 26px rgba(0,0,0,.92); }
+  .gal .gal-pie span { display: block; white-space: nowrap; }
+  .gal .gal-pie .gal-b { color: #f6806a; }
+  .gal .gal-p1 { left: 255px; } .gal .gal-p2 { left: 1755px; } .gal .gal-p3 { left: 3255px; }
+  .gal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gal svg path { fill: none; stroke: #f6806a; stroke-width: 13; stroke-linecap: round; filter: drop-shadow(0 4px 10px rgba(0,0,0,.7)); }
+  .gal .gal-fin { position: absolute; left: 0; right: 0; top: 580px; text-align: center; font-family: "IM Fell English SC", serif; font-size: 170px; line-height: 1.04; text-shadow: 0 0 26px rgba(0,0,0,.95), 0 3px 36px rgba(0,0,0,.9); }
+  .gal .gal-fin span { display: block; white-space: nowrap; }
+  .gal .gal-fin .gal-b { color: #f6806a; }
+</style>
+<div class="gal lienzo">
+  <div class="gal-tira">
+    <div class="gal-cuadro gal-c1"><img src="@archivo/{{uno}}" alt="" /></div>
+    <div class="gal-cuadro gal-c2"><img src="@archivo/{{dos}}" alt="" /></div>
+    <div class="gal-cuadro gal-c3"><img src="@archivo/{{tres}}" alt="" /></div>
+    <div class="gal-pie gal-p1"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</span><span class="gal-b" data-con="voz" data-por="palabra" data-efecto="tinta">{{2}}</span></div>
+    <div class="gal-pie gal-p2"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{3}}</span><span class="gal-b" data-con="voz" data-por="palabra" data-efecto="tinta">{{4}}</span></div>
+    <div class="gal-pie gal-p3"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{5}}</span><span class="gal-b" data-con="voz" data-por="palabra" data-efecto="tinta">{{6}}</span></div>
+  </div>
+  <svg viewBox="0 0 1920 1080">
+    <path data-tacha pathLength="1" stroke-dasharray="1 1.2" d="M150 452 C 280 434, 440 410, 572 386" />
+    <path data-tacha pathLength="1" stroke-dasharray="1 1.2" d="M750 452 C 880 434, 1040 410, 1172 386" />
+    <path data-tacha pathLength="1" stroke-dasharray="1 1.2" d="M1350 452 C 1480 434, 1640 410, 1772 386" />
+  </svg>
+  <div class="gal-fin"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{7}}</span><span class="gal-b" data-con="voz" data-por="palabra" data-efecto="tinta">{{8}}</span></div>
+  <script type="text/x-doc">
+    // la cámara: deriva despacio sobre cada cuadro, pasa al siguiente en tres cuartos de segundo y, al final, se aleja
+    var tira = raiz.querySelector(".gal-tira"), fin = t0 + d;
+    var a = (T("{{pasa}}") || t0 + d * 0.3) - 0.4, b = (T("{{sigue}}") || t0 + d * 0.55) - 0.4, c = (T("{{cierra}}") || t0 + d * 0.8) - 0.55;
+    var paso = 0.75, lejos = 0.4;
+    tl.fromTo(tira, { x: 50, y: 0, scale: 1 }, { x: -50, y: 0, scale: 1, duration: a - t0, ease: "none" }, t0);
+    tl.fromTo(tira, { x: -50 }, { x: -1455, duration: paso, ease: "power3.inOut", immediateRender: false }, a);
+    tl.fromTo(tira, { x: -1455 }, { x: -1545, duration: b - a - paso, ease: "none", immediateRender: false }, a + paso);
+    tl.fromTo(tira, { x: -1545 }, { x: -2955, duration: paso, ease: "power3.inOut", immediateRender: false }, b);
+    tl.fromTo(tira, { x: -2955 }, { x: -3035, duration: c - b - paso, ease: "none", immediateRender: false }, b + paso);
+    // lejos: los tres cuadros en fila arriba (el centro de la tira, en el centro de la pantalla)
+    tl.fromTo(tira, { x: -3035, y: 0, scale: 1 }, { x: 960 - 2460 * lejos, y: 44, scale: lejos, duration: 0.7, ease: "power3.inOut", immediateRender: false }, c);
+    // los cuadros respiran por dentro
+    var fotos = raiz.querySelectorAll(".gal-cuadro img");
+    for (var i = 0; i < fotos.length; i++) tl.fromTo(fotos[i], { scale: 1.0 }, { scale: 1.09, duration: d, ease: "none" }, t0);
+    // las tres tachaduras, una detrás de otra
+    var rayas = raiz.querySelectorAll("svg path"), cierra = c + 0.55;
+    for (i = 0; i < rayas.length; i++) tl.fromTo(rayas[i], { strokeDashoffset: 1.1 }, { strokeDashoffset: 0, duration: 0.26, ease: "power2.inOut" }, cierra + 0.22 + i * 0.14);
+  </script>
+</div>

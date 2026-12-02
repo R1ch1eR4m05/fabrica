@@ -1,0 +1,43 @@
+<style>
+  /* el año del tulipán, sobre una hoja de vitela: una regla de doce meses (de abril a marzo) y, encima de cada tramo,
+     lo que le pasa al bulbo. La flor cala al decir «florece»; el bulbo sube de la tierra al decir «se saca» y baja a
+     ella al decir «se vuelve a plantar». Las flores y los bulbos son acuarelas generadas; la regla y la tierra, tinta. */
+  .cal { position: absolute; inset: 0; }
+  .cal .hoja { position: absolute; left: 80px; top: 110px; width: 1760px; height: 860px; }
+  .cal .t { position: absolute; top: 44px; font-family: "IM Fell English SC", serif; font-size: 62px; line-height: 1.05; white-space: nowrap; color: #2b1c10; text-align: center; }
+  .cal .fig { position: absolute; object-fit: contain; }
+  .cal .tierra { position: absolute; left: 60px; top: 452px; width: 1640px; height: 6px; border-radius: 3px; background: #6b4a2a; }
+  .cal .regla { position: absolute; left: 60px; top: 672px; width: 1640px; height: 30px; }
+  .cal .regla b { position: absolute; left: 0; right: 0; top: 13px; height: 4px; background: #2b1c10; opacity: .55; }
+  .cal .regla i { position: absolute; top: 0; width: 3px; height: 30px; background: #2b1c10; opacity: .55; }
+  .cal .tramo { position: absolute; top: 716px; height: 12px; border-radius: 6px; background: #b02a17; transform-origin: 0 50%; }
+  .cal .e { position: absolute; top: 742px; font-family: "IM Fell English", serif; font-style: italic; font-size: 62px; line-height: 1.1; color: #b02a17; white-space: nowrap; text-align: center; }
+  .cal .p1 { left: 60px; width: 273px; } .cal .p2 { left: 333px; width: 547px; } .cal .p3 { left: 880px; width: 820px; }
+</style>
+<div class="cal">
+  <div class="hoja vitela">
+    <div class="t p1" data-cuando="{{1}}" data-efecto="tinta">{{1}}</div>
+    <div class="t p2" data-cuando="{{fuera}}" data-efecto="tinta">{{fuera}}</div>
+    <div class="t p3" data-cuando="{{dentro}}" data-efecto="tinta">{{dentro}}</div>
+    <img class="fig funde-claro" style="left: 82px; top: 132px; width: 230px; height: 318px" src="@ilustracion-semper" alt="" data-cuando="{{1}}" data-efecto="tinta" data-dura="0.7" />
+    <img class="fig funde-claro" style="left: 506px; top: 246px; width: 200px; height: 200px" src="@ilustracion-bulbo" alt="" data-cuando="{{fuera}}" data-efecto="sube" data-fuerza="150" data-dura="0.7" />
+    <img class="fig funde-claro" style="left: 1190px; top: 462px; width: 200px; height: 200px" src="@ilustracion-bulbo" alt="" data-cuando="{{dentro}}" data-efecto="baja" data-fuerza="150" data-dura="0.7" />
+    <div class="tierra" data-fijo></div>
+    <div class="regla" data-fijo><b></b></div>
+    <div class="tramo p1" data-cuando="en primavera" data-efecto="pluma" data-dura="0.5"></div>
+    <div class="tramo p2" data-cuando="del verano" data-efecto="pluma" data-dura="0.6"></div>
+    <div class="tramo p3" data-cuando="en otoño" data-efecto="pluma" data-dura="0.7"></div>
+    <div class="e p1" data-cuando="en primavera" data-efecto="tinta">Primavera</div>
+    <div class="e p2" data-cuando="del verano" data-efecto="tinta">Verano</div>
+    <div class="e p3" data-cuando="en otoño" data-efecto="tinta">Otoño</div>
+  </div>
+</div>
+<script type="text/x-doc">
+  // las doce rayas de la regla (trece con la del final): de abril a marzo
+  var regla = raiz.querySelector(".regla");
+  for (var k = 0; k <= 12; k++) {
+    var raya = document.createElement("i");
+    raya.style.left = Math.round(k * 1637 / 12) + "px";
+    regla.appendChild(raya);
+  }
+</script>

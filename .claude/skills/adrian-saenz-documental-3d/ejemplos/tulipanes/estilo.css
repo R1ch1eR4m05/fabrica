@@ -1,0 +1,113 @@
+/* Holanda, 1637: el gabinete de un florista. Fondo oscuro de bodegón, láminas de vitela del libro de
+   tulipanes, cuadros con marco de ébano y apostillas en bermellón. Ni corcho, ni cinta, ni chinchetas.
+   Letras: IM Fell (los tipos holandeses del XVII). Sus cifras se confunden (el 1 parece una I), así que
+   todo lo que lleva números va en EB Garamond. */
+@font-face { font-family: "IM Fell English"; src: url("assets/fuentes/IMFellEnglish-400-italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+
+/* la superficie: el fondo de un cuadro de flores, con la luz de una ventana arriba a la izquierda */
+.mundo-gabinete .suelo, .lienzo { background-color: #3c2d20; background-image: linear-gradient(rgba(10,7,4,.52), rgba(10,7,4,.52)), url("assets/motor/grano.png"), url(@textura-lienzo); background-size: auto, 512px 512px, 1700px 1700px; background-blend-mode: normal, overlay, multiply; }
+.mundo-gabinete .luz-foco { background: radial-gradient(72% 78% at 34% 28%, rgba(255,214,150,.17) 0%, rgba(0,0,0,0) 48%, rgba(4,2,0,.8) 100%); }
+
+/* la vitela: láminas, cédulas, contratos, panfletos, el mapa y la etiqueta del precio */
+.vitela, .pz-papel .papel, .pz-recorte .papel, .pz-mapa .papel, .pz-cifra .caja { background-color: #eadcbd; background-image: radial-gradient(120% 90% at 28% 10%, rgba(255,251,236,.6), rgba(255,251,236,0) 58%), linear-gradient(168deg, rgba(0,0,0,0) 56%, rgba(120,84,38,.24)), url(@textura-vitela); background-size: cover, cover, 1300px 1300px; background-blend-mode: normal, normal, multiply; color: #2b1c10; }
+.vitela, .pz-cifra .caja { box-shadow: 0 46px 84px rgba(0,0,0,.76), 0 5px 12px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,249,228,.4), inset 0 0 96px rgba(116,80,34,.28); }
+
+/* las fotos son cuadros: marco de ébano con filo dorado y el nombre en una cartela de vitela */
+.pz-foto .cuerpo { padding: 34px; background-color: #2a2018; background-image: linear-gradient(145deg, rgba(150,122,92,.5), rgba(0,0,0,.3) 46%, rgba(112,90,66,.5)), url(@textura-ebano); background-size: cover, 700px 700px; box-shadow: 0 50px 90px rgba(0,0,0,.82), 0 0 0 3px #6a5642, inset 0 2px 0 rgba(255,236,204,.22), inset 0 0 0 10px #15100c, inset 0 0 0 14px #b08a42; }
+.pz-foto.con-pie .cuerpo { padding-bottom: 132px; }
+.pz-foto .img::after { box-shadow: inset 0 0 0 3px rgba(168,132,63,.9), inset 0 0 90px rgba(12,6,0,.62); }
+.pz-foto .pie { left: 0; right: 0; bottom: 32px; width: fit-content; margin: 0 auto; padding: 7px 34px 9px; background: #eadcbd; color: #2b1c10; font-family: "EB Garamond", serif; font-weight: 500; font-variant-caps: small-caps; font-size: 50px; letter-spacing: .06em; text-transform: none; box-shadow: 0 3px 9px rgba(0,0,0,.65); }
+
+/* el contador es una etiqueta de precio */
+.pz-cifra { color: #2b1c10; font-family: "EB Garamond", serif; }
+.pz-cifra .caja { display: flex; box-sizing: border-box; width: 100%; height: 100%; justify-content: center; align-items: center; border-left: 0; padding: 30px 60px; gap: 4px; }
+.pz-cifra .eti { font-family: "IM Fell English", serif; font-style: italic; font-size: 54px; letter-spacing: 0; text-transform: none; opacity: .9; }
+.pz-cifra .n { font-weight: 500; }
+.pz-cifra .u { font-family: "IM Fell English SC", serif; font-size: 68px; color: var(--marca); }
+
+/* contratos y panfletos, en letra de imprenta de la época */
+.pz-papel .membrete { font-family: "IM Fell English SC", serif; text-transform: none; letter-spacing: .05em; font-size: 36px; }
+.pz-papel .membrete small { font-family: "IM Fell English", serif; font-style: italic; text-transform: none; letter-spacing: .02em; font-size: 28px; }
+.pz-papel .cuerpo-txt { font-size: 46px; line-height: 1.5; }
+.papel.con-marcas .cuerpo-txt { color: rgba(43,28,16,.5); }
+.pz-recorte h3 { font-family: "IM Fell English SC", serif; font-weight: 400; text-transform: none; font-size: 104px; }
+.pz-recorte .cabecera { font-family: "IM Fell English", serif; font-style: italic; text-transform: none; letter-spacing: .02em; font-size: 32px; border-top: 3px double #2b1c10; }
+.falso i { background: rgba(43,28,16,.2); }
+
+/* el mapa, grabado sobre vitela, con los pueblos marcados en lacre */
+.pz-mapa .pais-p { fill: #d6c193; stroke: #5b452a; stroke-width: 1.4; }
+.pz-mapa .pin-p span { font-family: "IM Fell English SC", serif; text-transform: none; letter-spacing: .03em; font-size: 62px; }
+.pz-mapa .titulo-m { font-family: "IM Fell English", serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 62px; }
+
+/* la anotación: una apostilla de pluma en bermellón, no un sello de caucho */
+.sello { border: 0; outline: 0; border-radius: 0; background: none; padding: 0 12px 6px; border-bottom: 8px double var(--marca); font-family: "IM Fell English", serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 150px; line-height: 1.05; text-shadow: none; }
+/* la nota (en la maqueta, el hueco de una foto que aún no existe): un papelito de vitela, sin amarillo */
+.pz-nota .papel { background: #d9c9a3; color: #2b1c10; padding: 30px; font-family: "IM Fell English", serif; font-style: italic; font-weight: 400; font-size: 34px; line-height: 1.2; }
+
+/* rótulos sobre el metraje y título */
+.rotulo .a, .nombre .a { background: #eadcbd; color: #2b1c10; font-family: "IM Fell English SC", serif; font-weight: 400; letter-spacing: .08em; text-transform: none; font-size: 50px; padding: 10px 28px 12px; }
+.rotulo .b { background: var(--marca); color: #f7ecd2; font-family: "EB Garamond", serif; font-weight: 500; font-size: 32px; letter-spacing: .26em; padding: 9px 28px 9px; }
+.nombre .b { font-family: "IM Fell English", serif; font-style: italic; font-weight: 400; font-size: 46px; color: #f7ecd2; }
+.cifra .n { font-family: "EB Garamond", serif; font-weight: 700; }
+.cifra .e { background: #eadcbd; color: #2b1c10; font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 40px; letter-spacing: .1em; text-transform: none; }
+.titulo { background-color: #17110b; background-image: radial-gradient(64% 72% at 50% 42%, rgba(255,214,150,.13) 0%, rgba(0,0,0,0) 55%, rgba(4,2,0,.7) 100%), url("assets/motor/grano.png"); background-size: cover, 512px 512px; background-blend-mode: normal, overlay; gap: 26px; }
+/* la portada lleva el tulipán roto del libro, como una viñeta de imprenta */
+.titulo::before { content: ""; flex: none; width: 124px; height: 300px; margin-bottom: -4px; background: center / contain no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='50 50 200 490'><path d='M150 530 C138 450 164 360 150 268' fill='none' stroke='%237c9552' stroke-width='9' stroke-linecap='round'/><path d='M146 520 C84 470 58 380 84 300 C106 372 130 440 146 520Z M154 524 C220 476 246 400 226 330 C202 398 176 458 154 524Z' fill='%236a8246'/><g fill='%23fbf6e9' stroke='%231a130c' stroke-width='3' stroke-linejoin='round'><path d='M150 268 C112 222 114 128 150 62 C186 128 188 222 150 268Z'/><path d='M150 270 C96 266 70 196 96 84 C112 118 136 150 146 204 C150 228 150 250 150 270Z'/><path d='M150 270 C204 266 230 196 204 84 C188 118 164 150 154 204 C150 228 150 250 150 270Z'/></g><g fill='none' stroke='%23c2331f' stroke-linecap='round'><path stroke-width='9' d='M150 84 C144 124 156 150 150 196'/><path stroke-width='6' d='M102 112 C98 150 110 176 108 214 M198 112 C202 150 190 176 192 214'/><path stroke-width='8' d='M118 150 C112 190 128 216 134 252 M182 150 C188 190 172 216 166 252'/></g></svg>"); }
+.titulo h1 { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 150px; color: #eadcbd; }
+.titulo .pre { font-family: "EB Garamond", serif; font-weight: 500; font-size: 36px; letter-spacing: .44em; }
+
+/* ── v3: el texto que acompaña a la voz, sobre el metraje ── versalitas de imprenta en crema; la clave, en
+   bermellón y subrayada a pluma; las cifras, en Garamond (las de Fell se confunden) */
+.dice { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 150px; line-height: 1.04; letter-spacing: .02em; color: #f5e9cb; text-shadow: 0 3px 34px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.7); }
+.dice.corto { font-size: 230px; }
+.dice.largo { font-size: 112px; }
+.dice .u { position: relative; }
+.dice .u.clave { color: #ef5a40; }
+.dice .u.num { font-family: "EB Garamond", serif; font-weight: 600; letter-spacing: 0; }
+.dice .pluma { position: absolute; left: -3%; right: -3%; bottom: .02em; height: .075em; border-radius: .04em; background: #ef5a40; transform-origin: 0 50%; transform: rotate(-1.1deg); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.velo-dice { background: radial-gradient(110% 90% at 50% 55%, rgba(18,12,6,.5), rgba(8,5,2,.82)); }
+/* el fondo vivo: el metraje sigue debajo, bañado en el pardo del bodegón */
+.fondo-velo { background: #120c07; opacity: .7; }
+/* las pruebas reales (cuadros, grabados, panfletos de la época): con marco de ébano y su cartela de vitela */
+.archivo-tarjeta { background: #15100c; box-shadow: 0 50px 90px rgba(0,0,0,.82), 0 0 0 14px #1d1610, 0 0 0 17px #b08a42, 0 0 0 30px #241b13, 0 0 0 32px #6a5642; }
+.archivo-tarjeta img { filter: none; }
+.archivo-fondo { filter: blur(40px) brightness(.3) saturate(.75) sepia(.25); }
+.archivo-pie { padding: 7px 30px 9px; background: #eadcbd; color: #2b1c10; font-family: "EB Garamond", serif; font-weight: 500; font-variant-caps: small-caps; font-size: 42px; letter-spacing: .05em; text-shadow: none; box-shadow: 0 3px 9px rgba(0,0,0,.65); margin-top: 26px; }
+.credito { font-family: "EB Garamond", serif; font-size: 22px; letter-spacing: .03em; color: rgba(245,233,203,.7); }
+
+/* contraste medido por la revisión: la clave en un bermellón más claro sobre el metraje y con más sombra detrás;
+   el precio, un punto más oscuro sobre la vitela; los créditos, que se lean */
+.dice { text-shadow: 0 0 26px rgba(0,0,0,.95), 0 3px 36px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.8); }
+.dice .u.clave { color: #f6806a; }
+.dice .pluma { background: #f6806a; }
+.tas .n { color: #b02a17; }
+.credito { font-size: 29px; color: rgba(245,233,203,.82); }
+
+/* la tercera voz del texto: la apostilla a pluma, en cursiva, abajo a la derecha (dice: … #apunte). El rótulo de
+   vitela (lugar y fecha) va abajo a la izquierda; la versalita de imprenta (la idea de la frase), al centro */
+.dice.dice-apunte, .dice.dice-apunte.corto, .dice.dice-apunte.largo { font-family: "IM Fell English", serif; font-style: italic; font-weight: 400; font-size: 92px; line-height: 1.12; letter-spacing: 0; gap: 0; }
+.dice.dice-apunte.pos-abajo { left: auto; right: 7.5%; bottom: 11%; transform: none; align-items: flex-end; text-align: right; }
+.dice-apunte .margen { position: absolute; right: -34px; top: 10%; bottom: 6%; width: 5px; border-radius: 3px; background: #f6806a; transform-origin: 50% 0; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+
+/* la cuarta voz: el lema, una sola palabra que llena el cuadro (dice: … #lema). En crema, con la raya de pluma en bermellon */
+.dice.dice-lema, .dice.dice-lema.corto, .dice.dice-lema.largo { font-family: "IM Fell English SC", serif; font-size: 400px; line-height: 1; letter-spacing: .03em; }
+.dice.dice-lema .u.clave { color: #f5e9cb; }
+.dice.dice-lema .pluma { height: .05em; bottom: .04em; }
+
+/* la ficha de la frase que se tacha (O texto): una tira de vitela con letra de imprenta y la tachadura a pluma */
+.pz-texto .tarjeta { background-color: #eadcbd; background-image: radial-gradient(120% 90% at 28% 10%, rgba(255,251,236,.6), rgba(255,251,236,0) 58%), url(@textura-vitela); background-size: cover, 1300px 1300px; background-blend-mode: normal, multiply; color: #2b1c10; box-shadow: 0 46px 84px rgba(0,0,0,.76), 0 5px 12px rgba(0,0,0,.5); }
+.pz-texto .maq { font-family: "IM Fell English SC", serif; letter-spacing: .03em; }
+.pz-texto .maq .raya { background: #b02a17; }
+
+/* la cartela de cita de serie (C: el documento que se cita, con lo importante marcado): vitela, letra de imprenta,
+   marca en bermellón claro y los rótulos de arriba y de abajo a un tamaño que se lea en un móvil */
+.cita .hoja { background-color: #eadcbd; background-image: url(@textura-vitela); background-size: 1300px 1300px; color: #2b1c10; }
+.cita .cab { font-family: "IM Fell English SC", serif; font-size: 34px; letter-spacing: .06em; border-bottom-color: #2b1c10; }
+.cita .cab span:last-child { font-family: "EB Garamond", serif; font-size: 32px; letter-spacing: .08em; }
+.cita .texto { font-family: "IM Fell English", serif; }
+.cita .pie { font-family: "EB Garamond", serif; font-size: 32px; letter-spacing: .1em; color: rgba(43,28,16,.82); }
+/* contraste medido por la revisión: los precios, un punto más oscuros sobre la vitela */
+.tas .n, .dat .n { color: #a3240f; }
+
+/* contraste medido por la revisión: la apostilla de la cédula, un punto más oscura */
+.ced .b { color: #8f1f0c; }

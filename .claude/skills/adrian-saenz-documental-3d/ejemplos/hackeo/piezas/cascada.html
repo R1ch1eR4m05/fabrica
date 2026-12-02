@@ -1,0 +1,20 @@
+<style>
+  .cas { display: flex; flex-direction: column; gap: 34px; }
+  .cas .red { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 24px; }
+  .cas .post { position: relative; border: 2px solid rgba(230,244,248,.24); border-radius: 10px; background: rgba(230,244,248,.045); }
+  .cas .post::before { content: ""; position: absolute; left: 20px; top: 20px; width: 46px; height: 46px; border-radius: 50%; background: rgba(230,244,248,.32); }
+  .cas .post::after { content: ""; position: absolute; left: 84px; right: 20px; top: 28px; height: 12px; border-radius: 6px; background: rgba(230,244,248,.32); box-shadow: 0 32px 0 #ff3b4e, 0 62px 0 #ff3b4e; }
+  .cas .eti { font-size: 70px; font-weight: 800; letter-spacing: .1em; color: #ff3b4e; text-align: center; white-space: nowrap; }
+</style>
+<div class="ventana cas" data-titulo="cuentas verificadas">
+  <div class="red"></div>
+  <div class="eti" data-cuando="el mismo mensaje" data-efecto="golpe">EL MISMO MENSAJE</div>
+</div>
+<script type="text/x-doc">
+  // doce publicaciones idénticas que saltan una tras otra cuando el narrador dice «publican»
+  var red = raiz.querySelector(".red"), desde = T("publican");
+  for (var i = 0; i < 12; i++) {
+    var p = document.createElement("div"); p.className = "post"; red.appendChild(p);
+    tl.fromTo(p, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" }, desde + 0.12 + ((i * 5) % 12) * 0.07);
+  }
+</script>

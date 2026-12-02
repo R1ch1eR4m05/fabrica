@@ -1,0 +1,51 @@
+
+== La subasta
+
+// LA INTRO. Es lo que decide si alguien se queda: va primero el gancho (el bulbo y su precio, en doce segundos y casi
+// en silencio), y cuando se acaba de decir «una buena casa» cae el mazo y rompe la música. Desde ahí, composiciones
+// propias con metraje vivo dentro (la cifra sobre el plano, la pantalla partida, la galería de cuadros reales, el
+// tríptico de lo que viene), cortes de segundo y medio a cuatro segundos y el título en la cumbre de la pista.
+// Música: «A New Life» (banda.py la coloca: rompe en el mazo, `musica: rompe`, y culmina en el título; si
+// no cuadra, dice cuánta pausa sobra o falta, y se ajusta la última `pausa:`).
+// Son ocho tomas, como antes: si cambia su número, se renumeran las del resto del vídeo y hay que volver a medirlas.
+@mundo gabinete chinchetas=no hilos=no atrezo=no
+
+> Esto es un bulbo de tulipán. | pausa: 0.6
+V @k20.1 | dice: Un bulbo / de *tulipán* @abajo nitido #apunte | sfx: subida-larga vol=0.5
+
+> En febrero de mil seiscientos treinta y siete, en Holanda, por uno como este se llegan a pagar más de cinco mil florines. [0.5] Lo que cuesta una buena casa. | pausa: 0.4
+V @k09.3 | rotulo: Holanda / Febrero de 1637
+G piezas/vivo.html | Por uno como este | clip: k27.1 | valor: 5.000 | unidad: florines | dicho: cinco mil | lado: centro | cuerpo: 380 | en: "por uno como"
+G piezas/igual.html | Un bulbo | Una casa | izq: k20.1 | der: k09.2 | igual: cuesta | llega: una buena | en: "Lo que cuesta"
+
+~ 1.3
+V @k02.5 | trans: flash | musica: rompe | sfx: mazo | sfx: impacto | sfx: subida-corta -2.15 vol=0.8
+
+> Ocurre en una subasta, en la ciudad de Alkmaar. [0.3] La sala está abarrotada, y los precios no dejan de subir. | pausa: 0.4
+V @k06.1 | rotulo: Subasta de Alkmaar / 5 de febrero de 1637
+V @k02.2 | en: "La sala"
+G piezas/sube.html | Los precios | no dejan de subir | clip: k02.3 | traza: los precios | en: "y los precios"
+
+> Cuando termina, la suma es de noventa mil florines. [0.5] Un artesano tendría que trabajar trescientos años para ganarlos. | pausa: 1.2
+G piezas/vivo.html | Cuando termina, | la suma es de | clip: k07.1 | valor: 90.000 | unidad: florines | dicho: noventa mil
+G piezas/vivo.html | Un artesano tendría | que trabajar | clip: k08.1 | valor: 300 | unidad: años | dicho: trescientos | lado: der | en: "Un artesano"
+
+> Lo que nadie sabe en esa sala es que el mercado ya se ha roto. [0.8] Dos días antes, en Haarlem, otra subasta ha terminado sin un solo comprador. [0.5] Y de esos noventa mil florines no se va a pagar casi nada. | pausa: 1.4
+G piezas/roto.html | El mercado | ya se ha | roto | clip: k07.2 | rompe: roto | sfx: impacto-sordo "roto" -0.1 vol=0.9
+O mapa | centro: 52.5,4.75 | ancho: 240 | pin: Alkmaar@52.63,4.75 | pin: Haarlem@52.38,4.64 | ruta: Alkmaar>Haarlem | en: "Dos días antes"
+V @k03.1 | en: "ha terminado" | dice: Sin un solo / *comprador*
+G piezas/vivo.html | Y de esos | clip: k07.1 | valor: 90.000 | unidad: florines | dicho: de esos | parte: 90000 | sube: 0.05 | tacha: no se va | sub: casi nada | sub_en: casi nada | en: "Y de esos"
+
+> A esto lo llaman la primera burbuja de la historia. [0.8] Se cuenta que arruinó a miles de familias y que hundió a todo un país. [0.7] Casi nada de eso es verdad. | pausa: 1.6
+G piezas/galeria.html | La primera | burbuja de la historia | Arruinó a | miles de familias | Hundió a | todo un país | Casi nada de eso | es verdad | musica: baja 0.32 "Casi nada de eso es verdad" 2.0 | uno: alegoria-tulipomania | dos: carro-flora | tres: tulip-folly | pasa: Se cuenta | sigue: y que hundió | cierra: Casi nada | sfx: whoosh-suave "Se cuenta" -0.45 vol=0.6 | sfx: whoosh-suave "y que hundió" -0.45 vol=0.6 | sfx: golpe-grave "Casi nada" 0.2
+
+> Esta es la historia de una flor enferma, de unos contratos firmados en tabernas y de un marinero que, según cuentan, se comió una fortuna para desayunar. | pausa: 0.5
+G piezas/triptico.html | Una flor | enferma | Contratos | en tabernas | Se comió | una fortuna | uno: k17.3 | uno_b: k04.4 | dos: k28.1 | tres: k11.1 | abre1: Esta es | abre2: de unos contratos | abre3: de un marinero | trans: barrido
+
+> Y de cómo casi todo lo que creemos saber lo escribió un periodista, doscientos años después. | pausa: 1.43
+V @k13.1 | trans: flash | dice: Lo que creemos / *saber* @abajo nitido #apunte
+G piezas/vivo.html | Lo escribió | un periodista | clip: k13.2 | valor: 1841 | unidad: doscientos años después | dicho: doscientos | parte: 1637 | sube: 1.2 | cuerpo: 330 | en: "lo escribió"
+
+~ 3.6
+G piezas/portada.html | La fiebre | de los tulipanes | pre: Holanda, 1637 | trans: flash | sfx: impacto-eco | sfx: subida-corta -2.15 vol=0.9
+

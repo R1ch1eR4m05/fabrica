@@ -1,0 +1,31 @@
+<style>
+  /* lo que se rompe: el mismo plano dos veces, cada mitad recortada por una grieta en zigzag. Cuando se dice la
+     palabra, las dos mitades se separan y por la grieta se ve el fondo; el trazo bermellón la recorre de arriba abajo.
+     clip: el plano · los tres textos: la frase en dos renglones y la palabra que rompe, enorme · rompe: cuándo se parte */
+  .rto { position: absolute; inset: 0; overflow: hidden; color: #f5e9cb; background: #0b0705; }
+  .rto .mitad { position: absolute; inset: 0; overflow: hidden; filter: var(--etalonaje, none); }
+  .rto .m1 { clip-path: polygon(0 0, 1010px 0, 930px 190px, 1030px 400px, 900px 610px, 1000px 830px, 920px 1080px, 0 1080px); }
+  .rto .m2 { clip-path: polygon(1010px 0, 1920px 0, 1920px 1080px, 920px 1080px, 1000px 830px, 900px 610px, 1030px 400px, 930px 190px); }
+  .rto .rto-velo { position: absolute; inset: 0; background: radial-gradient(80% 80% at 50% 50%, rgba(8,5,2,.25) 0%, rgba(4,2,0,.78) 100%); }
+  .rto svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rto svg path { fill: none; stroke: #f6806a; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 18px rgba(246,128,106,.55)); }
+  .rto .rto-txt { position: absolute; left: 110px; top: 270px; width: 780px; font-family: "IM Fell English SC", serif; font-size: 112px; line-height: 1.06; text-shadow: 0 0 26px rgba(0,0,0,.95), 0 3px 36px rgba(0,0,0,.9); }
+  .rto .rto-txt span { display: block; white-space: nowrap; }
+  .rto .rto-txt .rto-gr { width: fit-content; margin-top: 8px; font-size: 300px; line-height: 1; color: #f6806a; letter-spacing: .03em; transform-origin: 0 60%; }
+</style>
+<div class="rto">
+  <div class="mitad m1"><video src="@{{clip}}"></video></div>
+  <div class="mitad m2"><video src="@{{clip}}"></video></div>
+  <div class="rto-velo"></div>
+  <svg viewBox="0 0 1920 1080"><path data-cuando="{{rompe}}" data-efecto="dibuja" data-dura="0.32" d="M1010 -10 L930 190 L1030 400 L900 610 L1000 830 L920 1090" /></svg>
+  <div class="rto-txt"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</span><span data-con="voz" data-por="palabra" data-efecto="tinta">{{2}}</span><span class="rto-gr" data-cuando="{{rompe}}" data-efecto="golpe" data-desde="1.7">{{3}}</span></div>
+  <script type="text/x-doc">
+    // las dos mitades se acercan juntas; al romperse, cada una se va a su lado y gira un poco
+    var m1 = raiz.querySelector(".m1"), m2 = raiz.querySelector(".m2"), r = T("{{rompe}}");
+    tl.fromTo(raiz.querySelectorAll(".mitad video"), { scale: 1.02 }, { scale: 1.1, duration: d, ease: "none" }, t0);
+    if (r !== null && r !== undefined) {
+      tl.fromTo(m1, { x: 0, rotation: 0 }, { x: -38, rotation: -0.9, duration: 0.5, ease: "power4.out", transformOrigin: "50% 100%" }, r);
+      tl.fromTo(m2, { x: 0, rotation: 0 }, { x: 38, rotation: 0.9, duration: 0.5, ease: "power4.out", transformOrigin: "50% 100%" }, r);
+    }
+  </script>
+</div>

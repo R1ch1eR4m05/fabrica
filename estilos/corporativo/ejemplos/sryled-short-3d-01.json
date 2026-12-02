@@ -1,0 +1,154 @@
+{
+  "titulo": "SRYLED MÉXICO · Short 3D #1 · ¿Qué significa P10, P3.9 o P1.8?",
+  "formato": "9:16",
+  "duracion": "corto",
+  "idea": "Primer short vertical (~50 s) de la serie educativa de SRYLED MÉXICO «Pantallas sin misterio»: qué es el pixel pitch (la P) y cómo elegirlo por la distancia del público, con los pitches reales del Catálogo 2026 (P10, P3.9, P2.6, P1.8). Todo en 3D de Blender: no necesita material ni tomas de IA (no gasta). Es el que diseña el mundo 3D de la serie: los siguientes lo reutilizan.",
+  "opciones": {
+    "subtitulos": "si"
+  },
+  "guion": {
+    "titulo": "¿Qué significa P10, P3.9 o P1.8?",
+    "serie": "SRYLED MÉXICO · Pantallas sin misterio",
+    "miniatura": "¿QUÉ ES LA P?",
+    "escenas": [
+      {
+        "voz": "¿Qué significa P10, P3.9 o P1.8?",
+        "fuente": "3D-e01.mp4",
+        "tresd": {
+          "id": "e01",
+          "familia": "cifra",
+          "segundos": 3.0,
+          "texto": "P10 · P3.9 · P1.8",
+          "idea": "Gancho: tres etiquetas grandes «P10», «P3.9» y «P1.8» encendidas en el color de la marca sobre gabinetes LED apagados, apiladas en vertical; la cámara empuja rápido hacia «P1.8». Se lee completo desde el cuadro 0.",
+          "clave": true
+        },
+        "nota": "Gancho: se lee entero antes de 2 s."
+      },
+      {
+        "voz": "Es la distancia, en milímetros, entre un LED y el siguiente.",
+        "fuente": "3D-e02.mp4",
+        "tresd": {
+          "id": "e02",
+          "familia": "macro",
+          "segundos": 5.0,
+          "texto": "10 mm",
+          "idea": "La cámara se mete a un gabinete LED hasta que solo se ven dos LEDs; entre ellos aparece una regla con la cota «10 mm» medida de centro a centro."
+        }
+      },
+      {
+        "voz": "En el mismo metro cuadrado, una P1.8 lleva más de treinta veces más LEDs que una P10.",
+        "fuente": "3D-e03.mp4",
+        "tresd": {
+          "id": "e03",
+          "familia": "comparar",
+          "segundos": 7.5,
+          "texto": "P10: 10,000 / m²  ·  P1.8: 308,642 / m²",
+          "idea": "Dos placas de 1 m² una arriba de otra (cuadro vertical): la de arriba P10 con pocos puntos de luz, la de abajo P1.8 llenándose de puntos; un contador sube en cada una y al final se marca «+30×»."
+        },
+        "nota": "Cálculo: (1000/10)² = 10,000 y (1000/1.8)² ≈ 308,642 píxeles por m²."
+      },
+      {
+        "voz": "Por eso, de cerca, una P10 se ve como cuadritos. Y a unos diez metros, se ve perfecta.",
+        "fuente": "3D-e04.mp4",
+        "tresd": {
+          "id": "e04",
+          "familia": "distancia",
+          "segundos": 8.0,
+          "texto": "10 m",
+          "idea": "Una silueta frente a una pantalla P10: de cerca la imagen se ve en cuadritos; la silueta camina hacia atrás, una línea en el piso marca «10 m» y la imagen se vuelve nítida."
+        }
+      },
+      {
+        "voz": "La regla rápida: cada milímetro pide, más o menos, un metro de distancia.",
+        "fuente": "3D-e05.mp4",
+        "tresd": {
+          "id": "e05",
+          "familia": "regla",
+          "segundos": 6.0,
+          "texto": "1 mm ≈ 1 m",
+          "idea": "Una cinta métrica se desenrolla sola sobre la superficie y deja grabado «1 mm ≈ 1 m»; luz rasante cálida."
+        },
+        "nota": "Regla aproximada: cada fabricante usa una distinta. Por eso la voz dice «más o menos»."
+      },
+      {
+        "voz": "Un espectacular en la calle va con P10. Un escenario, con P3.9. Un salón, con P2.6. Y una cabina de DJ, donde la gente está a un paso, con P1.8.",
+        "fuente": "3D-e06.mp4",
+        "tresd": {
+          "id": "e06",
+          "familia": "usos",
+          "segundos": 13.0,
+          "texto": "P10 CALLE · P3.9 ESCENARIO · P2.6 SALÓN · P1.8 CABINA DJ",
+          "idea": "Cuatro maquetas que la cámara recorre de arriba hacia abajo (cuadro vertical): espectacular en un poste (P10), escenario con pantalla de fondo (P3.9), salón con pantalla en la pared (P2.6) y cabina de DJ forrada de pantalla (P1.8); cada una se enciende al nombrarla con su etiqueta. Del lejos al cerca: la cámara se acerca más en cada una."
+        },
+        "nota": "Son productos del Catálogo 2026: P10 exterior publicidad, P3.9 exterior 3×2 m, P2.6 interior 3×2 m y Cabina DJ P1.8."
+      },
+      {
+        "voz": "Número más chico, imagen más fina… y metro más caro. Elegir de más es pagar de más.",
+        "fuente": "3D-e07.mp4",
+        "tresd": {
+          "id": "e07",
+          "familia": "balanza",
+          "segundos": 7.5,
+          "texto": "MÁS FINA = MÁS CARA",
+          "idea": "Una balanza con un gabinete P1.8 de un lado y uno P10 del otro; se inclina hacia el P1.8 y aparece «MÁS FINA = MÁS CARA»."
+        }
+      },
+      {
+        "voz": "En nuestro showroom de Morelia las ves lado a lado antes de comprar. SRYLED México.",
+        "fuente": "3D-e08.mp4",
+        "tresd": {
+          "id": "e08",
+          "familia": "cierre",
+          "segundos": 7.0,
+          "texto": "SRYLED MÉXICO · SHOWROOM MORELIA",
+          "idea": "Los cuatro gabinetes del short alineados, encendidos lado a lado; la cámara se aleja y aparece «SRYLED MÉXICO» y debajo «SHOWROOM · MORELIA»."
+        },
+        "nota": "Sin logo en material/: el nombre va como texto 3D, no como logo."
+      }
+    ],
+    "fuentes": [
+      {
+        "dato": "El pixel pitch es la distancia en milímetros de centro a centro entre LEDs; más chico = más resolución y se puede ver más de cerca",
+        "url": "https://insights.samsung.com/2018/03/27/considering-led-displays-first-make-sure-you-understand-pixel-pitch"
+      },
+      {
+        "dato": "Mismo concepto; pitch grande para estadios y espectaculares, fino para lobbies y tiendas",
+        "url": "https://www.daktronics.com/en-us/support/kb/000030569"
+      },
+      {
+        "dato": "Regla aproximada de 1 mm de pitch ≈ 1 m de distancia mínima (Absen; las reglas varían entre fabricantes)",
+        "url": "https://www.sixteen-nine.net/?p=15497"
+      },
+      {
+        "dato": "Regla de 1 mm ≈ 1 m como distancia mínima cómoda",
+        "url": "https://europe.4wall.com/help/help-led-wall-viewing-distance-n-102"
+      },
+      {
+        "dato": "Gran parte del costo de una pantalla LED depende de la densidad de LEDs",
+        "url": "https://insights.samsung.com/?p=26213"
+      },
+      {
+        "dato": "Showroom en Morelia para probar la pantalla antes de comprar",
+        "url": "https://sryled-mx.netlify.app"
+      },
+      {
+        "dato": "Pitches que vende SRYLED MX: P10 y P6.25 exterior publicidad, P3.9 y P2.9 exterior 3×2 m, P2.6 interior, P2.5, Cabina DJ P1.8 y Lata P1.8",
+        "url": "https://sryledmx.com/c/0Z4SFOvTcb"
+      }
+    ],
+    "subir": {
+      "titulos": [
+        "¿Qué significa P10, P3.9 o P1.8 en una pantalla LED?",
+        "Por qué tu pantalla LED se ve en cuadritos (y cómo evitarlo)",
+        "La regla de 1 milímetro = 1 metro para elegir pantalla LED"
+      ],
+      "descripcion": "La «P» de una pantalla LED es la distancia en milímetros entre un LED y el siguiente. Más chica, más fina se ve de cerca… y más cuesta. La regla rápida: cada milímetro pide más o menos un metro de distancia. Por eso un espectacular usa P10 y una cabina de DJ P1.8.\n\n¿Desde qué distancia te van a ver a ti?\n\nShowroom en Morelia, Michoacán · WhatsApp +52 443 330 3134",
+      "hashtags": [
+        "#PantallasLED",
+        "#SRYLEDMexico",
+        "#PixelPitch",
+        "#Eventos"
+      ]
+    }
+  }
+}

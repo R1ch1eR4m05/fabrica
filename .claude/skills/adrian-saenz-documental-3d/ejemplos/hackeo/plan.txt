@@ -1,0 +1,31 @@
+// Muestra de estilo 2: el mismo motor, otro mundo. Un hackeo de 2020 visto desde la pantalla de
+// quien lo investiga: rejilla, ventanas, monoespaciada, cian frío y rojo de alerta.
+// Ni corcho ni mármol. Hechos: 15-07-2020, 130 cuentas atacadas, más de 100.000 $ en bitcoin,
+// autor principal de 17 años (Twitter, comunicado del 18-07-2020; Fiscalía de Florida, 31-07-2020).
+
+@video titulo="El día que hackearon Twitter" idioma=es fps=24
+@estilo acento=#4de2ff fondo=#04070a tinta=#e6f4f8 marca=#ff3b4e hilo=#ff3b4e tinte=#4de2ff tinte_fuerza=0.05 grano=0.10
+@estilo f_titular="'Space Grotesk', sans-serif" f_fino="'Space Grotesk', sans-serif" f_cuerpo="'Space Grotesk', sans-serif"
+@estilo f_etiqueta="'JetBrains Mono', monospace" f_maquina="'JetBrains Mono', monospace"
+@look Cinematic night photograph from 2020, lit only by cold monitor glow with teal and magenta practical lights, shallow depth of field, subtle digital noise, documentary realism
+@voz tipo=element id=<voice_id>
+
+== El ataque
+@mundo rejilla chinchetas=no hilos=no atrezo=no piezas=caen rotulo="INCIDENTE · 15-07-2020"
+
+> Quince de julio de dos mil veinte. Algunas de las cuentas más seguidas de Twitter publican el mismo mensaje. | pausa: 1.1
+O libre piezas/registro.html | ancho: 1500 | alto: 560
+O libre piezas/cascada.html | ancho: 1500 | alto: 780 | en: "publican"
+
+> Envía bitcoin, y te devuelvo el doble. | pausa: 0.9
+O libre piezas/mensaje.html | Envía bitcoin y te devuelvo el doble. | dura: 2.1 | ancho: 1300 | alto: 600
+
+> Ciento treinta cuentas atacadas. Más de cien mil dólares robados en pocas horas. | pausa: 0.6
+O cifra | 130 | unidad: cuentas atacadas
+O cifra | 100.000 | unidad: dólares robados | etiqueta: Más de | en: "cien mil"
+
+> Detrás no había un gobierno. Había un chico de diecisiete años. | pausa: 0.3
+O texto | Un gobierno | tachar | luego: Un chico de 17 años
+
+~ 2.4
+F | a teenage boy in a dark hoodie seen from behind, sitting at a desk in a dark bedroom at night, face not visible, two monitors glowing in front of him | rotulo: 17 años | credito: Recreación | mov: push | trans: glitch

@@ -1,0 +1,23 @@
+<style>
+  /* el cierre: el Semper Augustus (un óleo generado, fundido con el fondo) se marchita cuando el narrador dice qué lo mató */
+  .fin { position: absolute; inset: 0; overflow: hidden; color: #eadcbd; }
+  .fin::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 78% at 30% 36%, rgba(255,214,150,.13) 0%, rgba(0,0,0,0) 50%, rgba(4,2,0,.82) 100%); pointer-events: none; }
+  .fin .flor { position: absolute; left: 150px; top: 60px; width: 720px; height: 960px; }
+  .fin .flor img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .fin .a { position: absolute; left: 900px; top: 372px; font-family: "IM Fell English", serif; font-style: italic; font-size: 136px; line-height: 1.05; white-space: nowrap; }
+  .fin .b { position: absolute; left: 906px; top: 548px; font-family: "IM Fell English SC", serif; font-size: 96px; line-height: 1.05; color: var(--marca); white-space: nowrap; }
+</style>
+<div class="fin lienzo">
+  <div class="flor">
+    <img class="funde-oscuro viva" src="@ilustracion-oleo" alt="" />
+    <img class="funde-oscuro muerta" src="@ilustracion-marchito" alt="" />
+  </div>
+  <div class="a">{{1}}</div>
+  <div class="b" data-cuando="{{sub}}" data-efecto="sube">{{sub}}</div>
+</div>
+<script type="text/x-doc">
+  // desde que el narrador dice «lo mató», el tulipán en flor deja paso, despacio, al mismo tulipán marchito
+  var viva = raiz.querySelector(".viva"), muerta = raiz.querySelector(".muerta"), cae = T("lo mató");
+  tl.fromTo(muerta, { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power1.inOut" }, cae);
+  tl.fromTo(viva, { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power1.inOut" }, cae + 0.3);
+</script>

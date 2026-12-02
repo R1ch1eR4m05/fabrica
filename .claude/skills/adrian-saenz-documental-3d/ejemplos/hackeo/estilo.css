@@ -1,0 +1,35 @@
+/* Un incidente de 2020 visto desde la pantalla de quien lo investiga: una rejilla fría y, encima,
+   ventanas. Todo es monoespaciada, cian y rojo de alerta. Nada de papel ni de objetos físicos. */
+
+/* el fondo: rejilla con nodos, y la luz que cae desde el centro */
+.mundo-rejilla .suelo { background-color: #04070a;
+  background-image: linear-gradient(rgba(77,226,255,.075) 2px, transparent 2px), linear-gradient(90deg, rgba(77,226,255,.075) 2px, transparent 2px), radial-gradient(circle, rgba(77,226,255,.2) 3px, transparent 4px);
+  background-size: 140px 140px, 140px 140px, 140px 140px; background-position: 0 0, 0 0, -70px -70px; }
+.mundo-rejilla .luz-foco { background: radial-gradient(62% 68% at 50% 46%, rgba(77,226,255,.10) 0%, rgba(0,0,0,0) 48%, rgba(0,0,0,.72) 100%); }
+
+/* la ventana: la base de todas las piezas, también de las de serie */
+.ventana, .pz-cifra .caja, .pz-texto .tarjeta {
+  background: linear-gradient(180deg, #0e1720, #070c11); border: 2px solid rgba(77,226,255,.45); border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 44px 90px rgba(0,0,0,.75), 0 0 70px rgba(77,226,255,.12);
+  color: #e6f4f8; font-family: "JetBrains Mono", monospace; text-shadow: none; }
+.ventana { position: relative; box-sizing: border-box; width: 100%; height: 100%; padding: 100px 60px 50px; overflow: hidden; }
+.ventana::before { content: attr(data-titulo); position: absolute; left: 0; right: 0; top: 0; height: 62px; padding-left: 124px; line-height: 62px;
+  font-size: 25px; letter-spacing: .16em; color: rgba(230,244,248,.62); background: rgba(77,226,255,.08); border-bottom: 2px solid rgba(77,226,255,.28); }
+.ventana::after { content: ""; position: absolute; left: 30px; top: 23px; width: 16px; height: 16px; border-radius: 50%; background: #ff3b4e; box-shadow: 28px 0 0 #f5c542, 56px 0 0 #3ddc84; }
+
+/* la cifra: una lectura de panel */
+.pz-cifra .caja { display: flex; box-sizing: border-box; width: 100%; height: 100%; justify-content: center; border-left: 2px solid rgba(77,226,255,.45); padding: 40px 70px; gap: 14px; }
+.pz-cifra .eti { font-size: 32px; color: #4de2ff; opacity: 1; letter-spacing: .3em; }
+.pz-cifra .n { font-weight: 800; }
+.pz-cifra .u { font-size: 50px; font-weight: 700; color: #ff3b4e; text-transform: uppercase; letter-spacing: .06em; }
+
+/* la frase que se teclea, se tacha y se corrige */
+.pz-texto .tarjeta { padding: 60px 70px; gap: 26px; }
+.pz-texto .tarjeta::before, .pz-texto .tarjeta::after { display: none; }
+.pz-texto .maq { color: rgba(230,244,248,.8); }
+.pz-texto .maq .raya { background: #ff3b4e; }
+.pz-texto .tarjeta .luego { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 108px; letter-spacing: .01em; color: #ff3b4e; }
+
+/* rótulos sobre el metraje */
+.rotulo .a { background: #4de2ff; color: #04070a; font-weight: 800; letter-spacing: .18em; }
+.rotulo .b { background: rgba(4,7,10,.86); color: #e6f4f8; }

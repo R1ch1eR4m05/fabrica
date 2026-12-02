@@ -325,6 +325,7 @@ function pintarProyecto() {
           ${est?.preparar === "historia" ? panelClips(p) : ""}
           ${est?.preparar === "corporativo" ? panelMaterial(p) : ""}
           ${est?.wan || est?.preparar === "corporativo" ? `<div id="wanPanel" class="card" style="margin:8px 0;padding:12px"><span class="estado">Cargando Wan…</span></div>` : ""}
+          ${est?.preparar === "corporativo" && JSON.stringify(p.guion?.escenas || []).includes('"tresd"') ? `<div id="tresdPanel" class="card" style="margin:8px 0;padding:12px"><span class="estado">Cargando planos 3D…</span></div>` : ""}
         </div></section>
 
       <section class="paso">${pasoCab(3, "render", "Vista previa y video", `<button class="btn peq" id="rTodo" title="${est?.anuncios ? "Imágenes con APIMart (las que falten) y luego todas las medidas" : "Hace la voz y luego el video, sin esperar"}" ${p.estado.guion !== "listo" || S.sucio || ocupado("voz") || ocupado("render") ? "disabled" : ""}>${est?.anuncios ? "Hacer todo" : "Voz + video"}</button><button class="btn peq ${p.estado.voz === "listo" ? "primario" : ""}" id="rHacer" ${(est?.anuncios && p.opciones?.tipo !== "video" && p.opciones?.plantilla !== "avatar" ? p.estado.guion !== "listo" : p.estado.voz !== "listo") || ocupado("render") || ocupado("fondo") ? "disabled" : ""}>${est?.anuncios ? (p.opciones?.tipo === "video" || p.opciones?.plantilla === "avatar" ? "Sacar videos (todas las medidas)" : "Sacar imágenes (todas las medidas)") : p.tieneFinal ? "Volver a sacar el video" : "Sacar el video"}</button>`)}
@@ -393,6 +394,7 @@ function pintarProyecto() {
   if ($("#iTexto")) $("#iTexto").onclick = async () => { const t = await (await fetch(`/proyectos/${p.id}/imagenes/texto.txt?v=${Date.now()}`)).text(); try { await navigator.clipboard.writeText(t); avisar("Texto copiado."); } catch { prompt("Copia el texto:", t); } };
   for (const b of document.querySelectorAll("[data-copiaimg]")) b.onclick = async () => { const c = p.imagenesPost?.copy || {}; const t = `${c[b.dataset.copiaimg] || ""}${c.hashtags?.length ? "\n\n" + c.hashtags.join(" ") : ""}`; try { await navigator.clipboard.writeText(t); avisar("Copy copiado."); } catch { prompt("Copia el texto:", t); } };
   if ($("#wanPanel")) pintarWan(p);
+  if ($("#tresdPanel")) pintarTresd(p);
   if ($("#matSubir")) $("#matSubir").onclick = () => subir(p.id, "material", "video/*,image/*");
   for (const b of document.querySelectorAll("[data-quitarmat]")) b.onclick = async () => { if (!confirm(`¿Quitar ${b.dataset.quitarmat} del material?`)) return; await fetch(`/api/proyectos/${p.id}/archivo?tipo=material&nombre=${encodeURIComponent(b.dataset.quitarmat)}`, { method: "DELETE" }); abrir(p.id, { mantener: true }); };
   if ($("#mSubirMini")) $("#mSubirMini").onclick = () => subir(p.id, "miniatura", "image/jpeg,image/png,image/webp");
@@ -1061,6 +1063,17 @@ function panelMaterial(p) {
     <button class="btn peq" id="matSubir" style="margin-top:8px">Subir video o foto</button></div>`;
 }
 
+// ---------- Short 3D (Corporativo con planos de Blender): los hace Claude Code con la skill del Documental 3D ----------
+async function pintarTresd(p) {
+  const caja = $("#tresdPanel"); if (!caja) return;
+  let t; try { t = await api(`/api/proyectos/${p.id}/tresd`); } catch (e) { caja.innerHTML = `<span class="estado">${h(e.message)}</span>`; return; }
+  caja.innerHTML = `<b>Planos 3D (Blender, vertical)</b> <span class="estado">— ${t.planos.length} plano(s), ${t.hechos} con clip. Los construye Claude Code con la skill del Documental 3D y quedan en material/ como 3D-eNN.mp4.</span>
+    <div class="fila" style="margin-top:8px;gap:6px;flex-wrap:wrap">${t.planos.map((x) => `<span class="chip ${x.clip ? "ok" : ""}">${h(x.id)} · ${h(x.familia || "?")} · ${x.segundos || "?"} s${x.clip ? " ✓" : ""}</span>`).join("")}</div>
+    <div class="fila" style="margin-top:8px"><button class="btn peq" id="tresdPedido">📋 Pedido para Claude Code (3D)</button>
+    <span class="estado">${t.hechos === t.planos.length ? "Todo el 3D listo: «Sacar el video»." : "Renderiza en la laptop (horas de gráfica): Claude Code avisa antes."}</span></div>`;
+  $("#tresdPedido").onclick = () => copiarTexto(t.pedido, "Copiado: pégalo en Claude Code abierto en la carpeta de la fábrica.");
+}
+
 // ---------- Cine · Toma continua (Wan 3.0): costo, referencias y botón que confirma el gasto ----------
 async function pintarWan(p) {
   const caja = $("#wanPanel"); if (!caja) return;
@@ -1068,7 +1081,7 @@ async function pintarWan(p) {
   const refs = Object.entries(w.refs || {});
   caja.innerHTML = `<b>Wan 3.0 · ${w.tomas ? `tomas de cine (${w.tomas.length} por generar${w.tomas.length ? ": escenas " + w.tomas.map((t) => t.n).join(", ") : ""})` : "toma continua"}</b> <span class="estado">— ${w.tomas ? "solo las escenas con «wan» en el guion; las demás usan tu material real." : "un solo plano con diálogo y sonido. Lo único que gasta es el clip."}</span>
     <div class="fila" style="margin-top:8px;align-items:center;gap:8px">
-      <select id="wanMotor" style="width:auto"><option value="apimart" ${w.motor === "apimart" ? "selected" : ""}>APIMart (dólares)</option><option value="higgsfield" ${w.motor === "higgsfield" ? "selected" : ""}>Higgsfield (créditos de tu plan)${w.higgsfield?.ok ? "" : " · no listo aquí"}</option></select>
+      <select id="wanMotor" style="width:auto"><option value="apimart" ${w.motor === "apimart" ? "selected" : ""}>APIMart (dólares)</option><option value="higgsfield" ${w.motor === "higgsfield" ? "selected" : ""}>Higgsfield (créditos de tu plan)${w.higgsfield?.ok ? "" : " · no listo aquí"}</option><option value="comfy" ${w.motor === "comfy" ? "selected" : ""}>MiniMax H3 · Comfy Cloud (dólares, estimado)</option></select>
       <select id="wanModelo" style="width:auto">${Object.entries(w.modelos).map(([k, n]) => `<option value="${k}" ${k === w.modelo ? "selected" : ""}>${h(n)}</option>`).join("")}</select>
       <select id="wanRes" style="width:auto">${w.resoluciones.map((r) => `<option ${r === w.resolucion ? "selected" : ""}>${r}</option>`).join("")}</select>
       ${w.tomas ? `<span class="estado">${w.segundos} s en total</span><input id="wanSeg" type="hidden" value="${w.segundos}">` : `<input id="wanSeg" type="number" min="2" max="30" value="${w.segundos}" style="width:70px"><span class="estado">s</span>`}
@@ -1078,13 +1091,13 @@ async function pintarWan(p) {
     <div class="fila" style="margin-top:8px"><button class="btn peq primario" id="wanIr" ${(w.tomas && !w.tomas.length) ? "disabled" : ""}>${w.tomas ? "Generar las tomas con Wan" : w.clip ? "Rehacer con Wan" : "Generar con Wan"}</button>
     ${w.clip ? `<span class="estado">Ya hay un clip: «Sacar el video» lo usa sin volver a gastar.</span>` : ""}</div>`;
   const recalcular = async (confirmar = false) => api(`/api/proyectos/${p.id}/wan`, "POST", { motor: $("#wanMotor").value, modelo: $("#wanModelo").value, resolucion: $("#wanRes").value, duracion: +$("#wanSeg").value, confirmar });
-  const txtCosto = (c) => (c.motor === "higgsfield" ? (c.creditos ? `${c.creditos} créditos de Higgsfield` : "créditos de Higgsfield (no pude calcularlos)") : `≈ US$ ${c.costo} en APIMart`);
+  const txtCosto = (c) => (c.motor === "higgsfield" ? (c.creditos ? `${c.creditos} créditos de Higgsfield` : "créditos de Higgsfield (no pude calcularlos)") : c.motor === "comfy" ? `≈ US$ ${c.costo} de GPU en Comfy Cloud (estimado: lo real lo dice el uso de Comfy)` : `≈ US$ ${c.costo} en APIMart`);
   $("#wanMotor").onchange = async () => { try { await recalcular(); pintarWan(p); } catch (e) { avisar(e.message, true); } };
   for (const sel of ["#wanModelo", "#wanRes", "#wanSeg"]) $(sel).onchange = async () => { try { const c = await recalcular(); $("#wanCosto").textContent = txtCosto(c); } catch (e) { avisar(e.message, true); } };
   $("#wanIr").onclick = async () => {
     try {
       const c = await recalcular();
-      if (!confirm(`Wan 3.0 va a generar ${c.segundos} s a ${c.resolucion}.\nCosto: ${txtCosto(c)} (se cobra aunque no te guste el resultado).\n¿Generar?`)) return;
+      if (!confirm(`${c.motor === "comfy" ? "MiniMax H3 (Comfy Cloud)" : "Wan 3.0"} va a generar ${c.segundos} s${c.motor === "comfy" ? " (1080p)" : ` a ${c.resolucion}`}.\nCosto: ${txtCosto(c)} (se cobra aunque no te guste el resultado).\n¿Generar?`)) return;
       await recalcular(true); avisar("Wan en camino: tarda varios minutos."); abrir(p.id, { mantener: true });
     } catch (e) { avisar(e.message, true); }
   };
@@ -1515,6 +1528,116 @@ $("#btnNuevo").onclick = () => inicio();
 $("#btnInv").onclick = () => investigador();
 $("#btnClonar").onclick = () => clonador();
 $("#btnTrauma").onclick = () => traumaVista();
+$("#btnDoc3d").onclick = () => documentalVista();
+
+// ---------- Documental 3D (skill adrian-saenz-documental-3d): ComfyUI + ElevenLabs + Blender, como «Crackas With Attitude» ----------
+// Lo creativo lo hace Claude Code con la skill (el panel copia el pedido de cada etapa); lo mecánico lo corre el panel.
+const ETAPAS_DOC = [
+  ["guion", "1 · Guion, dirección de arte y maqueta", "Claude Code"],
+  ["produccion", "2 · Voz, imágenes y clips (ComfyUI + ElevenLabs)", "Panel"],
+  ["mundo", "3 · El mundo 3D de este video", "Claude Code"],
+  ["encargos", "4 · Piezas 3D, enlaces y ensayo", "Claude Code"],
+  ["renders", "5 · Cola de Blender (horas)", "Panel"],
+  ["montaje", "6 · Montaje y borrador", "Panel"],
+  ["final", "7 · Render final", "Panel"],
+];
+async function documentalVista(abierto) {
+  S.actual = null; S.vista = "doc3d"; parar(); pintarLista(); history.replaceState(null, "", "#doc3d");
+  let d; try { d = await api("/api/documental"); } catch (e) { avisar(e.message, true); return; }
+  const c = d.config, sel = abierto || S.docAbierto || d.lista[0]?.id; S.docAbierto = sel;
+  const doc = d.lista.find((x) => x.id === sel);
+  const chip = (ok, si, no) => `<span class="chip ${ok ? "ok" : "am"}">${ok ? si : no}</span>`;
+  const botones = (id, xs) => xs.map(([acc, txt, extra = ""]) => `<button class="btn peq" data-dcacc="${acc}" data-dcid="${h(id)}" ${extra}>${txt}</button>`).join(" ");
+  const etapaHtml = (x) => {
+    const [k, nombre, quien] = x, hecho = doc.etapas[k];
+    const panel = {
+      produccion: botones(doc.id, [["revisar", "Revisar plan y costo"], ["costo", "Ver el costo"], ["generar", "Generar (gasta)"], ["estado-generacion", "¿Cómo va?"]]),
+      encargos: botones(doc.id, [["ensayo", "Encargos + ensayo (sin render)"]]),
+      renders: botones(doc.id, [["cola", "Lanzar la cola"], ["estado-cola", "Estado"], ["parar-cola", "Parar"], ["seguir-cola", "Seguir"]]),
+      montaje: botones(doc.id, [["montar", "Montar + 3D + banda"], ["borrador", "Render borrador"]]),
+      final: botones(doc.id, [["final", "Render final"]]),
+    }[k] || "";
+    return `<div class="card" style="margin:8px 0;padding:10px 12px">
+      <b>${hecho ? "✅" : "⬜"} ${nombre}</b> <span class="estado">· ${quien}</span>
+      <div style="margin-top:6px">${panel} <button class="btn peq" data-dcclaude="${k}">📋 Pedido para Claude Code</button></div></div>`;
+  };
+  const cif = doc?.cifras || {};
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2 style="margin-top:0">Documental 3D · corporativo</h2>
+      <p class="estado">Videos de 10-20 min como «Crackas With Attitude»: metraje de MiniMax H3 (Comfy Cloud), voz de ElevenLabs (v4 Turbo) y cada gráfico como escena 3D de Blender. Claude Code hace lo creativo con la skill; aquí corres lo demás. Nada que gaste se manda sin que lo confirmes.</p>
+      <div>${chip(c.skill, "Skill ✓", "Falta la skill")} ${chip(c.preparada, "Python de la skill ✓", "Sin preparar")} ${chip(c.llaveComfy, "Comfy Cloud ✓", "Falta COMFY_API_KEY en .env")} ${chip(c.llaveEleven, "ElevenLabs ✓", "Falta ELEVENLABS_API_KEY")} ${chip(!!c.blender, "Blender ✓", "Sin Blender")} <span class="chip">Perfil: ${h(c.perfil)}</span></div>
+      <div style="margin-top:8px">${botones("_general", [["preparar", "Preparar la skill"], ["comprobar", "Comprobar todo"], ["instalar-blender", "Instalar Blender"], ["perfil", "Perfil laptop (local-seguro)", 'data-perfil="local-seguro"'], ["probar-gpu", "Probar GPU de EEVEE"]])}</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <b>Tus documentales</b>
+      <div style="margin:8px 0">${d.lista.map((x) => `<button class="btn peq ${x.id === sel ? "primario" : ""}" data-dcver="${h(x.id)}">${h(x.titulo)}</button>`).join(" ") || '<span class="estado">Aún ninguno.</span>'}
+        <button class="btn peq" id="dcNuevoBtn">+ Nuevo documental</button></div>
+      <div id="dcNuevo" style="display:${d.lista.length ? "none" : "block"}">
+        <input id="dcTitulo" placeholder="Título (p. ej. SRYLED MÉXICO: la pantalla detrás del show)" style="width:100%;margin:4px 0">
+        <textarea id="dcIdea" rows="5" placeholder="La idea: tema, ángulo, artículo, guion, enlaces, datos de la empresa…" style="width:100%"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+          <input id="dcMarca" placeholder="Marca / cliente" value="SRYLED MÉXICO">
+          <select id="dcFormato"><option>16:9</option><option>9:16</option></select>
+          <input id="dcMin" type="number" min="3" max="25" value="12" style="width:80px" title="minutos">
+          <input id="dcVoz" value="y2LYi48sSxgK0hpAS0Io" title="voice_id de ElevenLabs">
+          <select id="dcAcento"><option value="mx">Acento México</option><option value="es">Castellano de España</option></select>
+        </div>
+        <input id="dcRef" placeholder="Referencia de estilo (vacío = Crackas With Attitude)" style="width:100%;margin:4px 0">
+        <button class="btn primario" id="dcCrear">Crear documental</button>
+      </div>
+    </div>
+    ${doc ? `<div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">${h(doc.titulo)} <span class="estado">· documentales/${h(doc.id)}</span></h3>
+      <p class="estado">Voz: ${cif.tomas || 0} tomas · imágenes: ${cif.imagenes || 0} · clips: ${cif.clips || 0}${cif.generando ? ` (${cif.generando} generándose)` : ""} · planos 3D: ${cif.clips3d || 0}/${cif.encargos || 0}</p>
+      ${ETAPAS_DOC.map(etapaHtml).join("")}
+      ${doc.video ? `<a class="btn primario" href="/api/documental/${encodeURIComponent(doc.id)}/video">⬇ Descargar ${h(doc.video)}</a>` : ""}
+    </div>
+    <div class="card" style="margin-top:16px"><b>Última tarea</b> <span id="dcTareaEst" class="estado"></span>
+      <div id="dcCosto"></div><pre id="dcLog" style="white-space:pre-wrap;max-height:320px;overflow:auto;font-size:12px"></pre></div>` : ""}`;
+  $("#dcNuevoBtn").onclick = () => { const x = $("#dcNuevo"); x.style.display = x.style.display === "none" ? "block" : "none"; };
+  $("#dcCrear").onclick = async () => {
+    try {
+      const r = await api("/api/documental/nuevo", "POST", { titulo: $("#dcTitulo").value, idea: $("#dcIdea").value, marca: $("#dcMarca").value,
+        formato: $("#dcFormato").value, minutos: $("#dcMin").value, voz: $("#dcVoz").value, acento: $("#dcAcento").value, referencia: $("#dcRef").value });
+      avisar("Creado. Siguiente: «Pedido para Claude Code» de la etapa 1."); documentalVista(r.id);
+    } catch (e) { avisar(e.message, true); }
+  };
+  for (const b of document.querySelectorAll("[data-dcver]")) b.onclick = () => documentalVista(b.dataset.dcver);
+  for (const b of document.querySelectorAll("[data-dcclaude]")) b.onclick = async () => {
+    try { const r = await api(`/api/documental/${encodeURIComponent(sel)}/pedido?etapa=${b.dataset.dcclaude}`); copiarTexto(r.texto, "Copiado: pégalo en Claude Code abierto en la carpeta de la fábrica."); } catch (e) { avisar(e.message, true); }
+  };
+  for (const b of document.querySelectorAll("[data-dcacc]")) b.onclick = async () => {
+    const id = b.dataset.dcid, acc = b.dataset.dcacc, datos = { perfil: b.dataset.perfil };
+    try {
+      let r = await api(`/api/documental/${encodeURIComponent(id)}/${acc}`, "POST", datos);
+      if (r.pideConfirmar) {
+        const costo = acc === "generar" ? (await api(`/api/documental/${encodeURIComponent(id)}/tarea`).catch(() => ({}))).costo : null;
+        const e = costo?.estimacion;
+        if (acc === "generar" && !e) { avisar(r.pideConfirmar, true); return; }
+        const msg = e ? `Generar ${e.imagenes} imágenes, ${e.segundos_de_video} s de clips y ${e.letras_de_voz} letras de voz.\n≈ ${e.horas_gpu} h de GPU ≈ US$ ${e.usd_gpu} (${e.destino}) + voz (dentro de tu plan de ElevenLabs o ≈ US$ ${e.usd_voz_si_no_entra_en_el_plan}).\n\n¿Confirmas?` : `${r.pideConfirmar}.\n\n¿Confirmas?`;
+        if (!confirm(msg)) return;
+        r = await api(`/api/documental/${encodeURIComponent(id)}/${acc}`, "POST", { ...datos, confirmar: true });
+      }
+      avisar("En marcha."); vigilarDoc(id === "_general" ? null : id);
+    } catch (e) { avisar(e.message, true); }
+  };
+  if (doc) vigilarDoc(doc.id, true);
+}
+async function vigilarDoc(id, unaVez = false) {
+  clearTimeout(S.relojDoc);
+  if (S.vista !== "doc3d") return;
+  let t;
+  try { t = id ? await api(`/api/documental/${encodeURIComponent(id)}/tarea`) : (await api("/api/documental")).general; } catch { return; }
+  if (!t || !$("#dcLog")) { if (!id && t) avisar(t.enMarcha ? "Trabajando…" : `Listo (${t.accion}).`); return; }
+  $("#dcTareaEst").textContent = t.accion ? `${t.accion} · ${t.enMarcha ? "trabajando…" : t.codigo === 0 ? "listo" : `terminó con código ${t.codigo}`}` : "";
+  $("#dcLog").textContent = t.log || "";
+  $("#dcLog").scrollTop = 1e9;
+  const e = t.costo?.estimacion;
+  $("#dcCosto").innerHTML = e ? `<p>Costo de lo que falta: <b>≈ US$ ${e.usd_gpu}</b> de GPU (${e.horas_gpu} h, ${e.imagenes} imágenes, ${e.segundos_de_video} s de clips) + ${e.letras_de_voz} letras de voz. Si te parece, «Generar (gasta)».</p>` : "";
+  if (t.enMarcha) S.relojDoc = setTimeout(() => vigilarDoc(id), 3000);
+  else if (!unaVez) documentalVista(id);
+}
 
 // ---------- Trauma · subir videos 3D ya hechos (Higgsfield/Flow): gancho 0-3 s + subtítulos dinámicos en el área segura ----------
 async function traumaVista() {
@@ -1735,5 +1858,5 @@ async function clonador() {
   if (t?.estado === "trabajando") relojClonar = setTimeout(() => { if (S.vista === "clonar") clonador(); }, 4000);
 }
 $(".logo").onclick = inicio; $(".logo").style.cursor = "pointer";
-cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "trauma" ? traumaVista() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
+cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "trauma" ? traumaVista() : id === "doc3d" ? documentalVista() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
   .catch((e) => avisar("No pude conectar con la fábrica: " + e.message, true));

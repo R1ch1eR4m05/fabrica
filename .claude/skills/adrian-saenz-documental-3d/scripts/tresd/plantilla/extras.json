@@ -1,0 +1,10 @@
+{
+ "_nota": "Planos de VÍDEO REAL (Higgsfield) que se rehacen en 3D porque llevan letras, cifras o interfaces mal generadas (salen de la auditoría de clips: clips_hoja.py). {id del plano: {\"familia\": el módulo p_<familia>.py que lo construye, \"motivo\": qué variante dentro de la familia, \"ambiente\": la luz, \"que\": lo que tiene que contar el plano (con lo que dice la voz en ese momento), \"mal\": lo que estaba mal en el clip}}. Sin manos ni personas: lo que hacía una mano lo cuenta el objeto. Después de cambiar algo: encargos.py.",
+ "_ejemplo": {
+  "familia": "aparato",
+  "motivo": "movil_entrante",
+  "ambiente": "calido",
+  "que": "Un móvil sobre una mesa que recibe una llamada: la pantalla se enciende con «Llamada entrante · Número desconocido».",
+  "mal": "teclado de marcar con cifras repetidas y una mano pulsando sin sentido"
+ }
+}

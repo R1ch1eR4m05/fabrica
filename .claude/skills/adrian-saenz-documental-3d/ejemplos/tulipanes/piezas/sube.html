@@ -1,0 +1,22 @@
+<style>
+  /* los precios que suben: el plano de la puja, en marcha, y encima una curva trazada a pluma que trepa de abajo a la
+     izquierda hasta arriba a la derecha mientras se dice. clip: el plano · los dos textos: la frase, en dos renglones ·
+     traza: cuándo empieza la curva */
+  .sbe { position: absolute; inset: 0; overflow: hidden; color: #f5e9cb; }
+  .sbe .sbe-cine { position: absolute; inset: 0; overflow: hidden; filter: var(--etalonaje, none); }
+  .sbe .sbe-sombra { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,5,2,.86) 0%, rgba(8,5,2,.38) 46%, rgba(8,5,2,.2) 100%); }
+  .sbe svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sbe svg path { fill: none; stroke: #f6806a; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 6px 14px rgba(0,0,0,.7)); }
+  .sbe .sbe-txt { position: absolute; left: 130px; bottom: 120px; font-family: "IM Fell English SC", serif; font-size: 150px; line-height: 1.02; text-shadow: 0 0 26px rgba(0,0,0,.95), 0 3px 36px rgba(0,0,0,.9); }
+  .sbe .sbe-txt span { display: block; white-space: nowrap; }
+  .sbe .sbe-txt .sbe-clave { color: #f6806a; }
+</style>
+<div class="sbe">
+  <div class="sbe-cine"><video src="@{{clip}}"></video></div>
+  <div class="sbe-sombra"></div>
+  <svg viewBox="0 0 1920 1080"><path data-cuando="{{traza}}" data-efecto="dibuja" data-dura="1.5" d="M120 560 C 420 548, 640 520, 860 470 C 1090 418, 1250 330, 1420 214 C 1540 132, 1650 78, 1790 46 M1700 30 L1798 44 L1736 122" /></svg>
+  <div class="sbe-txt"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</span><span class="sbe-clave" data-con="voz" data-por="palabra" data-efecto="tinta">{{2}}</span></div>
+  <script type="text/x-doc">
+    tl.fromTo(raiz.querySelector(".sbe-cine video"), { scale: 1.03 }, { scale: 1.12, duration: d, ease: "none" }, t0);
+  </script>
+</div>

@@ -44,7 +44,7 @@ no hace falta mostrar el producto exacto.
 
 ## Cómo lo hace la fábrica
 1. «Material real» (paso 2 del panel): subes los videos y fotos con el nombre que usa el guion.
-2. «Generar las tomas con Wan»: muestra cuántas tomas y cuánto cuesta (APIMart en dólares o Higgsfield en créditos) y pide confirmación.
+2. «Generar las tomas»: muestra cuántas tomas y cuánto cuesta (APIMart en dólares, Higgsfield en créditos o **MiniMax H3 por Comfy Cloud**, estimado en dólares) y pide confirmación.
 3. Voz con ElevenLabs → render con ffmpeg: recorta cada video real a su tramo, mueve las fotos, pone las tomas de Wan, sobreimpresos, subtítulos y música.
 
 
@@ -60,3 +60,12 @@ Medido en «Beyond the Display» de Absen: 71 tomas en 69 s (toma típica de 0.6
 
 ### Entrada «de la Tierra a tu ciudad» (modo ráfaga)
 Pon en el guion `"tierra": { "lugar": "MORELIA", "detalle": "SHOWROOM · EUCALIPTO 238", "lat": 19.706, "lon": -101.195, "estado": "mic", "dur": 7 }` y como primer bloque `{ "voz": "", "duracion": 7, "tomas": [{ "fuente": "T1.mp4" }] }`. El siguiente bloque debe ser la toma REAL del exterior del lugar (celular o dron). Nunca Google Earth. Crédito del mapa en la descripción: «Mapa de México: @svg-maps/mexico (Victor Cazanave), CC BY 4.0. Imagen de la Tierra: NASA Blue Marble.»
+
+
+## Short 3D vertical (diciembre de 2026): 1 al día, por series
+Short de 45-60 s en 9:16 que mezcla material real, **planos 3D de Blender** (cifras, mapas, calendarios, sellos, documentos: lo que lleva letras) y, si hace falta, una toma de cine de MiniMax H3 (motor «comfy»). Ejemplo precargado: `ejemplos/sryled-short-3d-01.json` (SRYLED MÉXICO, serie educativa «Pantallas sin misterio»: qué significa P10, P3.9 o P1.8, todo en 3D).
+- **Ritmo de short:** gancho que se lee completo en ≤ 2 s (mejor un plano 3D con la cifra), 7-10 escenas de 3-6 s, 110-140 palabras de voz, cierre fuerte sin pedir compartir.
+- **Un plano 3D** es una escena con `"fuente": "3D-e01.mp4"` y `"tresd": { "id": "e01", "familia": "cifra", "segundos": 4.5, "texto": "400 m²", "idea": "…" }`: `familia` = el módulo 3D que lo construye, `segundos` = lo que dura (un poco más que su voz), `idea` = qué hace el objeto y la cámara. Lo que lleve letras va en 3D, nunca en una toma de IA.
+- **Los planos 3D los hace Claude Code** con la skill del Documental 3D (`.claude/skills/adrian-saenz-documental-3d`, `references/short.md`): el panel muestra «Planos 3D» y «📋 Pedido para Claude Code (3D)». Renderiza en la laptop (EEVEE, perfil `local-seguro`): unos 25-60 min por short. Quedan en `material/3D-eNN.mp4` y el video se saca como siempre.
+- **Series:** el primer short de la serie diseña el mundo 3D (superficie, luz, paleta, familias). Los siguientes llevan `"serie3d": "<id del primero>"` en `proyecto.json` y lo reutilizan: solo escriben sus planos.
+- Marca: «SRYLED MÉXICO» en textos y «SRYLED México» en la voz; cifras solo del kit verificado (`fuentes`).

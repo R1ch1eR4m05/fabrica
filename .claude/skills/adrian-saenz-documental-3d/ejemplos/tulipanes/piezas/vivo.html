@@ -1,0 +1,41 @@
+<style>
+  /* la cifra sobre el metraje vivo: un plano de vídeo a pantalla completa y, encima, lo que se dice (cala con la voz)
+     y su número, enorme, que sube hasta la cifra cuando se pronuncia. Es de la intro: va grande y va rápido.
+     clip: el plano (k27.1) · los dos primeros textos: la frase, en uno o dos renglones · valor y unidad · dicho: cuándo cuenta · lado: izq, der o centro ·
+     tacha: la frase en la que una raya de pluma lo cruza · sub: lo que queda después */
+  .viv { position: absolute; inset: 0; overflow: hidden; color: #f5e9cb; }
+  .viv .viv-cine { position: absolute; inset: 0; overflow: hidden; filter: var(--etalonaje, none); }
+  .viv .viv-sombra { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,5,2,.9) 0%, rgba(8,5,2,.62) 34%, rgba(8,5,2,0) 68%), radial-gradient(90% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(4,2,0,.7) 100%); }
+  .viv[data-lado="der"] .viv-sombra { background: linear-gradient(270deg, rgba(8,5,2,.9) 0%, rgba(8,5,2,.62) 34%, rgba(8,5,2,0) 68%), radial-gradient(90% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(4,2,0,.7) 100%); }
+  .viv[data-lado="centro"] .viv-sombra { background: radial-gradient(70% 62% at 50% 52%, rgba(8,5,2,.78) 0%, rgba(8,5,2,.5) 60%, rgba(4,2,0,.8) 100%); }
+  .viv .viv-txt { position: absolute; left: 120px; top: 0; bottom: 0; width: 1100px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .viv[data-lado="der"] .viv-txt { left: auto; right: 120px; align-items: flex-end; text-align: right; }
+  .viv[data-lado="centro"] .viv-txt { left: 0; right: 0; width: auto; align-items: center; text-align: center; }
+  .viv .viv-ant { font-family: "IM Fell English", serif; font-style: italic; font-size: 76px; line-height: 1.1; text-shadow: 0 3px 26px rgba(0,0,0,.95); }
+  .viv .viv-ant span { display: block; white-space: nowrap; }
+  .viv .viv-cifra { position: relative; width: fit-content; font-family: "EB Garamond", serif; font-weight: 600; font-size: var(--cuerpo); line-height: .96; letter-spacing: -.01em; color: #f6806a; white-space: nowrap; text-shadow: 0 6px 50px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.6); transform-origin: 0 60%; }
+  .viv[data-lado="der"] .viv-cifra { transform-origin: 100% 60%; }
+  .viv[data-lado="centro"] .viv-cifra { transform-origin: 50% 60%; }
+  .viv .viv-cifra i { position: absolute; left: -4%; right: -4%; top: 50%; height: .06em; border-radius: .03em; background: #f5e9cb; transform: rotate(-3deg); transform-origin: 0 50%; box-shadow: 0 3px 16px rgba(0,0,0,.7); }
+  .viv .viv-cifra i[data-cuando=""] { display: none; }
+  .viv .viv-uni { font-family: "IM Fell English SC", serif; font-size: 104px; line-height: 1; letter-spacing: .05em; white-space: nowrap; text-shadow: 0 3px 26px rgba(0,0,0,.95); }
+  .viv .viv-sub { margin-top: 26px; font-family: "IM Fell English SC", serif; font-size: 150px; line-height: 1.05; white-space: nowrap; text-shadow: 0 3px 26px rgba(0,0,0,.95); }
+  .viv .viv-sub:empty { display: none; }
+</style>
+<div class="viv" data-lado="{{lado|izq}}" style="--cuerpo: {{cuerpo|300}}px">
+  <div class="viv-cine"><video src="@{{clip}}"></video></div>
+  <div class="viv-sombra"></div>
+  <div class="viv-txt">
+    <div class="viv-ant"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</span><span data-con="voz" data-por="palabra" data-efecto="tinta">{{2|}}</span></div>
+    <div class="viv-cifra"><span data-cuando="{{dicho}}" data-efecto="cuenta" data-dura="{{sube|1.0}}" data-desde="{{parte|0}}">{{valor}}</span><i data-tacha data-cuando="{{tacha|}}" data-efecto="pluma" data-dura="0.45"></i></div>
+    <div class="viv-uni" data-cuando="{{dicho}}" data-efecto="tinta" data-dura="0.5">{{unidad}}</div>
+    <div class="viv-sub" data-cuando="{{sub_en|}}" data-efecto="tinta">{{sub|}}</div>
+  </div>
+  <script type="text/x-doc">
+    // el plano se acerca despacio; el número llega con un golpe de escala cuando se dice y, si se tacha, se apaga
+    tl.fromTo(raiz.querySelector(".viv-cine video"), { scale: 1.02 }, { scale: 1.1, duration: d, ease: "none" }, t0);
+    var n = raiz.querySelector(".viv-cifra"), dicho = T("{{dicho}}"), tacha = "{{tacha|}}" ? T("{{tacha|}}") : null;
+    if (dicho !== null && dicho !== undefined) tl.fromTo(n, { scale: 1.22 }, { scale: 1, duration: 0.55, ease: "power3.out" }, dicho);
+    if (tacha !== null && tacha !== undefined) tl.fromTo(n.querySelector("span"), { opacity: 1 }, { opacity: 0.45, duration: 0.4, ease: "power1.out", immediateRender: false }, tacha + 0.25);
+  </script>
+</div>

@@ -1,0 +1,12 @@
+<!-- Plantilla: una publicación genérica (sin marca) cuyo texto se teclea.  O libre piezas/mensaje.html | Texto | dura: 2 -->
+<style>
+  .msj .cab { display: flex; align-items: center; gap: 26px; margin-bottom: 40px; }
+  .msj .av { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #2c3d4a, #121b22); border: 2px solid rgba(230,244,248,.3); }
+  .msj .nom { width: 340px; height: 24px; border-radius: 12px; background: rgba(230,244,248,.36); }
+  .msj .ver { width: 42px; height: 42px; border-radius: 50%; background: #4de2ff; }
+  .msj .txt { font-family: "Space Grotesk", sans-serif; font-size: 92px; font-weight: 700; line-height: 1.16; color: #ffffff; }
+</style>
+<div class="ventana msj" data-titulo="publicación · 15-07-2020">
+  <div class="cab"><div class="av"></div><div class="nom"></div><div class="ver"></div></div>
+  <div class="txt" data-cuando="{{1}}" data-efecto="escribe" data-dura="{{dura|1.6}}">{{1}}</div>
+</div>

@@ -40,7 +40,7 @@ export async function generarTomas(id, avisar = () => {}) {
   const p = leer(id, "proyecto.json"), c = W.configWan(p);
   const faltan = tomasPendientes(id);
   if (!faltan.length) return { hechas: 0 };
-  if (!p.wan?.confirmado) throw new Error("Las tomas de Wan gastan: confírmalas con «Generar con Wan» en el panel.");
+  if (!p.wan?.confirmado) throw new Error("Las tomas de cine gastan: confírmalas con «Generar con Wan» en el panel.");
   p.wan = { ...(p.wan || {}), confirmado: false }; guardar(id, "proyecto.json", p); // vale para una tanda
   const g = leer(id, "guion.json"), vertical = (p.formato || "16:9") === "9:16";
   const visual = g.wanEstilo || "Cinematic commercial shot, shot on ARRI Alexa, anamorphic lens, shallow depth of field, rich contrast, natural film grain";
@@ -49,9 +49,9 @@ export async function generarTomas(id, avisar = () => {}) {
   for (const [i, { e, n }] of faltan.entries()) {
     const prompt = `ONE CONTINUOUS SHOT, no cuts. ${e.wan}. ${visual}. No text, no letters, no logos, no watermark, no subtitles.`;
     const refs = (e.refs || []).map((r) => resolverMaterial(id, r)).filter((f) => f && IMG.test(f)).slice(0, 9);
-    avisar({ paso: "fondo", progreso: i / faltan.length, msg: `Toma ${i + 1} de ${faltan.length} (escena ${n}) con Wan por ${c.motor === "higgsfield" ? "Higgsfield" : "APIMart"}…` });
+    avisar({ paso: "fondo", progreso: i / faltan.length, msg: `Toma ${i + 1} de ${faltan.length} (escena ${n}) con ${c.motor === "comfy" ? "MiniMax H3 (Comfy)" : `Wan por ${c.motor === "higgsfield" ? "Higgsfield" : "APIMart"}`}…` });
     try {
-      const buf = await W.generarClip({ motor: c.motor, modelo: c.modelo, prompt, segundos: segundosToma(e), resolucion: c.resolucion, vertical, refs, audio: false },
+      const buf = await W.generarClip({ motor: c.motor, modelo: c.modelo, prompt, segundos: segundosToma(e), resolucion: c.resolucion, vertical, refs, audio: false, carpeta: dirProyecto(id) },
         (a) => avisar({ ...a, paso: "fondo", progreso: (i + (a.progreso || 0)) / faltan.length }));
       fs.writeFileSync(path.join(dirClips(id), `escena-${n}.mp4`), buf); hechas++;
       fs.writeFileSync(path.join(dirClips(id), `escena-${n}.prompt.txt`), prompt);

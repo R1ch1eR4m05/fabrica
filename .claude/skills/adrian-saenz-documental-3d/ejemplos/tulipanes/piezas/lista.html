@@ -1,0 +1,42 @@
+<style>
+  /* la cuenta: todo lo que se podía comprar por lo que costaba un bulbo. Una hoja de vitela con ocho partidas que
+     entran una a una cuando el narrador las nombra (cada figura, una acuarela generada, fundida con la vitela) y, al
+     pie, lo que aún sobraba, que cala palabra a palabra. Todo va con sus medidas puestas: nada depende de lo que
+     ocupe una imagen. {{1}}: el encabezado (un membrete, puesto desde el principio) · resto: la última línea */
+  .lis { position: absolute; inset: 0; }
+  .lis .hoja { position: absolute; left: 70px; top: 60px; width: 1780px; height: 960px; }
+  .lis .cab { position: absolute; left: 60px; top: 30px; font-family: "IM Fell English SC", serif; font-size: 70px; line-height: 1.1; color: #2b1c10; white-space: nowrap; }
+  .lis .raya { position: absolute; left: 60px; right: 60px; top: 124px; height: 4px; background: #2b1c10; opacity: .6; }
+  .lis .fig { position: absolute; width: 380px; height: 236px; object-fit: contain; }
+  .lis .q { position: absolute; width: 420px; text-align: center; font-family: "IM Fell English", serif; font-style: italic; font-size: 50px; line-height: 1.1; color: #2b1c10; white-space: nowrap; }
+  .lis .q b { font-family: "EB Garamond", serif; font-style: normal; font-weight: 600; font-size: 58px; color: #a3240f; }
+  .lis .f1 { top: 148px; } .lis .q1 { top: 390px; } .lis .f2 { top: 476px; } .lis .q2 { top: 718px; }
+  .lis .c1 { left: 70px; } .lis .c2 { left: 490px; } .lis .c3 { left: 910px; } .lis .c4 { left: 1330px; }
+  .lis .d1 { left: 50px; } .lis .d2 { left: 470px; } .lis .d3 { left: 890px; } .lis .d4 { left: 1310px; }
+  .lis .doble { position: absolute; left: 60px; right: 60px; top: 818px; height: 0; border-top: 3px double rgba(43,28,16,.6); }
+  .lis .pie { position: absolute; left: 0; right: 0; top: 842px; text-align: center; font-family: "IM Fell English", serif; font-style: italic; font-size: 60px; line-height: 1.1; color: #2b1c10; white-space: nowrap; }
+</style>
+<div class="lis">
+  <div class="hoja vitela">
+    <div class="cab" data-fijo>{{1}}</div>
+    <div class="raya" data-fijo></div>
+    <img class="fig funde-claro f1 c1" src="@ilustracion-buey" alt="" data-cuando="Cuatro bueyes" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q1 d1" data-cuando="Cuatro bueyes" data-efecto="tinta" data-dura="0.45"><b>4</b> bueyes</div>
+    <img class="fig funde-claro f1 c2" src="@ilustracion-cerdo" alt="" data-cuando="Ocho cerdos" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q1 d2" data-cuando="Ocho cerdos" data-efecto="tinta" data-dura="0.45"><b>8</b> cerdos</div>
+    <img class="fig funde-claro f1 c3" src="@ilustracion-oveja" alt="" data-cuando="Doce ovejas" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q1 d3" data-cuando="Doce ovejas" data-efecto="tinta" data-dura="0.45"><b>12</b> ovejas</div>
+    <img class="fig funde-claro f1 c4" src="@ilustracion-tonel" alt="" data-cuando="Dos toneles" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q1 d4" data-cuando="Dos toneles" data-efecto="tinta" data-dura="0.45"><b>2</b> toneles de vino</div>
+    <img class="fig funde-claro f2 c1" src="@ilustracion-queso" alt="" data-cuando="Mil libras" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q2 d1" data-cuando="Mil libras" data-efecto="tinta" data-dura="0.45"><b>1.000</b> libras de queso</div>
+    <img class="fig funde-claro f2 c2" src="@ilustracion-cama" alt="" data-cuando="Una cama" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q2 d2" data-cuando="Una cama" data-efecto="tinta" data-dura="0.45">Una cama</div>
+    <img class="fig funde-claro f2 c3" src="@ilustracion-traje" alt="" data-cuando="un traje" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q2 d3" data-cuando="un traje" data-efecto="tinta" data-dura="0.45">Un traje</div>
+    <img class="fig funde-claro f2 c4" src="@ilustracion-copa" alt="" data-cuando="una copa" data-efecto="tinta" data-dura="0.45" />
+    <div class="q q2 d4" data-cuando="una copa" data-efecto="tinta" data-dura="0.45">Una copa de plata</div>
+    <div class="doble" data-fijo></div>
+    <div class="pie" data-con="voz" data-por="palabra" data-efecto="tinta" data-dura="0.3">{{resto}}</div>
+  </div>
+</div>

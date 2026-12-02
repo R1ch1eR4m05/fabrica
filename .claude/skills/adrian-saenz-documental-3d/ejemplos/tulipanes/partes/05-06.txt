@@ -1,0 +1,92 @@
+
+
+== Doce veces en un mes
+@mundo gabinete chinchetas=no hilos=no atrezo=no
+
+~ 2.8
+G piezas/capitulo.html | Doce veces en un mes | num: IV | fondo: @lugar-canal
+
+> En el invierno de mil seiscientos treinta y seis, los precios se disparan. [0.4] Y ya no solo los de los tulipanes raros. También los corrientes, los que se venden al peso, por libras.
+V canal | slow tracking shot along the frozen canal at dusk: the windows of a tavern glow orange, men in black cloaks hurry in through its door, snow falling | rotulo: Invierno / 1636
+F @8ae27533 | mov: push | en: "Y ya no solo"
+V taberna | macro, slow push-in: a brass hand balance weighs a small heap of tulip bulbs against lead weights on the tavern table, candlelight | en: "También los corrientes" | dice: Al peso, / por *libras* @abajo nitido #apunte
+
+> El treinta y uno de diciembre, una libra de tulipanes corrientes cuesta ciento veinticinco florines. [0.4] El uno de febrero cuesta mil quinientos. | pausa: 0.3
+V canal | wide, locked-off camera: on a winter night townspeople carrying lanterns cross the frozen canal towards the lit tavern, their breath steaming | rotulo: 31 de diciembre
+H chart-story | type: bars | data: 125, 1500 | labels: 31 de diciembre, 1 de febrero | emphasize: 1 | unit: " fl." | accent: marca | fondo: sigue | en: "cuesta ciento"
+
+> En un mes, el precio se multiplica por doce. | pausa: 1.2
+G piezas/precio.html | El tulipán corriente | sub: en un mes | veces: × 12 | en: "se multiplica"
+
+> Los raros cuestan mucho más. Uno de ellos, el Virrey, aparece en un catálogo de aquel invierno con su precio. [0.4] Tres mil florines. [0.5] Un artesano gana unos trescientos al año. | pausa: 0.4
+V @k17.3
+A @archivo/viceroy | pie: El Virrey, en un catálogo de 1637 | lado: izq | en: "Uno de ellos" | dice: Con su / *precio* @der | dice: *3.000* / florines @der
+V canal | medium, locked-off camera: a carpenter in a leather apron planes a long oak beam on trestles outside his workshop on the snowy quay, pale shavings curling to the ground | en: "Un artesano" | cifra: 300 / florines al año
+
+> Años después, un botánico holandés hizo la cuenta de todo lo que se podía comprar con dos mil quinientos florines, menos de lo que costaba un Virrey. | pausa: 0.4
+F @eb91cdf1 | mov: push | dice: La *cuenta* @abajo nitido #apunte
+O libre piezas/dato.html | Se podía comprar con | valor: 2.500 florines | dicho: dos mil quinientos | sub: menos de lo que costaba un Virrey | letra: 76 | ancho: 1560 | alto: 640 | en: "de todo lo que"
+
+> Cuatro bueyes. Ocho cerdos. Doce ovejas. Dos toneles de vino. Mil libras de queso. [0.3] Una cama, un traje y una copa de plata. [0.5] Y todavía quedaba dinero para el trigo, la cerveza y la mantequilla. | pausa: 0.7
+G piezas/lista.html | Con 2.500 florines | resto: el trigo, la cerveza y la mantequilla
+
+> ¿Y quién compra a esos precios? [0.4] No es todo el país, como se suele contar. Son comerciantes y artesanos con dinero, que muchas veces son vecinos, parientes o socios. | pausa: 0.5
+T dice | ¿Quién compra / a esos *precios?* | fondo: sigue
+V @k02.3 | en: "todo el país" | dice: No es / *todo el país*
+V taberna/comerciante,florista | medium, locked-off camera: the merchant and the grower sit side by side at the tavern table among other well-dressed burghers, sharing a jug and talking quietly | en: "Son comerciantes"
+G piezas/red.html | Comerciantes y artesanos | a: vecinos | b: parientes | c: socios | fondo: sigue | en: "que muchas veces"
+
+> Años más tarde, un economista, Peter Garber, describió aquel mercado de bulbos corrientes con una frase. [0.5] Un juego de bebedores sin sentido, en invierno, de una población castigada por la peste. | pausa: 0.9
+V taberna | wide, handheld: late at night the men around the tavern table laugh and shout, one stands on a bench waving a paper above his head, tankards raised | dice: Bulbos / *corrientes* @abajo nitido #apunte
+G piezas/cita.html | Un juego de bebedores sin sentido, en invierno, de una población castigada por la peste | autor: Peter Garber, economista | obra: 2000 | letra: 90 | ancho: 1660 | alto: 600 | fondo: sigue | en: "Un juego"
+
+== El martes
+
+~ 2.8
+G piezas/capitulo.html | El martes | num: V | fondo: @k03.1
+
+> Haarlem. [0.4] Primer martes de febrero de mil seiscientos treinta y siete. [0.6] Se cuenta que, en una taberna, un florista saca a subasta sus bulbos. Pide un precio. [0.7] Y nadie puja. | pausa: 1.0
+A @archivo/haarlem-vista | pie: Haarlem, pintado por Jacob van Ruisdael | lado: der | rotulo: Haarlem / Primer martes de febrero
+V taberna/florista | very wide, slow push-in: the crowded tavern room on a grey morning, the grower stands on a bench holding up a small linen sack of bulbs, the men around the long table look at each other in silence | en: "Se cuenta que"
+V @k03.1 | en: "Pide un precio"
+V @k03.2 | en: "Y nadie" | dice: *Nadie* #lema
+
+> Baja el precio. [0.6] Nada. [0.6] Lo vuelve a bajar. [0.8] Y sigue sin pujar nadie. | pausa: 0.3
+V taberna/florista | medium, locked-off camera: the grower on the bench slowly lowers his raised hand, looking from one face to another
+V taberna | macro, slow lateral slide: the hands of the seated men lie flat and still on the table beside their tankards, a candle flame trembling | en: "Lo vuelve"
+
+~ 2.6
+V taberna | macro, locked-off camera: the small linen sack of bulbs sits alone on the empty tavern table, a candle guttering beside it | dura: 4
+
+> Así lo cuenta un panfleto de aquel año, y su propio autor admite que puede ser un rumor. [0.4] Pero lo que viene después sí está documentado. En pocos días, en Haarlem ya no compra nadie. Y la noticia corre de ciudad en ciudad. | pausa: 0.5
+A @archivo/panfleto-1637 | pie: Panfleto de 1637, reeditado en 1734 | lado: izq | dice: Puede ser / un *rumor* @der
+V @k01.2 | en: "Pero lo que viene"
+V @k01.1 | en: "sí está documentado"
+V canal | wide, locked-off camera: the tavern door on the quay stands shut at midday, a single man in a black cloak knocks, waits, and walks away through the snow | en: "En pocos días" | dice: Ya no compra / *nadie* @abajo nitido #apunte
+V canal | wide tracking shot: a rider gallops along the dyke beside the frozen canal at dawn, cloak flying, windmills on the horizon | en: "Y la noticia" | dice: De ciudad / en *ciudad*
+
+> Por eso la subasta de Alkmaar, dos días después, es tan extraña. [0.4] Son los precios más altos de toda la fiebre. Y se prometen cuando la fiebre ya ha terminado. | pausa: 0.7
+V subasta | very wide from a high gallery, locked-off camera: the whole packed auction hall seen from above, rows of black hats and white collars, the auctioneer tiny on his platform | rotulo: Alkmaar / Dos días después
+G piezas/curva.html | Los precios más altos | cae: ya ha terminado | sub: la fiebre ya ha terminado | en: "Son los precios"
+
+> Y ahora llega el problema. Todos esos contratos decían que había que pagar al llegar el verano. [0.4] Y cuando llega el verano, los compradores, sencillamente, no pagan. | pausa: 0.5
+V @k03.3
+F @948ffa21 | mov: push | en: "Todos esos contratos" | dice: Había que *pagar* / al llegar el verano @abajo nitido #apunte
+V vivero/florista | medium, locked-off camera: in June sunlight the grower stands at his garden fence with a wooden tray of lifted bulbs in his hands, waiting, the sandy road in front of him empty | en: "Y cuando llega" | dice: Sencillamente, / no *pagan*
+
+> Los vendedores acuden a los tribunales. Pero en abril, los jueces de Holanda deciden no decidir. [0.4] Devuelven el problema a cada ciudad, para que lo arreglen entre ellos. | pausa: 0.5
+V tribunal | wide, locked-off camera: six judges in black robes and white ruffs sit along the green table, one of them pushes a bundle of papers back across it towards a group of growers standing with their hats in their hands | rotulo: Los jueces de Holanda / Abril de 1637 | dice: Deciden / *no decidir* @abajo nitido #apunte
+O mapa | centro: 52.35,4.75 | ancho: 260 | pin: Haarlem@52.38,4.64 | pin: Leiden@52.16,4.49 | pin: Alkmaar@52.63,4.75 | pin: La Haya@52.08,4.31 | ruta: La Haya>Leiden | ruta: La Haya>Haarlem | ruta: La Haya>Alkmaar | leyenda: A cada ciudad | en: "Devuelven"
+V @k27.2 | en: "para que lo arreglen"
+
+> Haarlem no lo resuelve hasta mayo de mil seiscientos treinta y ocho. [0.4] Quien quiera librarse de su contrato puede hacerlo pagando el tres y medio por ciento del precio. | pausa: 0.5
+V @k01.3
+V @k05.2 | en: "hasta mayo" | rotulo: Haarlem / Mayo de 1638
+V @k03.5 | en: "Quien quiera"
+G piezas/tasa.html | Pagando | precio: 3,5 % | dicho: tres y medio | sub: del precio | flor: bulbo | cuerpo: 230 | ancho: 1400 | alto: 640 | fondo: sigue | en: "puede hacerlo"
+
+> En la práctica, casi nadie paga lo que había prometido. | pausa: 0.6
+T dice | Casi nadie paga / lo que había *prometido* | fondo: sigue
+
+> Así que casi todo el dinero de aquella burbuja fue dinero que nunca existió. [0.5] Se prometió en una taberna, y se quedó en un papel. | pausa: 1.0
+V taberna | wide, slow push-in: the empty tavern room at dawn, benches pushed back, cold ashes in the hearth, one folded paper left on the long table in the grey light | dice: Dinero que / *nunca existió* | dice: Se quedó / en un *papel* @abajo nitido #apunte
