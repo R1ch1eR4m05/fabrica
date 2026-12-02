@@ -26,3 +26,5 @@ ugcdrop/producto.png
 
 # Documental 3D: cada documental vive en cada compu (renders pesados)
 documentales/
+__pycache__/
+*.pyc
