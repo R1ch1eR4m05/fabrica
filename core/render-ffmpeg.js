@@ -63,19 +63,50 @@ export function frasesSubtitulo(palabras, maxLetras = 44) {
   for (let j = out.length - 1; j > 0; j--) if (out[j].length <= 2 && !/[.!?…]$/.test(out[j - 1].at(-1).w) && lg(out[j - 1]) + lg(out[j]) <= maxLetras * 1.25) { out[j - 1].push(...out[j]); out.splice(j, 1); }
   return out;
 }
+// subtítulos de Short (dic 2026): renglones de ≤ max letras cortados donde se respira. Primero por la puntuación;
+// una frase larga se parte en el punto más parejo que no deje colgando un artículo o preposición («en», «de», «la»…);
+// luego se juntan pedazos vecinos si caben y el primero no cierra oración.
+const DEBIL = new Set("el la los las un una unos unas de del a al en con por para que y o e u su sus lo se es tan muy".split(" "));
+export function frasesCortas(palabras, max = 24) {
+  const lg = (f) => f.reduce((a, x) => a + x.w.length, 0) + Math.max(0, f.length - 1);
+  const debil = (p) => DEBIL.has(p.w.toLowerCase().replace(/[^a-záéíóúüñ]/g, ""));
+  const partir = (f) => {
+    if (f.length < 2 || lg(f) <= max) return [f];
+    let mejor = 1, costo = Infinity;
+    for (let i = 1; i < f.length; i++) {
+      const L = f.slice(0, i), R = f.slice(i);
+      const c = Math.max(lg(L), lg(R)) + (lg(L) > max ? 40 : 0) + (lg(R) > max ? 40 : 0) + (debil(L.at(-1)) ? 100 : 0) + (R.length === 1 ? 30 : 0);
+      if (c < costo) { costo = c; mejor = i; }
+    }
+    return [...partir(f.slice(0, mejor)), ...partir(f.slice(mejor))];
+  };
+  const clausulas = []; let cur = [];
+  for (const p of palabras) { cur.push(p); if (/[.,;:!?…]["”»)]?$/.test(p.w)) { clausulas.push(cur); cur = []; } }
+  if (cur.length) clausulas.push(cur);
+  const out = [];
+  for (const c of clausulas.flatMap(partir)) {
+    const prev = out.at(-1);
+    if (prev && !/[.!?…]["”»)]?$/.test(prev.at(-1).w) && lg(prev) + 1 + lg(c) <= max && (lg(prev) < 12 || lg(c) < 12)) prev.push(...c);
+    else out.push([...c]);
+  }
+  return out;
+}
 export function archivoASS(guion, tiempos, fmt, { fuente = "Montserrat SemiBold", sinFrases = false } = {}) {
   const vertical = fmt.h > fmt.w, u = fmt.h / 1080;
-  const tam = Math.round((vertical ? 76 : 56) * (vertical ? fmt.w / 1080 : u));
+  const tam = Math.round((vertical ? 66 : 56) * (vertical ? fmt.w / 1080 : u));
   const margen = Math.round(vertical ? fmt.h * 0.2 : 62 * u);
   const lin = [];
   for (const [k, te] of tiempos.escenas.entries()) {
     const e = guion.escenas[k] || {};
     if (e.subtitulos === false || sinFrases) continue;
-    const fr = frasesSubtitulo(te.palabras || [], vertical ? 30 : 46);
+    // vertical (dic 2026): un solo renglón corto (≤ 24 letras) y SIEMPRE a la misma altura, centrado en la franja
+    // libre de los Shorts (y ≈ 70 % del alto); antes, con frases de 30 letras, unas se partían en dos y el texto brincaba
+    const fr = vertical ? frasesCortas(te.palabras || [], 24) : frasesSubtitulo(te.palabras || [], 46);
+    const fijo = vertical ? `{\\an5\\pos(${Math.round(fmt.w / 2)},${Math.round(fmt.h * 0.703)})\\fad(70,0)}` : "";
     fr.forEach((f, j) => {
       const ini = f[0].t0 - 0.05, sig = fr[j + 1]?.[0].t0 ?? Infinity;
       const fin = Math.min(f[f.length - 1].t1 + 0.35, sig - 0.02, te.fin);
-      if (fin > ini) lin.push(`Dialogue: 0,${tc(ini)},${tc(fin)},S,,0,0,0,,${f.map((p) => limpia(p.w)).join(" ")}`);
+      if (fin > ini) lin.push(`Dialogue: 0,${tc(ini)},${tc(fin)},S,,0,0,0,,${fijo}${f.map((p) => limpia(p.w)).join(" ")}`);
     });
   }
   return `[Script Info]
