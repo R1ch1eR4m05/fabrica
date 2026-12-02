@@ -17,7 +17,7 @@
         "tresd": {
           "id": "e01",
           "familia": "cifra",
-          "segundos": 3,
+          "segundos": 3.0,
           "texto": "P10 · P3.9 · P1.8",
           "idea": "Gancho: tres etiquetas grandes «P10», «P3.9» y «P1.8» encendidas en el color de la marca sobre gabinetes LED apagados, apiladas en vertical; la cámara empuja rápido hacia «P1.8». Se lee completo desde el cuadro 0.",
           "clave": true
@@ -30,7 +30,7 @@
         "tresd": {
           "id": "e02",
           "familia": "macro",
-          "segundos": 4.5,
+          "segundos": 5.0,
           "texto": "10 mm",
           "idea": "La cámara se mete a un gabinete LED hasta que solo se ven dos LEDs; entre ellos aparece una regla con la cota «10 mm» medida de centro a centro."
         }
@@ -41,7 +41,7 @@
         "tresd": {
           "id": "e03",
           "familia": "comparar",
-          "segundos": 5.5,
+          "segundos": 7.5,
           "texto": "P10: 10,000 / m²  ·  P1.8: 308,642 / m²",
           "idea": "Dos placas de 1 m² una arriba de otra (cuadro vertical): la de arriba P10 con pocos puntos de luz, la de abajo P1.8 llenándose de puntos; un contador sube en cada una y al final se marca «+30×»."
         },
@@ -53,7 +53,7 @@
         "tresd": {
           "id": "e04",
           "familia": "distancia",
-          "segundos": 5.5,
+          "segundos": 8.0,
           "texto": "10 m",
           "idea": "Una silueta frente a una pantalla P10: de cerca la imagen se ve en cuadritos; la silueta camina hacia atrás, una línea en el piso marca «10 m» y la imagen se vuelve nítida."
         }
@@ -64,7 +64,7 @@
         "tresd": {
           "id": "e05",
           "familia": "regla",
-          "segundos": 4.5,
+          "segundos": 6.0,
           "texto": "1 mm ≈ 1 m",
           "idea": "Una cinta métrica se desenrolla sola sobre la superficie y deja grabado «1 mm ≈ 1 m»; luz rasante cálida."
         },
@@ -76,7 +76,7 @@
         "tresd": {
           "id": "e06",
           "familia": "usos",
-          "segundos": 9,
+          "segundos": 13.0,
           "texto": "P10 CALLE · P3.9 ESCENARIO · P2.6 SALÓN · P1.8 CABINA DJ",
           "idea": "Cuatro maquetas que la cámara recorre de arriba hacia abajo (cuadro vertical): espectacular en un poste (P10), escenario con pantalla de fondo (P3.9), salón con pantalla en la pared (P2.6) y cabina de DJ forrada de pantalla (P1.8); cada una se enciende al nombrarla con su etiqueta. Del lejos al cerca: la cámara se acerca más en cada una."
         },
@@ -88,7 +88,7 @@
         "tresd": {
           "id": "e07",
           "familia": "balanza",
-          "segundos": 5,
+          "segundos": 7.5,
           "texto": "MÁS FINA = MÁS CARA",
           "idea": "Una balanza con un gabinete P1.8 de un lado y uno P10 del otro; se inclina hacia el P1.8 y aparece «MÁS FINA = MÁS CARA»."
         }
@@ -99,7 +99,7 @@
         "tresd": {
           "id": "e08",
           "familia": "cierre",
-          "segundos": 4.5,
+          "segundos": 7.0,
           "texto": "SRYLED MÉXICO · SHOWROOM MORELIA",
           "idea": "Los cuatro gabinetes del short alineados, encendidos lado a lado; la cámara se aleja y aparece «SRYLED MÉXICO» y debajo «SHOWROOM · MORELIA»."
         },
