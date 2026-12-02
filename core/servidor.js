@@ -212,6 +212,26 @@ async function api(req, res, partes) {
   const [, , recurso, id, accion] = partes; // /api/<recurso>/<id>/<accion>
   const m = req.method;
 
+  // Documental 3D (skill adrian-saenz-documental-3d): crear, ver etapas, pedidos para Claude Code y correr sus scripts
+  if (recurso === "documental") {
+    const D = await import("./documental3d.js");
+    try {
+      if (m === "GET" && !id) return json(res, 200, { config: D.configuracion(), lista: D.lista(), general: D.verTarea(null) });
+      if (m === "POST" && id === "nuevo") return json(res, 200, D.crear(await cuerpo(req)));
+      if (m === "POST" && id === "_general") { const b = await cuerpo(req); return json(res, 200, D.correr(null, accion, b)); }
+      if (m === "GET" && accion === "tarea") return json(res, 200, D.verTarea(id) || {});
+      if (m === "GET" && accion === "pedido") return json(res, 200, { texto: D.pedidoClaude(id, new URL(req.url, "http://x").searchParams.get("etapa")) });
+      if (m === "GET" && accion === "video") {
+        const f = D.rutaVideo(id);
+        if (!f) return json(res, 404, { error: "Todavía no hay video." });
+        res.writeHead(200, { "content-type": "video/mp4", "content-length": fs.statSync(f).size, "content-disposition": `attachment; filename="${path.basename(f)}"` });
+        return fs.createReadStream(f).pipe(res);
+      }
+      if (m === "POST" && accion) { const b = await cuerpo(req); return json(res, 200, D.correr(id, accion, b)); }
+    } catch (e) { return json(res, 400, { error: e.message }); }
+    return json(res, 404, { error: "No existe." });
+  }
+
   // Trauma · subir videos ya hechos (shorts 3D): subir/enlaces → bajar, transcribir, gancho (IA o a mano) → video con gancho y subtítulos
   if (recurso === "trauma") {
     const I = await import("./importado.js");

@@ -1,0 +1,23 @@
+<style>
+  /* la tasación: una etiqueta de vitela con lo que se tasa (cala con la voz), su precio (que sube hasta la cifra
+     cuando se dice) y, si hace falta, lo que se apostilla después.  precio: el número con su unidad · dicho: cuándo
+     cuenta · sub: la apostilla · tacha: la frase en la que una raya de pluma cruza el precio · flor: una @ilustracion */
+  .tas { width: 100%; height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 40px; padding: 30px 70px 30px 50px; }
+  .tas .flor { flex: none; height: 92%; aspect-ratio: var(--forma); object-fit: contain; }
+  .tas .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .tas .a { font-family: "IM Fell English", serif; font-style: italic; font-size: var(--letra); line-height: 1.06; }
+  .tas .raya { height: 4px; background: #2b1c10; opacity: .6; transform-origin: 0 50%; }
+  .tas .n { position: relative; align-self: flex-start; font-family: "EB Garamond", serif; font-weight: 600; font-size: var(--cuerpo); line-height: 1; color: var(--marca); white-space: nowrap; }
+  .tas .n i { position: absolute; left: -3%; right: -3%; top: 50%; height: 12px; border-radius: 6px; background: #2b1c10; transform: rotate(-3deg); }
+  .tas .n i[data-cuando=""] { display: none; }
+  .tas .b { font-family: "IM Fell English SC", serif; font-size: 62px; line-height: 1.1; color: #2b1c10; white-space: nowrap; }
+</style>
+<div class="tas vitela" style="--forma: {{forma|1 / 1}}; --letra: {{letra|92}}px; --cuerpo: {{cuerpo|150}}px">
+  <img class="flor funde-claro" src="@ilustracion-{{flor}}" alt="" data-fijo />
+  <div class="txt">
+    <div class="a" data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</div>
+    <div class="raya" data-cuando="{{dicho}}" data-efecto="pluma" data-dura="0.5"></div>
+    <div class="n"><span data-cuando="{{dicho}}" data-efecto="cuenta" data-dura="{{sube|0.9}}">{{precio}}</span><i data-tacha data-cuando="{{tacha|}}" data-efecto="pluma" data-dura="0.4"></i></div>
+    <div class="b" data-cuando="{{sub|}}" data-efecto="tinta">{{sub|}}</div>
+  </div>
+</div>

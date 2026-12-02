@@ -1515,6 +1515,116 @@ $("#btnNuevo").onclick = () => inicio();
 $("#btnInv").onclick = () => investigador();
 $("#btnClonar").onclick = () => clonador();
 $("#btnTrauma").onclick = () => traumaVista();
+$("#btnDoc3d").onclick = () => documentalVista();
+
+// ---------- Documental 3D (skill adrian-saenz-documental-3d): ComfyUI + ElevenLabs + Blender, como «Crackas With Attitude» ----------
+// Lo creativo lo hace Claude Code con la skill (el panel copia el pedido de cada etapa); lo mecánico lo corre el panel.
+const ETAPAS_DOC = [
+  ["guion", "1 · Guion, dirección de arte y maqueta", "Claude Code"],
+  ["produccion", "2 · Voz, imágenes y clips (ComfyUI + ElevenLabs)", "Panel"],
+  ["mundo", "3 · El mundo 3D de este video", "Claude Code"],
+  ["encargos", "4 · Piezas 3D, enlaces y ensayo", "Claude Code"],
+  ["renders", "5 · Cola de Blender (horas)", "Panel"],
+  ["montaje", "6 · Montaje y borrador", "Panel"],
+  ["final", "7 · Render final", "Panel"],
+];
+async function documentalVista(abierto) {
+  S.actual = null; S.vista = "doc3d"; parar(); pintarLista(); history.replaceState(null, "", "#doc3d");
+  let d; try { d = await api("/api/documental"); } catch (e) { avisar(e.message, true); return; }
+  const c = d.config, sel = abierto || S.docAbierto || d.lista[0]?.id; S.docAbierto = sel;
+  const doc = d.lista.find((x) => x.id === sel);
+  const chip = (ok, si, no) => `<span class="chip ${ok ? "ok" : "am"}">${ok ? si : no}</span>`;
+  const botones = (id, xs) => xs.map(([acc, txt, extra = ""]) => `<button class="btn peq" data-dcacc="${acc}" data-dcid="${h(id)}" ${extra}>${txt}</button>`).join(" ");
+  const etapaHtml = (x) => {
+    const [k, nombre, quien] = x, hecho = doc.etapas[k];
+    const panel = {
+      produccion: botones(doc.id, [["revisar", "Revisar plan y costo"], ["costo", "Ver el costo"], ["generar", "Generar (gasta)"], ["estado-generacion", "¿Cómo va?"]]),
+      encargos: botones(doc.id, [["ensayo", "Encargos + ensayo (sin render)"]]),
+      renders: botones(doc.id, [["cola", "Lanzar la cola"], ["estado-cola", "Estado"], ["parar-cola", "Parar"], ["seguir-cola", "Seguir"]]),
+      montaje: botones(doc.id, [["montar", "Montar + 3D + banda"], ["borrador", "Render borrador"]]),
+      final: botones(doc.id, [["final", "Render final"]]),
+    }[k] || "";
+    return `<div class="card" style="margin:8px 0;padding:10px 12px">
+      <b>${hecho ? "✅" : "⬜"} ${nombre}</b> <span class="estado">· ${quien}</span>
+      <div style="margin-top:6px">${panel} <button class="btn peq" data-dcclaude="${k}">📋 Pedido para Claude Code</button></div></div>`;
+  };
+  const cif = doc?.cifras || {};
+  $("#main").innerHTML = `
+    <div class="card">
+      <h2 style="margin-top:0">Documental 3D · corporativo</h2>
+      <p class="estado">Videos de 10-20 min como «Crackas With Attitude»: metraje de MiniMax H3 (Comfy Cloud), voz de ElevenLabs (v4 Turbo) y cada gráfico como escena 3D de Blender. Claude Code hace lo creativo con la skill; aquí corres lo demás. Nada que gaste se manda sin que lo confirmes.</p>
+      <div>${chip(c.skill, "Skill ✓", "Falta la skill")} ${chip(c.preparada, "Python de la skill ✓", "Sin preparar")} ${chip(c.llaveComfy, "Comfy Cloud ✓", "Falta COMFY_API_KEY en .env")} ${chip(c.llaveEleven, "ElevenLabs ✓", "Falta ELEVENLABS_API_KEY")} ${chip(!!c.blender, "Blender ✓", "Sin Blender")} <span class="chip">Perfil: ${h(c.perfil)}</span></div>
+      <div style="margin-top:8px">${botones("_general", [["preparar", "Preparar la skill"], ["comprobar", "Comprobar todo"], ["instalar-blender", "Instalar Blender"], ["perfil", "Perfil laptop (local-seguro)", 'data-perfil="local-seguro"'], ["probar-gpu", "Probar GPU de EEVEE"]])}</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <b>Tus documentales</b>
+      <div style="margin:8px 0">${d.lista.map((x) => `<button class="btn peq ${x.id === sel ? "primario" : ""}" data-dcver="${h(x.id)}">${h(x.titulo)}</button>`).join(" ") || '<span class="estado">Aún ninguno.</span>'}
+        <button class="btn peq" id="dcNuevoBtn">+ Nuevo documental</button></div>
+      <div id="dcNuevo" style="display:${d.lista.length ? "none" : "block"}">
+        <input id="dcTitulo" placeholder="Título (p. ej. SRYLED MÉXICO: la pantalla detrás del show)" style="width:100%;margin:4px 0">
+        <textarea id="dcIdea" rows="5" placeholder="La idea: tema, ángulo, artículo, guion, enlaces, datos de la empresa…" style="width:100%"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+          <input id="dcMarca" placeholder="Marca / cliente" value="SRYLED MÉXICO">
+          <select id="dcFormato"><option>16:9</option><option>9:16</option></select>
+          <input id="dcMin" type="number" min="3" max="25" value="12" style="width:80px" title="minutos">
+          <input id="dcVoz" value="y2LYi48sSxgK0hpAS0Io" title="voice_id de ElevenLabs">
+          <select id="dcAcento"><option value="mx">Acento México</option><option value="es">Castellano de España</option></select>
+        </div>
+        <input id="dcRef" placeholder="Referencia de estilo (vacío = Crackas With Attitude)" style="width:100%;margin:4px 0">
+        <button class="btn primario" id="dcCrear">Crear documental</button>
+      </div>
+    </div>
+    ${doc ? `<div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">${h(doc.titulo)} <span class="estado">· documentales/${h(doc.id)}</span></h3>
+      <p class="estado">Voz: ${cif.tomas || 0} tomas · imágenes: ${cif.imagenes || 0} · clips: ${cif.clips || 0}${cif.generando ? ` (${cif.generando} generándose)` : ""} · planos 3D: ${cif.clips3d || 0}/${cif.encargos || 0}</p>
+      ${ETAPAS_DOC.map(etapaHtml).join("")}
+      ${doc.video ? `<a class="btn primario" href="/api/documental/${encodeURIComponent(doc.id)}/video">⬇ Descargar ${h(doc.video)}</a>` : ""}
+    </div>
+    <div class="card" style="margin-top:16px"><b>Última tarea</b> <span id="dcTareaEst" class="estado"></span>
+      <div id="dcCosto"></div><pre id="dcLog" style="white-space:pre-wrap;max-height:320px;overflow:auto;font-size:12px"></pre></div>` : ""}`;
+  $("#dcNuevoBtn").onclick = () => { const x = $("#dcNuevo"); x.style.display = x.style.display === "none" ? "block" : "none"; };
+  $("#dcCrear").onclick = async () => {
+    try {
+      const r = await api("/api/documental/nuevo", "POST", { titulo: $("#dcTitulo").value, idea: $("#dcIdea").value, marca: $("#dcMarca").value,
+        formato: $("#dcFormato").value, minutos: $("#dcMin").value, voz: $("#dcVoz").value, acento: $("#dcAcento").value, referencia: $("#dcRef").value });
+      avisar("Creado. Siguiente: «Pedido para Claude Code» de la etapa 1."); documentalVista(r.id);
+    } catch (e) { avisar(e.message, true); }
+  };
+  for (const b of document.querySelectorAll("[data-dcver]")) b.onclick = () => documentalVista(b.dataset.dcver);
+  for (const b of document.querySelectorAll("[data-dcclaude]")) b.onclick = async () => {
+    try { const r = await api(`/api/documental/${encodeURIComponent(sel)}/pedido?etapa=${b.dataset.dcclaude}`); copiarTexto(r.texto, "Copiado: pégalo en Claude Code abierto en la carpeta de la fábrica."); } catch (e) { avisar(e.message, true); }
+  };
+  for (const b of document.querySelectorAll("[data-dcacc]")) b.onclick = async () => {
+    const id = b.dataset.dcid, acc = b.dataset.dcacc, datos = { perfil: b.dataset.perfil };
+    try {
+      let r = await api(`/api/documental/${encodeURIComponent(id)}/${acc}`, "POST", datos);
+      if (r.pideConfirmar) {
+        const costo = acc === "generar" ? (await api(`/api/documental/${encodeURIComponent(id)}/tarea`).catch(() => ({}))).costo : null;
+        const e = costo?.estimacion;
+        if (acc === "generar" && !e) { avisar(r.pideConfirmar, true); return; }
+        const msg = e ? `Generar ${e.imagenes} imágenes, ${e.segundos_de_video} s de clips y ${e.letras_de_voz} letras de voz.\n≈ ${e.horas_gpu} h de GPU ≈ US$ ${e.usd_gpu} (${e.destino}) + voz (dentro de tu plan de ElevenLabs o ≈ US$ ${e.usd_voz_si_no_entra_en_el_plan}).\n\n¿Confirmas?` : `${r.pideConfirmar}.\n\n¿Confirmas?`;
+        if (!confirm(msg)) return;
+        r = await api(`/api/documental/${encodeURIComponent(id)}/${acc}`, "POST", { ...datos, confirmar: true });
+      }
+      avisar("En marcha."); vigilarDoc(id === "_general" ? null : id);
+    } catch (e) { avisar(e.message, true); }
+  };
+  if (doc) vigilarDoc(doc.id, true);
+}
+async function vigilarDoc(id, unaVez = false) {
+  clearTimeout(S.relojDoc);
+  if (S.vista !== "doc3d") return;
+  let t;
+  try { t = id ? await api(`/api/documental/${encodeURIComponent(id)}/tarea`) : (await api("/api/documental")).general; } catch { return; }
+  if (!t || !$("#dcLog")) { if (!id && t) avisar(t.enMarcha ? "Trabajando…" : `Listo (${t.accion}).`); return; }
+  $("#dcTareaEst").textContent = t.accion ? `${t.accion} · ${t.enMarcha ? "trabajando…" : t.codigo === 0 ? "listo" : `terminó con código ${t.codigo}`}` : "";
+  $("#dcLog").textContent = t.log || "";
+  $("#dcLog").scrollTop = 1e9;
+  const e = t.costo?.estimacion;
+  $("#dcCosto").innerHTML = e ? `<p>Costo de lo que falta: <b>≈ US$ ${e.usd_gpu}</b> de GPU (${e.horas_gpu} h, ${e.imagenes} imágenes, ${e.segundos_de_video} s de clips) + ${e.letras_de_voz} letras de voz. Si te parece, «Generar (gasta)».</p>` : "";
+  if (t.enMarcha) S.relojDoc = setTimeout(() => vigilarDoc(id), 3000);
+  else if (!unaVez) documentalVista(id);
+}
 
 // ---------- Trauma · subir videos 3D ya hechos (Higgsfield/Flow): gancho 0-3 s + subtítulos dinámicos en el área segura ----------
 async function traumaVista() {
@@ -1735,5 +1845,5 @@ async function clonador() {
   if (t?.estado === "trabajando") relojClonar = setTimeout(() => { if (S.vista === "clonar") clonador(); }, 4000);
 }
 $(".logo").onclick = inicio; $(".logo").style.cursor = "pointer";
-cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "trauma" ? traumaVista() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
+cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "trauma" ? traumaVista() : id === "doc3d" ? documentalVista() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
   .catch((e) => avisar("No pude conectar con la fábrica: " + e.message, true));

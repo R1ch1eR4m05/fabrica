@@ -1,0 +1,41 @@
+<style>
+  /* el tríptico: lo que va a contar el vídeo, en tres tablas altas con marco de ébano, cada una con su plano en marcha.
+     Los tres marcos están desde el principio, vacíos; cada tabla se abre de abajo arriba cuando se nombra lo suyo y
+     su vídeo arranca entonces. uno, dos, tres: los planos (uno_b: el que releva al primero cuando se abre la tercera) · textos 1-6: el pie de cada tabla, en dos renglones (el
+     segundo, en bermellón) · abre1, abre2, abre3: la frase con la que se abre cada una */
+  .tri { position: absolute; inset: 0; overflow: hidden; color: #f5e9cb; }
+  .tri::after { content: ""; position: absolute; inset: 0; background: radial-gradient(84% 86% at 46% 36%, rgba(255,214,150,.09) 0%, rgba(0,0,0,0) 56%, rgba(4,2,0,.74) 100%); pointer-events: none; }
+  .tri .tri-grupo { position: absolute; inset: 0; transform-origin: 50% 46%; }
+  .tri .tri-hueco { position: absolute; top: 76px; width: 500px; height: 690px; background: rgba(10,7,4,.5); box-shadow: 0 0 0 12px #1d1610, 0 0 0 15px rgba(176,138,66,.55), 0 0 0 28px #241b13, 0 0 0 30px rgba(106,86,66,.7), 0 44px 80px rgba(0,0,0,.8); }
+  .tri .tri-tabla { position: absolute; top: 76px; width: 500px; height: 690px; overflow: hidden; background: #15100c; }
+  .tri .tri-tabla video { filter: var(--etalonaje, none); }
+  .tri .tri-h1, .tri .tri-t1 { left: 150px; } .tri .tri-h2, .tri .tri-t2 { left: 710px; } .tri .tri-h3, .tri .tri-t3 { left: 1270px; }
+  .tri .tri-pie { position: absolute; top: 826px; width: 560px; text-align: center; font-family: "IM Fell English SC", serif; font-size: 84px; line-height: 1.04; text-shadow: 0 3px 26px rgba(0,0,0,.92); }
+  .tri .tri-pie span { display: block; white-space: nowrap; }
+  .tri .tri-pie .tri-b { color: #f6806a; }
+  .tri .tri-p1 { left: 120px; } .tri .tri-p2 { left: 680px; } .tri .tri-p3 { left: 1240px; }
+</style>
+<div class="tri lienzo">
+  <div class="tri-grupo">
+    <div class="tri-hueco tri-h1"></div><div class="tri-hueco tri-h2"></div><div class="tri-hueco tri-h3"></div>
+    <div class="tri-tabla tri-t1"><video src="@{{uno}}" data-arranca="{{abre1}}" data-hasta="{{abre3}}"></video><video class="tri-otro" src="@{{uno_b}}" data-arranca="{{abre3}}"></video></div>
+    <div class="tri-tabla tri-t2"><video src="@{{dos}}" data-arranca="{{abre2}}"></video></div>
+    <div class="tri-tabla tri-t3"><video src="@{{tres}}" data-arranca="{{abre3}}"></video></div>
+    <div class="tri-pie tri-p1"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</span><span class="tri-b" data-con="voz" data-por="palabra" data-efecto="tinta">{{2}}</span></div>
+    <div class="tri-pie tri-p2"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{3}}</span><span class="tri-b" data-con="voz" data-por="palabra" data-efecto="tinta">{{4}}</span></div>
+    <div class="tri-pie tri-p3"><span data-con="voz" data-por="palabra" data-efecto="tinta">{{5}}</span><span class="tri-b" data-con="voz" data-por="palabra" data-efecto="tinta">{{6}}</span></div>
+  </div>
+  <script type="text/x-doc">
+    // cada tabla se abre de abajo arriba cuando se nombra (el recorte de salida cierra del todo: 100 % + 0 %) y su
+    // plano se acerca despacio desde entonces; el conjunto entero respira
+    var frases = ["{{abre1}}", "{{abre2}}", "{{abre3}}"], tablas = raiz.querySelectorAll(".tri-tabla");
+    for (var i = 0; i < tablas.length; i++) {
+      var t = T(frases[i]);
+      if (t === null || t === undefined) t = t0 + 0.2 + i * d * 0.28;
+      t = Math.max(t0, t - 0.08);
+      tl.fromTo(tablas[i], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power3.out" }, t);
+      tl.fromTo(tablas[i].querySelectorAll("video"), { scale: 1.16 }, { scale: 1.02, duration: Math.max(0.6, t0 + d - t), ease: "power1.out" }, t);
+    }
+    tl.fromTo(raiz.querySelector(".tri-grupo"), { scale: 1.0 }, { scale: 1.035, duration: d, ease: "none" }, t0);
+  </script>
+</div>

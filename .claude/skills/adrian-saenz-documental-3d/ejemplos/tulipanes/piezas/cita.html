@@ -1,0 +1,15 @@
+<style>
+  /* la cita literal que el narrador lee: una hoja de vitela con quién lo dijo arriba (queda puesto desde que llega,
+     porque el narrador lo acaba de nombrar) y sus palabras, que calan una a una cuando se dicen.
+     {{1}}: la cita, sin comillas · autor: quién · obra: dónde y cuándo */
+  .cit { width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 44px 90px 46px 96px; }
+  .cit .quien { display: flex; align-items: baseline; justify-content: space-between; gap: 40px; padding-bottom: 16px; border-bottom: 3px double rgba(43,28,16,.6); white-space: nowrap; }
+  .cit .quien .a { font-family: "IM Fell English SC", serif; font-size: 52px; line-height: 1.1; color: #2b1c10; }
+  .cit .quien .o { font-family: "EB Garamond", serif; font-weight: 500; font-size: 38px; line-height: 1.1; color: #5a4630; }
+  .cit .frase { position: relative; font-family: "IM Fell English", serif; font-style: italic; font-size: var(--letra); line-height: 1.22; color: #2b1c10; }
+  .cit .frase::before { content: "«"; position: absolute; left: -62px; top: -6px; font-style: normal; color: #b02a17; }
+</style>
+<div class="cit vitela" style="--letra: {{letra|80}}px">
+  <div class="quien" data-fijo><span class="a">{{autor}}</span><span class="o">{{obra}}</span></div>
+  <div class="frase" data-con="voz" data-por="palabra" data-efecto="tinta" data-dura="0.3">{{1}}</div>
+</div>

@@ -1,0 +1,21 @@
+{
+ "_nota": "Lo que es de ESTE vídeo y comparten la caja 3D (lib/comun.py) y el pintor de texturas (pinta.py). Los nombres de la paleta son PAPELES, no colores: `acento` es lo que se nombra, `corte` lo que se rompe o se cierra, `calida` y `fria` las dos luces que se enfrentan en cada cuadro. Pon aquí la paleta de la biblia visual del vídeo (la misma del montaje) y añade los colores propios que haga falta (\"bronce\": \"#8a5a2b\" → PAL[\"bronce\"]). Las tipografías son archivos de <PROYECTO>/fuentes/ (los trae fuentes.py; mira ahí cómo se llaman): por cada familia, {\"peso\": \"archivo.ttf\"}.",
+ "fps": 24,
+ "paleta": {
+  "fondo": "#0b1016",
+  "fondo2": "#141b24",
+  "texto": "#e9edf1",
+  "acento": "#ffd60a",
+  "corte": "#ff5340",
+  "calida": "#ff9a3c",
+  "fria": "#9fc4ff",
+  "papel": "#dfe5ea",
+  "tinta": "#10161e"
+ },
+ "fuentes": {
+  "titular": {},
+  "mono": {},
+  "texto": {}
+ },
+ "ambiente_de_capitulo": {}
+}

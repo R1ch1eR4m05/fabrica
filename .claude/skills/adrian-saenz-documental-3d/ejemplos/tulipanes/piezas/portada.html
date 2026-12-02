@@ -1,0 +1,40 @@
+<style>
+  /* la portada: el tulipán del libro (un óleo generado, fundido con el fondo) y el título en dos renglones del mismo
+     ancho. Cae con la cumbre de la música: el primer renglón está entero a los seis décimas de entrar el plano.
+     Los dos textos: los dos renglones del título · pre: el antetítulo */
+  .por { position: absolute; inset: 0; overflow: hidden; color: #f5e9cb; }
+  .por .por-luz { position: absolute; inset: 0; background: radial-gradient(46% 62% at 26% 46%, rgba(255,196,120,.2) 0%, rgba(255,196,120,0) 70%); }
+  .por::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 78% at 44% 44%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 50%, rgba(4,2,0,.82) 100%); pointer-events: none; }
+  .por .por-grupo { position: absolute; inset: -3%; transform-origin: 46% 50%; }
+  .por .por-dentro { position: absolute; inset: 2.83%; }
+  .por .por-flor { position: absolute; left: 96px; top: 34px; height: 1012px; aspect-ratio: 3 / 4; object-fit: contain; transform-origin: 50% 80%; }
+  .por .por-txt { position: absolute; left: 900px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .por .por-pre { margin-bottom: 20px; font-family: "EB Garamond", serif; font-weight: 500; font-size: 44px; letter-spacing: .46em; color: #f6806a; white-space: nowrap; }
+  .por .por-a { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 206px; line-height: .98; white-space: nowrap; text-shadow: 0 6px 60px rgba(0,0,0,.9); }
+  .por .por-b { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 121px; line-height: 1.04; white-space: nowrap; text-shadow: 0 6px 60px rgba(0,0,0,.9); }
+  .por .por-r { margin-top: 30px; width: 884px; height: 8px; border-radius: 4px; background: #f6806a; transform-origin: 0 50%; }
+</style>
+<div class="por">
+  <div class="por-grupo lienzo"><div class="por-dentro">
+    <div class="por-luz"></div>
+    <img class="funde-oscuro por-flor" src="@ilustracion-oleo" alt="" />
+    <div class="por-txt">
+      <div class="por-pre">{{pre}}</div>
+      <div class="por-a">{{1}}</div>
+      <div class="por-b">{{2}}</div>
+      <div class="por-r"></div>
+    </div>
+  </div></div>
+  <script type="text/x-doc">
+    // todo con su segundo: la flor sale del desenfoque al entrar, el título cala letra a letra desde el primer
+    // fotograma, la raya se traza debajo y el antetítulo llega el último. El conjunto se acerca despacio
+    var q = function (s) { return raiz.querySelector(s); };
+    tl.fromTo(q(".por-flor"), { opacity: 0, filter: "blur(22px)", scale: 1.14 }, { opacity: 1, filter: "blur(0px)", scale: 1.03, duration: 0.9, ease: "power2.out" }, t0);
+    tl.fromTo(q(".por-flor"), { scale: 1.03 }, { scale: 1.0, duration: Math.max(0.5, d - 0.9), ease: "none", immediateRender: false }, t0 + 0.9);
+    tl.fromTo(Doc.partir(q(".por-a"), "letra"), { opacity: 0, filter: "blur(14px)", scale: 1.3 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.42, ease: "power3.out", stagger: 0.04 }, t0 + 0.04);
+    tl.fromTo(Doc.partir(q(".por-b"), "letra"), { opacity: 0, filter: "blur(10px)", scale: 1.18 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.4, ease: "power3.out", stagger: 0.028 }, t0 + 0.5);
+    tl.fromTo(q(".por-r"), { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.inOut" }, t0 + 0.95);
+    tl.fromTo(q(".por-pre"), { opacity: 0, letterSpacing: "0.9em" }, { opacity: 1, letterSpacing: "0.46em", duration: 0.7, ease: "power2.out" }, t0 + 1.15);
+    tl.fromTo(q(".por-grupo"), { scale: 1.0 }, { scale: 1.045, duration: d, ease: "none" }, t0);
+  </script>
+</div>

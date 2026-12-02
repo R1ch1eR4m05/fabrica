@@ -1,0 +1,42 @@
+
+== La flor del sultán
+
+~ 2.8
+G piezas/capitulo.html | La flor del sultán | num: I | fondo: @archivo/tulipan-otomano
+
+> El tulipán no es holandés. [0.4] Viene de las montañas de Asia Central. Y en el siglo dieciséis es la flor de los sultanes otomanos, que llenan con ella los jardines de Constantinopla.
+V palacio | very wide, slow push-in: the walled palace garden at sunrise, long beds of red tulips between marble paths, cypress trees, the domes and minarets of the city in the haze beyond the wall | dice: No es / *holandés*
+M | centro: 40,50 | ancho: 5200 | pin: Constantinopla@41.01,28.98 | letrero: ASIA CENTRAL@42,66 | en: "Viene de"
+A @archivo/soliman | pie: Solimán el Magnífico | lado: der | en: "es la flor" | dice: La flor de / los *sultanes* @izq
+V palacio | macro, slow lateral slide along a bed of slender red tulips with pointed petals, a gardener in a white turban kneeling behind them out of focus | en: "que llenan" | rotulo: Constantinopla / Siglo XVI
+
+> Los europeos la descubren allí. [0.4] Se suele contar que fue un embajador del emperador quien la dio a conocer en Europa.
+V palacio | wide, locked-off camera: a European envoy in black with a white ruff, seen from behind, walks with two Ottoman courtiers in long kaftans and tall white turbans along the marble path between the tulip beds
+A @archivo/busbecq | pie: Ogier de Busbecq, embajador | lado: izq | fondo: sigue | en: "un embajador" | dice: Un *embajador* / del emperador @der
+
+> Hasta su nombre viene, según se dice, de la palabra turca para turbante. [0.9] En mil quinientos cincuenta y nueve, un naturalista suizo ve florecer uno en un jardín de Augsburgo, y lo dibuja. [0.9] Es el primero del que hay noticia en Europa occidental.
+V palacio | macro, slow push-in: a red tulip tucked into the folds of a white silk turban, the wearer seen from behind, cypress trees blurred beyond | dice: *Turbante* #lema
+A @archivo/gessner-tulipan | pie: Lo dibuja Conrad Gessner | lado: der | en: "En mil quinientos" | dice: *1559* @izq | dice: Jardín de / *Augsburgo* @izq
+T dice | El primero / de *Europa occidental* | fondo: sigue | en: "Es el primero"
+
+> Uno de los que se enamoran de esa flor es un botánico, Carolus Clusius. [0.4] En el otoño de mil quinientos noventa y tres, cuando lo contratan en la universidad de Leiden, se lleva sus bulbos a Holanda. | pausa: 0.4
+A @archivo/clusius-oleo | pie: Carolus Clusius, 1585 | lado: der | dice: Un *botánico* @izq | dice: Otoño / de *1593* @izq
+M europa-oeste | resaltar: Países Bajos | pin: Leiden@52.16,4.49 | en: "cuando lo contratan"
+F @56d4857e | mov: push | en: "sus bulbos" | dice: Se lleva / sus *bulbos* @abajo nitido #apunte
+
+> Clusius planta sus tulipanes en el jardín de la universidad, y en la primavera siguiente florecen por primera vez en Holanda. [0.5] Son tan raros que, tres años después, alguien entra en el jardín y se los roba. | pausa: 0.6
+V @k04.1 | rotulo: Leiden / Los tulipanes de Clusius
+A @archivo/hortus-leiden | pie: El jardín de Leiden, grabado de 1610 | fondo: sigue | en: "y en la primavera"
+V jardin/clusius | wide, locked-off camera: the old botanist walks slowly along the flowerbeds leaning on his cane and bends down to look closely at a row of tulips in bloom | en: "Son tan raros" | nombre: Carolus Clusius / botánico
+V jardin | night, wide, slow push-in: a hooded figure drops from the top of the brick wall into the dark garden and kneels at a flowerbed with a small spade, blue moonlight, a lantern left on the ground | en: "alguien entra" | dice: Y se los / *roba*
+
+> Holanda es entonces uno de los países más ricos de Europa. Sus barcos traen especias de Asia, y sus comerciantes tienen dinero, tienen jardín y ganas de enseñar las dos cosas.
+A @archivo/amsterdam-dam | pie: Ámsterdam, hacia 1656 | lado: izq | dice: Uno de los países / más *ricos* / de Europa @der
+V puerto | wide, slow tracking shot along the quay: dock workers roll barrels and carry sacks down the gangway of a tall merchant ship, gulls wheeling, hazy silver light on the water | en: "Sus barcos" | dice: Especias / de *Asia* @abajo nitido #apunte
+V casa/comerciante | medium, locked-off camera: the merchant in his front room carefully turns a blue-and-white vase holding a single flamed tulip on the carpeted table so that it faces the window | en: "y sus comerciantes"
+V casa | wide, locked-off camera: seen through the open back door of the house, a small walled town garden with one neat bed of tulips, a maid sweeping the brick path | en: "tienen jardín"
+
+> Y ninguna flor de Europa tiene esos colores. [0.4] El tulipán se convierte en un lujo. En algo que se compra para que lo vean los demás. | pausa: 0.8
+A @archivo/bodegon-tulipanes | pie: Bodegón de Bosschaert, hacia 1620 | lado: izq | dice: Esos / *colores* @der
+V casa | macro, slow push-in: a single white tulip feathered with crimson flames in the blue-and-white vase catches the window light, a gilt picture frame dark behind it | en: "El tulipán se convierte" | dice: *Lujo* #lema
+V casa/comerciante | medium from behind: the merchant shows the vase to two guests in black who lean in close to look at the flower | en: "En algo" | dice: Para que lo vean / los *demás* @abajo nitido #apunte

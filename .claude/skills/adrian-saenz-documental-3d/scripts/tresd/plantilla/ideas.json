@@ -1,0 +1,7 @@
+{
+ "_nota": "La dirección plano a plano, para los planos que la necesiten (sobre todo las frases: cada una pide SU objeto). {id del plano: {\"motivo\": el objeto físico que lleva el texto, \"puesta\": cómo se compone y qué hace la cámara}}. El módulo de la familia lo recibe en e[\"idea\"]. Unas letras de pie solas NO son una composición: si el motivo es «letras», hay un objeto protagonista al lado que las explica. Ningún motivo más de tres o cuatro veces en el vídeo, y nunca dos seguidas. Después de cambiar algo: encargos.py.",
+ "_ejemplo": {
+  "motivo": "sello",
+  "puesta": "Un sello de caucho cae sobre la hoja y, al levantarse, deja la palabra estampada, torcida unos grados y con la tinta desigual. El golpe mueve los papeles."
+ }
+}

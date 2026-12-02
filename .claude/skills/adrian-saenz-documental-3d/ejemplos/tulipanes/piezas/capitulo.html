@@ -1,0 +1,15 @@
+<style>
+  /* carátula de capítulo: el número en bermellón, una raya de pluma y el título, que cala letra a letra,
+     sobre la imagen del capítulo que empieza (fondo: @imagen), oscurecida */
+  .cap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: #f5e9cb; }
+  .cap::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 50%, rgba(10,7,4,.5), rgba(6,4,2,.9)); }
+  .cap > * { position: relative; }
+  .cap .n { font-family: "EB Garamond", serif; font-weight: 500; font-size: 140px; line-height: 1; letter-spacing: .1em; color: #f6806a; text-shadow: 0 3px 30px rgba(0,0,0,.9); }
+  .cap .r { width: 380px; height: 6px; border-radius: 3px; background: #f6806a; transform-origin: 0 50%; }
+  .cap h2 { margin: 0; max-width: 1660px; font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 156px; line-height: 1.02; text-align: center; text-shadow: 0 0 26px rgba(0,0,0,.95), 0 3px 36px rgba(0,0,0,.9); }
+</style>
+<div class="cap">
+  <div class="n" data-fijo>{{num}}</div>
+  <div class="r" data-fijo></div>
+  <h2 data-por="letra" data-paso="0.014" data-efecto="tinta" data-dura="0.3">{{1}}</h2>
+</div>

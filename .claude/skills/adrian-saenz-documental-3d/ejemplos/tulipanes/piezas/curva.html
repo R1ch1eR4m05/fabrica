@@ -1,0 +1,25 @@
+<style>
+  /* la fiebre entera en una sola línea: la curva sube despacio, se empina hasta la cima (Alkmaar) y, cuando el narrador
+     dice la frase de «cae:», se desploma. Solo la curva y el eje: los dibuja el montaje, como un barrido. */
+  .cur { position: absolute; inset: 0; overflow: hidden; color: #eadcbd; }
+  .cur::after { content: ""; position: absolute; inset: 0; background: radial-gradient(72% 78% at 36% 32%, rgba(255,214,150,.10) 0%, rgba(0,0,0,0) 50%, rgba(4,2,0,.8) 100%); pointer-events: none; }
+  .cur svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cur .eje { fill: none; stroke: rgba(234,220,189,.5); stroke-width: 3; }
+  .cur .sube { fill: none; stroke: #f6806a; stroke-width: 12; stroke-linecap: round; }
+  .cur .baja { fill: none; stroke: #eadcbd; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+  .cur .cima { fill: #f6806a; }
+  .cur .tit { position: absolute; left: 150px; top: 96px; font-family: "IM Fell English SC", serif; font-size: 104px; line-height: 1.05; white-space: nowrap; }
+  .cur .lug { position: absolute; left: 1010px; top: 150px; width: 480px; text-align: center; font-family: "IM Fell English", serif; font-style: italic; font-size: 76px; color: #f6806a; white-space: nowrap; }
+  .cur .fin { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font-family: "IM Fell English", serif; font-style: italic; font-size: 84px; white-space: nowrap; }
+</style>
+<div class="cur lienzo">
+  <svg viewBox="0 0 1920 1080">
+    <path class="eje" d="M150 930 H1770 M150 930 V900 M1770 930 V900" />
+    <path class="sube" data-efecto="dibuja" data-dura="1.8" d="M190 916 C 700 912, 1020 880, 1250 300" />
+    <circle class="cima" cx="1250" cy="300" r="20" data-cuando="más altos" data-efecto="escala" data-dura="0.3" />
+    <path class="baja" data-cuando="{{cae}}" data-efecto="dibuja" data-dura="0.7" d="M1250 300 C 1290 640, 1330 880, 1420 906 L1740 916" />
+  </svg>
+  <div class="tit" data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</div>
+  <div class="lug" data-cuando="más altos" data-efecto="tinta">Alkmaar</div>
+  <div class="fin" data-cuando="{{cae}}" data-efecto="tinta">{{sub}}</div>
+</div>

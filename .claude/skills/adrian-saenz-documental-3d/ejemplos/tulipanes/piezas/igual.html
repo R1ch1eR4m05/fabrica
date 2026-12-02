@@ -1,0 +1,28 @@
+<style>
+  /* la igualdad: dos cuadros con marco de ébano, uno con el bulbo y otro con la casa, los dos en marcha, y entre ellos
+     un signo igual trazado a pluma. El segundo cuadro llega cuando se dice lo que vale.
+     izq, der: los planos (k20.1, el mismo bulbo con el que abre el vídeo, y k09.2) · los dos textos: sus pies · igual: cuándo se traza el signo · llega: cuándo
+     entra el segundo cuadro */
+  .igu { position: absolute; inset: 0; overflow: hidden; color: #f5e9cb; }
+  .igu::after { content: ""; position: absolute; inset: 0; background: radial-gradient(76% 80% at 40% 34%, rgba(255,214,150,.10) 0%, rgba(0,0,0,0) 52%, rgba(4,2,0,.78) 100%); pointer-events: none; }
+  .igu .cuadro { position: absolute; top: 160px; width: 730px; height: 580px; background: #15100c; overflow: hidden; box-shadow: 0 46px 80px rgba(0,0,0,.82), 0 0 0 12px #1d1610, 0 0 0 15px #b08a42, 0 0 0 28px #241b13, 0 0 0 30px #6a5642; }
+  .igu .cuadro video { filter: var(--etalonaje, none); }
+  .igu .a { left: 130px; } .igu .b { left: 1060px; }
+  .igu svg { position: absolute; left: 860px; top: 360px; width: 200px; height: 180px; overflow: visible; }
+  .igu svg path { fill: none; stroke: #f6806a; stroke-width: 20; stroke-linecap: round; }
+  .igu .pie { position: absolute; top: 822px; width: 730px; text-align: center; font-family: "IM Fell English SC", serif; font-size: 118px; line-height: 1; white-space: nowrap; text-shadow: 0 3px 26px rgba(0,0,0,.9); }
+  .igu .pa { left: 130px; } .igu .pb { left: 1060px; color: #f6806a; }
+</style>
+<div class="igu lienzo">
+  <div class="cuadro a"><video src="@{{izq}}"></video></div>
+  <div class="cuadro b" data-cuando="{{llega}}" data-efecto="tinta" data-dura="0.45" data-fuerza="14"><video src="@{{der}}" data-arranca="{{llega}}"></video></div>
+  <svg viewBox="0 0 200 180"><path data-cuando="{{igual}}" data-efecto="dibuja" data-dura="0.3" d="M34 62 C 74 54, 126 54, 168 60" /><path data-cuando="{{igual}}" data-efecto="dibuja" data-dura="0.3" d="M30 122 C 72 114, 128 116, 170 120" /></svg>
+  <div class="pie pa" data-fijo>{{1}}</div>
+  <div class="pie pb" data-cuando="{{llega}}" data-efecto="tinta" data-dura="0.4">{{2}}</div>
+  <script type="text/x-doc">
+    // los dos cuadros respiran: el primero se acerca desde que entra el plano; el segundo, desde que llega
+    var llega = T("{{llega}}");
+    tl.fromTo(raiz.querySelector(".a video"), { scale: 1.0 }, { scale: 1.09, duration: d, ease: "none" }, t0);
+    tl.fromTo(raiz.querySelector(".b video"), { scale: 1.1 }, { scale: 1.0, duration: Math.max(0.5, t0 + d - (llega || t0)), ease: "none" }, llega || t0);
+  </script>
+</div>

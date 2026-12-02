@@ -1,0 +1,25 @@
+<style>
+  .pun { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; font-family: "Cinzel", serif; }
+  .pun svg { width: 1300px; height: 300px; overflow: visible; }
+  .pun line { stroke: #8f2a1f; stroke-width: 15; stroke-linecap: round; }
+  .pun .n { font-size: 112px; font-weight: 900; letter-spacing: .12em; margin-right: -.12em; }
+  .pun .n b { color: #8f2a1f; font-weight: 900; }
+</style>
+<div class="pun lapida">
+  <svg viewBox="0 0 1300 300"></svg>
+  <div class="n" data-cuando="puñaladas" data-efecto="golpe"><b>23</b> PUÑALADAS</div>
+</div>
+<script type="text/x-doc">
+  // 23 tajos, uno detrás de otro, mientras el narrador dice «veintitrés puñaladas»
+  var svg = raiz.querySelector("svg"), desde = T("Veintitrés"), hasta = T("puñaladas") + 0.25;
+  var paso = Math.max(0.035, (hasta - desde) / 23);
+  for (var i = 0; i < 23; i++) {
+    var l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    var x = 56 + i * 54, inclina = ((i * 37) % 23) - 11, alto = 190 + ((i * 53) % 60);
+    l.setAttribute("x1", x + inclina); l.setAttribute("y1", 150 - alto / 2);
+    l.setAttribute("x2", x - inclina); l.setAttribute("y2", 150 + alto / 2);
+    l.setAttribute("pathLength", "1"); l.setAttribute("stroke-dasharray", "1 1.2"); l.setAttribute("stroke-dashoffset", "1.1");
+    svg.appendChild(l);
+    tl.fromTo(l, { strokeDashoffset: 1.1 }, { strokeDashoffset: 0, duration: 0.1, ease: "power2.in" }, desde + i * paso);
+  }
+</script>

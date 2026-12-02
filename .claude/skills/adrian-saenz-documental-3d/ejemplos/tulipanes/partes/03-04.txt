@@ -1,0 +1,90 @@
+
+
+== Una flor enferma
+@mundo gabinete chinchetas=no hilos=no atrezo=no
+
+~ 2.8
+G piezas/capitulo.html | Una flor enferma | num: II | fondo: @56d4857e
+
+> Pero no todos los tulipanes valen lo mismo. [0.3] La mayoría son de un solo color, rojos o amarillos, y esos son baratos.
+V vivero | very wide, slow crane up: long narrow beds of red and yellow tulips in bloom in a grower's garden, a man walking between the rows, sand dunes and a windmill far behind
+O libre piezas/lamina.html | De un solo color | sub: baratos | dicho: baratos | flor: liso | flor2: liso | ancho: 1500 | alto: 760 | en: "La mayoría"
+
+> Los que todo el mundo quiere son otros. Los llaman rotos. [0.4] Tienen los pétalos blancos, cruzados por llamas rojas o moradas, y no hay dos iguales. | pausa: 0.5
+O libre piezas/lamina.html | Los rotos | medio: Pétalos blancos | sub: llamas rojas | dicho: llamas rojas | flor: blanco | flor2: semper | ancho: 1500 | alto: 760 | en: "Los llaman"
+O foto @archivo/great-tulip-book | color | pie: No hay dos iguales | en: "y no hay dos"
+
+> Lo raro es que nadie sabe cómo conseguirlos. [0.4] Un bulbo puede dar flores lisas durante años y, de pronto, una primavera, salir roto. | pausa: 0.5
+V vivero/florista | medium, locked-off camera: the grower kneels in a bed of plain red tulips and stares at a single flamed one standing among them, touching a petal with one finger | dice: Nadie sabe / *cómo* @abajo nitido #apunte
+O libre piezas/lamina.html | De pronto | sub: roto | dicho: salir roto | flor: liso | flor2: lisoroto | ancho: 1500 | alto: 760 | en: "Un bulbo"
+
+> La respuesta tardó tres siglos en llegar. [0.4] En mil novecientos veintiocho, Dorothy Cayley, una investigadora de un instituto de horticultura inglés, demostró que esas llamas las pinta un virus. | pausa: 0.4
+G piezas/doscientos.html | Tres siglos | desde: 1637 | hasta: 1928 | que: la fiebre | quien: la respuesta | luego: mil novecientos | fondo: sigue
+V laboratorio | medium from behind, slow push-in: a woman scientist in a white coat, her hair in a bun, bends over a brass microscope beside a row of potted flamed tulips, glasshouse light | en: "Dorothy Cayley" | trans: flash
+V @k04.3 | en: "las pinta" | dice: Las pinta / un *virus*
+
+> Lo contagian los pulgones, al pasar de una planta a otra.
+V vivero | extreme macro, slow rack focus: tiny green aphids crawl from one tulip stem across a touching leaf onto the next plant | dice: Los *pulgones* @abajo nitido #apunte
+
+> Y ese virus tiene un precio. Debilita el bulbo, que cada año da menos hijos. [0.5] Así que los tulipanes más bellos son también los más difíciles de multiplicar. | pausa: 0.3
+V vivero/florista | macro, top-down: the grower's earth-stained hands lift a tulip bulb from the soil and break off one single tiny offset bulb, laying it in a wooden tray | dice: Cada año, / menos *hijos* @abajo nitido
+T dice | Los más bellos, / los más difíciles / de *multiplicar* | fondo: sigue | en: "Así que"
+
+~ 2.4
+V jardin | macro, locked-off camera: one flamed tulip trembles in the wind in front of a dark brick wall, the edge of a petal already turning brown | dura: 4
+
+> Lo más caro de Holanda es una flor enferma. | pausa: 0.9
+T dice | Lo más caro de Holanda / es una flor *enferma* | fondo: sigue
+
+> El más famoso de todos se llama Semper Augustus. [0.4] En mil seiscientos veinticuatro, un cronista cuenta que solo existe una docena de bulbos, y que todos son de un mismo dueño, que no vende ninguno. | pausa: 0.4
+A @archivo/semper-augustus | pie: Acuarela del siglo XVII | lado: der | dice: Semper / *Augustus* @izq
+G piezas/bulbos.html | Una docena | desde: un cronista | hasta: una docena | ancho: 1500 | alto: 700 | fondo: sigue | en: "un cronista"
+V casa | macro, slow push-in: a hand in a black sleeve lays a single tulip bulb on straw inside a small iron-bound chest, closes the lid and turns the key | en: "y que todos" | dice: No vende / *ninguno* @abajo nitido #apunte
+
+> Al año siguiente le ofrecen tres mil florines por un solo bulbo, lo que gana un artesano en diez años. [0.6] Y ni así vende. | pausa: 0.9
+G piezas/dato.html | Por un solo bulbo | valor: 3.000 florines | dicho: tres mil | sub: lo que gana un artesano en diez años | ancho: 1640 | alto: 640 | fondo: sigue
+V casa | wide, locked-off camera: the iron-bound chest stands alone on the carpeted table of the empty front room, light from the tall window falling across the marble floor | en: "Y ni así" | dice: Ni así / *vende*
+
+== El comercio del viento
+
+~ 2.8
+G piezas/capitulo.html | El comercio del viento | num: III | fondo: @948ffa21
+
+> El tulipán tiene un problema para quien quiere comerciar con él. [0.3] Florece una o dos semanas, en primavera. A principios del verano se saca el bulbo de la tierra, y en otoño se vuelve a plantar. | pausa: 0.4
+V vivero/florista | medium, slow tracking shot: the grower walks along his beds of tulips in full bloom, brushing the flowers with his open hand
+G piezas/calendario.html | Florece | fuera: se saca el bulbo | dentro: se vuelve a plantar | fondo: sigue | en: "Florece"
+
+> Durante años, los bulbos solo se venden en verano, con el bulbo en la mano. [0.9] Pero hacia mil seiscientos treinta y cuatro, los floristas empiezan a venderlos también en invierno, cuando están enterrados. | pausa: 0.4
+V vivero/florista | medium, locked-off camera: in summer sunlight the grower hands a dry tulip bulb over the fence to a buyer in a black hat, who weighs it in his palm, wooden trays of bulbs between them | dice: Con el bulbo / *en la mano*
+F @7c12ee68 | mov: pan-der | en: "Pero hacia" | rotulo: Invierno / hacia 1634
+V vivero | macro, slow push-in: a small wooden name stake stands in the frozen soil of an empty flowerbed, frost on the ground, nothing growing | en: "también en invierno" | dice: Los bulbos, / *enterrados* @abajo nitido #apunte
+
+> Así que lo que se compra ya no es una flor. Es un papel. [0.8] Un contrato que dice que, cuando se desentierre el bulbo, a principios del verano, será tuyo y tendrás que pagarlo. | pausa: 0.5
+G piezas/noflores.html | Es un papel | flores: lo que se compra | no: ya no es una flor | promesa: Es un papel | membrete: Contrato de tulipanes · reconstrucción | fondo: sigue
+V @k03.3 | en: "Un contrato"
+V taberna | macro, slow push-in: a folded contract with a red wax seal lies on the tavern table between a pewter tankard and a clay pipe, candlelight flickering over it | en: "cuando se desentierre" | dice: Será tuyo / y tendrás que *pagarlo* @abajo nitido #apunte
+
+> Para saber qué están comprando, los floristas encargan libros de tulipanes. Son catálogos pintados a la acuarela, con cada flor, su nombre y, a veces, su precio. | pausa: 0.4
+A @archivo/libro-tulipanes | pie: Libro de Judith Leyster, 1643 | lado: izq | dice: Libros de / *tulipanes* @der
+A @archivo/admirael | pie: Catálogo de 1637, con el precio a mano | lado: der | fondo: sigue | en: "Son catálogos" | dice: Su nombre / y su *precio* @izq
+
+> Los tratos se cierran de noche, en las tabernas, en reuniones que llaman colegios. Cada colegio tiene sus reglas y un secretario, que apunta cada venta. [0.4] Si hay acuerdo, el comprador paga una pequeña comisión. La llaman el dinero del vino. | pausa: 0.5
+A @archivo/taberna-epoca | pie: Adriaen van Ostade, 1665 | lado: der | dice: En las / *tabernas* @izq
+V taberna | wide, slow push-in through tobacco smoke: the tavern back room at night, a dozen men in black hats crowd around the long table lit by candles, tankards and clay pipes in their hands | en: "en reuniones" | dice: Los *colegios* @abajo nitido #apunte
+V @k02.4 | en: "un secretario"
+V @k03.4 | en: "Si hay acuerdo"
+V taberna | macro: pewter tankards clash together above the table, beer spilling over, candle flames shaking | en: "una pequeña comisión"
+V taberna | macro, top-down: three small silver coins drop one after another onto the dark table beside an earthenware wine jug and a tin cup | en: "La llaman" | dice: El dinero / del *vino*
+
+> Pero lo importante es lo que no se paga. [0.9] Al firmar, nadie pone el dinero del bulbo. Eso será en verano. [0.5] Y mientras tanto, ese contrato se le puede vender a otro. Y ese, a otro más. | pausa: 0.9
+T dice | Lo que / *no se paga* | fondo: sigue
+G piezas/cadena.html | Nadie pone el dinero | dos: vender a otro | tres: a otro más | en: "Al firmar"
+
+> Un mismo bulbo puede pasar por cinco compradores sin salir de la tierra, y sin que ninguno haya pagado todavía un florín. | pausa: 0.5
+V vivero | very wide, slow push-in: the grower's garden in deep winter at dusk, the empty beds under snow, wind blowing powder snow across the frozen ground, bare name stakes | cifra: 5 / compradores | dice: Ninguno ha pagado / *un florín* @abajo nitido #apunte
+
+~ 2.2
+V vivero | wide, locked-off camera: a wooden windmill turns slowly against a heavy grey winter sky, bare frozen fields and empty snow-covered beds below it, no flowers and no green anywhere | dura: 5
+
+> Los holandeses le ponen un nombre a aquello. [0.4] Lo llaman el comercio del viento. | pausa: 1.0
+T dice | El comercio / del *viento* | fondo: sigue | en: "Lo llaman"

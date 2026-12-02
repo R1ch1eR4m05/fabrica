@@ -1,0 +1,3 @@
+{
+ "_nota": "La luz de cada plano, cuando no es la de su capítulo: {id del plano: ambiente}. Los ambientes son los de tresd/lib/escenario.py (AMBIENTES); el de cada capítulo se pone en mundo.json → ambiente_de_capitulo. El ambiente lo decide quién protagoniza esa frase, no el capítulo en que cae."
+}

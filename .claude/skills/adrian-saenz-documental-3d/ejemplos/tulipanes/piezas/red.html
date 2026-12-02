@@ -1,0 +1,23 @@
+<style>
+  /* quién compraba: una etiqueta de vitela en el centro y tres alrededor, unidas por trazos de pluma que se dibujan
+     cuando el narrador nombra cada una. Los trazos acaban antes de las etiquetas: ninguno toca una letra.
+     {{1}}: la del centro · a, b, c: las de alrededor (arriba, abajo a la derecha, abajo a la izquierda) */
+  .red { position: absolute; inset: 0; }
+  .red .et { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; padding: 22px 60px 26px; white-space: nowrap; text-align: center; }
+  .red .centro { left: 960px; top: 500px; font-family: "IM Fell English SC", serif; font-size: 78px; line-height: 1.05; }
+  .red .nodo { font-family: "IM Fell English", serif; font-style: italic; font-size: 84px; line-height: 1.05; color: #b02a17; }
+  .red .na { left: 960px; top: 170px; } .red .nb { left: 1500px; top: 860px; } .red .nc { left: 420px; top: 860px; }
+  .red svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .red svg path { fill: none; stroke: #f6806a; stroke-width: 9; stroke-linecap: round; }
+</style>
+<div class="red">
+  <svg viewBox="0 0 1920 1080">
+    <path data-cuando="{{a}}" data-efecto="dibuja" data-dura="0.4" d="M960 404 L960 266" />
+    <path data-cuando="{{b}}" data-efecto="dibuja" data-dura="0.4" d="M1180 596 L1392 760" />
+    <path data-cuando="{{c}}" data-efecto="dibuja" data-dura="0.4" d="M740 596 L528 760" />
+  </svg>
+  <div class="et vitela centro" data-con="voz" data-por="palabra" data-efecto="tinta">{{1}}</div>
+  <div class="et vitela nodo na" data-cuando="{{a}}" data-efecto="tinta" data-dura="0.4">{{a}}</div>
+  <div class="et vitela nodo nb" data-cuando="{{b}}" data-efecto="tinta" data-dura="0.4">{{b}}</div>
+  <div class="et vitela nodo nc" data-cuando="{{c}}" data-efecto="tinta" data-dura="0.4">{{c}}</div>
+</div>

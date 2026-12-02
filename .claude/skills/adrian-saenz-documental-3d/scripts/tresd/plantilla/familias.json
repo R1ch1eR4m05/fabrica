@@ -1,0 +1,6 @@
+{
+ "_nota": "Qué planos pasan a 3D y con qué familia, cuando no vale lo de serie (ver la cabecera de encargos.py). \"G\": otra familia para una plantilla de pieza ({\"anillos.html\": \"cifra\"}); \"plano\": otra familia para un plano concreto ({\"c03p012\": \"sello\"}); \"fuera\": lo que se queda en 2D (un tipo: \"M\"; tipo.variante: \"T.fecha\"; una familia; o un id). Después de cambiar algo: encargos.py.",
+ "G": {},
+ "plano": {},
+ "fuera": []
+}

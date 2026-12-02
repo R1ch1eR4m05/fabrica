@@ -1,0 +1,112 @@
+
+
+== La leyenda
+@mundo gabinete chinchetas=no hilos=no atrezo=no
+
+~ 2.8
+G piezas/capitulo.html | La leyenda | num: VI | fondo: @archivo/alegoria-tulipomania
+
+> Entonces, ¿de dónde sale la historia del país arruinado? | pausa: 0.5
+V @k01.5
+T dice | ¿De dónde sale / la historia del / *país arruinado?* | fondo: sigue | en: "la historia"
+
+> Sale de la propaganda. [1.2] En los años siguientes, Holanda se llena de panfletos, estampas y cuadros que se burlan de los floristas. Los escriben moralistas, a los que todo aquello les parece un pecado. | pausa: 0.4
+V imprenta | wide, slow lateral tracking shot: a printer pulls the bar of the wooden hand press while an apprentice hangs wet printed sheets on a line across the shop, light from the leaded window | dice: *Propaganda* #lema
+O foto @archivo/tooneel-flora | color | pie: «Tooneel van Flora», 1637 | en: "En los años siguientes"
+O foto @archivo/gorro-flora | color | pie: El gorro de bufón de Flora, 1637 | id: gorro | en: "estampas"
+V imprenta | macro, slow push-in: an ink-stained hand peels a freshly printed sheet with a satirical woodcut off the bed of the press | en: "Los escriben" | dice: Les parece / un *pecado* @abajo nitido #apunte
+
+> En un cuadro, los compradores de tulipanes son monos. [0.9] En otro, viajan en un carro de locos que el viento empuja hacia el mar. | pausa: 0.5
+O foto @archivo/alegoria-tulipomania | color | pie: Son monos | id: monos
+O foto @archivo/carro-flora | color | pie: Un carro de locos | id: carro | en: "En otro"
+
+> Son sátiras, y exageran a propósito. [0.4] Pero pasa el tiempo, y alguien acaba leyéndolas como si fueran noticias. | pausa: 0.5
+O vista | gorro, monos, carro
+V despacho | macro, slow lateral slide: a magnifying glass moves over an old satirical print lying open in a book on the mahogany desk, warm lamp light | en: "Pero pasa" | trans: flash | dice: Como si fueran / *noticias* @abajo nitido #apunte
+
+> Doscientos años después, en mil ochocientos cuarenta y uno, un periodista escocés, Charles Mackay, publica un libro sobre los grandes delirios de las multitudes. [0.4] Y dedica un capítulo a los tulipanes. | pausa: 0.4
+G piezas/doscientos.html | Doscientos años después | desde: 1637 | hasta: 1841 | que: la fiebre | quien: el libro | luego: mil ochocientos | fondo: sigue
+A @archivo/mackay | pie: Charles Mackay | lado: izq | fondo: sigue | en: "un periodista" | dice: Un periodista / *escocés* @der
+F despacho | a thick old book bound in dark green cloth lies closed on the mahogany desk beside the inkstand, the gilt lettering on its spine worn away, warm lamp light | mov: push | en: "publica" | dice: Los delirios / de las *multitudes*
+V despacho | macro, slow push-in: a hand with a steel pen writes quickly across a sheet of paper under the green lamp, piles of old books around it, rain running down the window | en: "Y dedica"
+
+> Su fuente principal es un profesor alemán del siglo dieciocho, que a su vez se había fiado de aquellos panfletos. [0.5] Y Mackay lo cuenta todo como si hubiera pasado. | pausa: 0.5
+G piezas/copias.html | Un profesor alemán | dos: aquellos panfletos | tres: Y Mackay | fin: como si hubiera pasado
+
+> Cuenta que nobles, criadas y hasta deshollinadores se metieron en el negocio de los tulipanes. [0.4] Y que el comercio del país sufrió un golpe del que tardó muchos años en recuperarse. | pausa: 0.4
+C | «Nobles, ciudadanos, granjeros, artesanos, marineros, lacayos, criadas, [[incluso deshollinadores]] y ropavejeras se metieron en los tulipanes.» | cabecera: Charles Mackay / 1841 | fuente: «Extraordinary Popular Delusions» | resalte: "deshollinadores"
+V puerto | wide, locked-off camera: the quay deserted under a grey sky, ships with bare masts moored in a row, the crane standing still, a single dog trotting across the planks | en: "Y que el comercio" | dice: Muchos años / en *recuperarse* @abajo nitido #apunte
+
+> Y cuenta su historia más famosa. [0.4] Un marinero entra en el despacho de un comerciante, ve sobre el mostrador algo que le parece una cebolla, y se la lleva para acompañar su arenque. | pausa: 0.4
+V contaduria/marinero | wide, slow push-in: the sailor steps in through the open door of the counting-house, the merchant bent over his ledgers with his back turned, a single bulb lying on the counter among folded silks
+V contaduria/marinero | macro: the sailor's rough hand slides the bulb off the counter and into the pocket of his breeches | en: "ve sobre" | dice: Una *cebolla* @abajo nitido #apunte
+V puerto/marinero | medium, slow push-in: the sailor sits on a coil of rope on the quay and bites into a peeled bulb as if it were an onion, a smoked herring in his other hand, tall ships behind him | en: "y se la lleva"
+
+> Era un Semper Augustus. [0.5] Según Mackay, aquel desayuno costó tres mil florines, y al marinero, unos meses de cárcel. | pausa: 0.6
+V contaduria | wide, slow push-in: a merchant in black hurries out through the open door of the counting-house onto the quay, two clerks following him, all three looking along the water with their hands raised | dura: 5 | dice: Era un / *Semper Augustus*
+G piezas/tasa.html | Aquel desayuno | precio: 3.000 florines | dicho: tres mil | sub: unos meses de cárcel | flor: bulbo | cuerpo: 128 | ancho: 1560 | alto: 640 | fondo: sigue | en: "aquel desayuno"
+
+> Es una gran historia. [0.5] El problema es que el dueño de los Semper Augustus no vendía sus bulbos a nadie, y que ese marinero no aparece en ningún documento de la época. | pausa: 0.6
+O texto | Es una gran historia. | tachar | tacha_en: "El problema"
+A @archivo/semper-augustus | pie: Semper Augustus | lado: der | en: "el dueño" | dice: No vendía / a *nadie* @izq
+T dice | No aparece en / *ningún documento* | fondo: sigue | en: "y que ese"
+
+> Pero el libro de Mackay se convierte en un clásico, y todavía se sigue reeditando. [0.4] Desde entonces, cada vez que un precio se dispara, alguien vuelve a nombrar los tulipanes. | pausa: 0.8
+A @archivo/tulip-folly | pie: «La locura de los tulipanes», 1882 | lado: izq | dice: Un *clásico* @der
+V bolsa | wide, slow push-in: traders in shirtsleeves stare up at a wall of glowing red screens, one of them holding his head in his hands, the room lit only by the cold light of the screens and the ceiling panels, no candles and no flames | en: "Desde entonces" | trans: flash | credito: Recreación | dice: Vuelven a nombrar / los *tulipanes*
+
+== Los archivos
+
+~ 2.8
+G piezas/capitulo.html | Los archivos | num: VII | fondo: @lugar-archivo
+
+> Durante mucho tiempo, la versión de Mackay se repitió sin más. [0.4] Hasta que una historiadora, Anne Goldgar, se fue a los archivos de Holanda a leer los contratos, los pleitos y los testamentos de aquellos años. | pausa: 0.5
+F @eb91cdf1 | mov: pan-der | credito: Recreación | dice: Se repitió / *sin más* @abajo nitido #apunte
+V @k05.1 | en: "Hasta que" | credito: Recreación | hf: vox-annotate ; text: A los archivos ; keyword: archivos ; note: ; style: underline ; accent: marca ; exit: fade ; velo
+V archivo | macro, top-down: hands in white cotton gloves untie the ribbon of a bundle of seventeenth-century notarial papers and spread them out on the oak table | en: "a leer" | credito: Recreación | dice: Contratos, / pleitos, / *testamentos* @abajo nitido #apunte
+
+> Lo que encontró no se parece a la leyenda. [0.9] Los que comerciaban con tulipanes no eran todo el país. Identificó a unas trescientas cincuenta personas. Y las que pagaron precios muy altos fueron treinta y siete. | pausa: 0.5
+V @k05.2 | credito: Recreación | dice: No se parece / a la *leyenda*
+V @k27.2 | en: "Los que comerciaban" | dice: No eran / *todo el país* @abajo nitido #apunte
+G piezas/dato.html | Los que comerciaban | valor: 350 personas | dicho: trescientas cincuenta | ancho: 1500 | alto: 600 | fondo: sigue | en: "Identificó"
+V archivo | macro, slow push-in: a finger in a white cotton glove runs down a column of names and sums in an old ledger and stops at one line | en: "Y las que pagaron" | credito: Recreación | cifra: 37 / pagaron precios muy altos
+
+> Buscó a los arruinados, a los que lo habían perdido todo. [0.6] No encontró ni un solo caso de quiebra que se pudiera achacar a los tulipanes. Y nadie se tiró a los canales. | pausa: 0.5
+V archivo | wide, slow push-in: the quiet archive reading room, a person seen from behind sits reading at the oak table among stacks of grey cardboard boxes, soft light from the tall window | dura: 5 | credito: Recreación | dice: Buscó a los / *arruinados*
+G piezas/cedula.html | Ni un solo caso | sub: de quiebra | letra: 112 | ancho: 1500 | alto: 460 | fondo: sigue | en: "No encontró"
+V @k01.4 | en: "Y nadie" | dice: Nadie se tiró / a los *canales* @abajo #apunte
+
+> Tampoco hay rastro de una crisis. La economía de Holanda siguió creciendo. [0.4] Cinco años después, Rembrandt pintaba La ronda de noche. | pausa: 0.5
+V puerto | wide, slow tracking shot along the quay: dock workers roll barrels and carry sacks down the gangway of a tall merchant ship, gulls wheeling, hazy silver light on the water | dice: Siguió / *creciendo*
+A @archivo/ronda-noche | pie: La ronda de noche, 1642 | en: "Cinco años"
+
+> Lo que sí se rompió fue otra cosa. [0.4] En un país que vivía de la palabra dada, muchos compradores se negaron a cumplir la suya, y los pleitos entre vecinos y socios se alargaron más de un año. | pausa: 0.4
+V canal/comerciante,florista | medium, locked-off camera: the merchant and the grower pass each other on the snowy bridge without a greeting, each looking the other way
+V @k03.5 | en: "se negaron"
+V tribunal | wide, locked-off camera: six judges in black robes and white ruffs sit along the green table, one of them pushes a bundle of papers back across it towards a group of growers standing with their hats in their hands | en: "y los pleitos" | dice: Pleitos entre / *vecinos* @abajo nitido #apunte
+
+> Lo que se perdió no fue dinero. [0.5] Fue la confianza. | pausa: 0.9
+T dice | No fue dinero. / Fue la *confianza* | fondo: sigue
+
+> Así que la burbuja fue real. [0.4] Durante unas semanas, un bulbo llegó a valer lo que una casa, y después no valió nada. [0.5] Lo que nunca existió fue la ruina de todo un país. | pausa: 0.8
+V subasta | very wide from a high gallery, locked-off camera: the whole packed auction hall seen from above, rows of black hats and white collars, the auctioneer tiny on his platform | dice: La burbuja / fue *real*
+V @k02.1 | en: "un bulbo"
+V @k01.3 | en: "lo que una casa"
+F @7c12ee68 | mov: pull | en: "y después" | dice: No valió / *nada*
+H vox-annotate | text: La ruina de todo un país | keyword: ruina | note: nunca existió | style: circle | accent: marca | exit: fade | fondo: sigue | en: "Lo que nunca"
+
+> ¿Y por qué seguimos contando la otra versión? [0.5] Goldgar lo explicó con una frase. [0.5] Es una gran historia, y lo es porque hace que la gente parezca tonta. | pausa: 0.9
+T dice | Seguimos contando / la *otra versión* | fondo: sigue
+G piezas/cita.html | Es una gran historia, y lo es porque hace que la gente parezca tonta | autor: Anne Goldgar, historiadora | obra: 2020 | letra: 90 | ancho: 1660 | alto: 520 | fondo: sigue | en: "Goldgar lo explicó"
+
+> Holanda nunca dejó los tulipanes. Hoy cultiva miles de millones de bulbos cada año, y los vende en todo el mundo. | pausa: 0.6
+V campos | very wide aerial shot, slow forward flight over the striped tulip fields at sunrise, a tractor moving along the farm road far below | trans: flash | credito: Recreación | rotulo: Holanda / Hoy | dice: Miles de / *millones* @abajo nitido #apunte
+A @archivo/campos-tulipanes | pie: Campos de tulipanes en Holanda | en: "y los vende"
+
+> ¿Y el Semper Augustus? [0.9] Ya no existe. [0.6] Lo mató el mismo virus que lo hacía único. | pausa: 1.2
+V @k04.4 | dice: ¿Y el Semper / Augustus? @abajo nitido
+G piezas/final.html | Semper Augustus | sub: ya no existe | en: "Ya no existe"
+
+> Las llamas por las que alguien llegó a ofrecer el precio de una casa, hoy solo se pueden ver en un cuadro. | pausa: 2.2
+A @archivo/semper-augustus | pie: Acuarela del siglo XVII | lado: izq | trans: fundido | dice: Hoy, solo / en un *cuadro* @der
+

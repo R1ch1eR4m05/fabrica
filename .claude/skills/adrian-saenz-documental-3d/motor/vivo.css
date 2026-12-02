@@ -1,0 +1,33 @@
+/* Texto que acompaña a la voz, fondo vivo y foto real como objeto. Es solo la base: el tamaño, la letra, el color
+   y la colocación de cada cosa se visten en el estilo.css de cada vídeo (.dice, .dice .u.clave, .fondo-velo…). */
+
+/* ───────────── texto que entra palabra a palabra con la voz ───────────── */
+.dice { position: absolute; display: flex; flex-direction: column; gap: .1em; max-width: 62%; font-family: var(--f-dice, var(--f-titular)); font-weight: 800; font-size: 96px; line-height: 1.08; letter-spacing: -.005em; color: var(--tinta); text-shadow: 0 4px 44px rgba(0,0,0,.6); }
+.dice.corto { font-size: 150px; }
+.dice.largo { font-size: 70px; }
+.dice .renglon { display: block; }
+.dice .u { display: inline-block; white-space: nowrap; }
+.dice .u.clave { color: var(--acento); }
+.dice.pos-centro { left: 50%; top: 50%; transform: translate(-50%, -50%); align-items: center; text-align: center; }
+.dice.pos-arriba { left: 50%; top: 11%; transform: translateX(-50%); align-items: center; text-align: center; }
+.dice.pos-abajo { left: 50%; bottom: 13%; transform: translateX(-50%); align-items: center; text-align: center; }
+.dice.pos-izq { left: 7%; top: 50%; transform: translateY(-50%); align-items: flex-start; text-align: left; max-width: 46%; }
+.dice.pos-der { right: 7%; top: 50%; transform: translateY(-50%); align-items: flex-end; text-align: right; max-width: 46%; }
+.velo-dice { position: absolute; inset: 0; background: var(--velo-dice, radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,.5), rgba(0,0,0,.72))); opacity: 0; pointer-events: none; }
+.grafico.dice-g { display: block; }
+
+/* ───────────── fondo de un gráfico ───────────── */
+/* la imagen desenfocada de fondo, en cualquier gráfico (cada tipo puede afinar su filtro) */
+.fondo-img { position: absolute; inset: -5%; width: 110%; height: 110%; object-fit: cover; display: block; filter: blur(24px) brightness(.34) saturate(.75); pointer-events: none; }
+/* fondo vivo: el metraje anterior sigue debajo del gráfico */
+.fondo-vid { position: absolute; inset: -5%; width: 110%; height: 110%; object-fit: cover; display: block; }
+.grafico.con-fondo-vivo { background: transparent; }
+.fondo-velo { position: absolute; inset: 0; background: var(--fondo); opacity: var(--fondo-vivo-velo, .58); pointer-events: none; }
+.fondo-nitido { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: var(--etalonaje, none); pointer-events: none; }
+
+/* ───────────── foto o documento real como objeto ───────────── */
+.archivo-pie { position: absolute; left: 50%; transform: translateX(-50%); padding: 10px 22px; font-family: var(--f-etiqueta); font-size: 30px; font-weight: 600; letter-spacing: .04em; color: var(--tinta); text-shadow: 0 2px 16px rgba(0,0,0,.7); white-space: nowrap; }
+
+/* ───────────── una pieza propia como objeto, centrada sobre el fondo del plano (G … | ancho: | alto:) ───────────── */
+.grafico.libre-g.con-caja { display: flex; align-items: center; justify-content: center; }
+.grafico.libre-g .libre.caja { position: relative; flex: none; }

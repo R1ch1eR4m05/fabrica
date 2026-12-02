@@ -1,0 +1,12 @@
+
+/* ───────── VERSIÓN 2 (el vídeo con la capa gráfica en 3D) ─────────
+   La frase que acompaña a la voz ya no vela ni desenfoca el plano ni lo tapa por el centro: ahora que el metraje
+   lleva cámara y los gráficos son 3D, se ve nítido debajo y la frase lo acompaña desde el tercio inferior izquierdo,
+   por encima del rótulo de lugar y fecha. Las laterales (@izq, @der) siguen donde estaban: el 3D les deja su hueco. */
+.dice { font-size: 108px; line-height: 1.04; text-shadow: 0 2px 14px rgba(0,0,0,.95), 0 0 44px rgba(0,0,0,.85), 0 0 90px rgba(0,0,0,.6); }
+.dice.corto { font-size: 138px; }
+.dice.largo { font-size: 84px; }
+.dice.pos-centro, .dice.pos-abajo { left: 84px; right: auto; top: auto; bottom: 208px; transform: none; align-items: flex-start; text-align: left; }
+.dice.pos-izq { left: 84px; }
+.dice.pos-der { right: 84px; }
+.dice.dice-cita.pos-abajo, .dice.dice-cita.pos-centro { left: 84px; bottom: 208px; }

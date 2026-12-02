@@ -1,0 +1,22 @@
+<style>
+  /* los doce Semper Augustus que cuenta el cronista: doce bulbos (una acuarela generada, repetida) que aparecen uno a uno */
+  .blb { width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 30px 60px; }
+  .blb .red { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(2, 1fr); gap: 0 8px; width: 1320px; height: 430px; }
+  .blb .red img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  .blb .t { font-family: "IM Fell English SC", serif; font-size: 108px; line-height: 1; white-space: nowrap; }
+</style>
+<div class="blb vitela">
+  <div class="red"><img class="funde-claro" src="@ilustracion-bulbo" alt="" /></div>
+  <div class="t" data-cuando="{{hasta|doce}}" data-efecto="sube">{{1}}</div>
+</div>
+<script type="text/x-doc">
+  // el cronista los cuenta: los doce bulbos entran uno a uno y el último llega con la palabra «doce»
+  var red = raiz.querySelector(".red"), base = red.querySelector("img");
+  var desde = T("{{desde|un cronista}}"), hasta = T("{{hasta|doce}}"), paso = Math.max(0.06, (hasta - desde) / 12);
+  for (var i = 0; i < 12; i++) {
+    var b = i ? base.cloneNode(true) : base;
+    b.style.rotate = ((i * 37) % 17 - 8) + "deg";
+    if (i) red.appendChild(b);
+    tl.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "power1.out" }, desde + i * paso);
+  }
+</script>

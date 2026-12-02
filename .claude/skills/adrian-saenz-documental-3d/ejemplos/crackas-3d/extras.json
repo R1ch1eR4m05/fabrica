@@ -1,0 +1,143 @@
+{
+ "_nota": "Planos de VÍDEO REAL (Higgsfield) que se rehacen en 3D porque llevan letras, cifras o interfaces mal generadas (auditoría de los clips, con hojas de fotogramas grandes). Norma del dueño: lo que lleve texto se hace con render, no con Higgsfield. encargos.py los añade como encargos con su duración y su voz; `que` dice lo que tiene que contar el plano; `mal` lo que estaba mal en el clip.",
+ "c01p002": {
+  "familia": "aparato",
+  "motivo": "movil_llamando",
+  "ambiente": "cuarto",
+  "que": "El móvil del chaval sobre su escritorio, LLAMANDO: pantalla de llamada saliente con la foto de archivo y el nombre de John Brennan, «Director de la CIA», «Llamando…» y un solo botón (colgar). Se dice «y marca el número del director de la CIA». Absorbe el plano siguiente (c01p003, la foto de Brennan), que el dueño quitó el 19-11-2026 porque los dos se sucedían demasiado deprisa: ver tresd/continuaciones.json.",
+  "mal": "teclado de marcar con cifras repetidas y una mano pulsando sin sentido"
+ },
+ "c01p006": {
+  "familia": "aparato",
+  "motivo": "tecla_intro",
+  "ambiente": "cuarto",
+  "que": "Macro de un teclado: la tecla Intro baja de golpe y la luz del monitor estalla en blanco sobre la mesa a oscuras. Es el golpe que rompe la música de la intro (sfx tecla + impacto).",
+  "mal": "teclado sin leyendas y con teclas de tamaños arbitrarios"
+ },
+ "c03p011": {
+  "familia": "aparato",
+  "motivo": "teclado_teclea",
+  "ambiente": "cuarto",
+  "que": "Macro de un teclado de portátil: unas pocas teclas bajan seguidas, como tecleando una cadena corta. Sin manos.",
+  "mal": "leyendas de las teclas inventadas"
+ },
+ "c03p014": {
+  "familia": "aparato",
+  "motivo": "libreta_portatil",
+  "ambiente": "cuarto",
+  "que": "Cenital de un escritorio: una libreta con cuatro cifras apuntadas a boli junto a un portátil en cuyo campo van apareciendo esas mismas cifras. Él copia los últimos cuatro números de la tarjeta.",
+  "mal": "números que son garabatos, marcas inventadas"
+ },
+ "c03p028": {
+  "familia": "aparato",
+  "motivo": "fijo_suena",
+  "ambiente": "despacho",
+  "que": "El teléfono fijo de un despacho sonando a oscuras, con su piloto rojo parpadeando.",
+  "mal": "aparato inventado, sin teclado"
+ },
+ "c04p015": {
+  "familia": "aparato",
+  "motivo": "movil_tapa",
+  "ambiente": "cuarto",
+  "que": "Un móvil de prepago de tapa, abierto sobre la mesa: en su pantallita se repite la rellamada una y otra vez (un contador de llamadas que sube).",
+  "mal": "teclas con símbolos inventados"
+ },
+ "c04p028": {
+  "familia": "aparato",
+  "motivo": "fijo_marca",
+  "ambiente": "despacho",
+  "que": "El teléfono de mesa de una redacción, con un cuaderno y un boli al lado: en su pantalla se va marcando un número y el piloto de línea se enciende.",
+  "mal": "teclas sin cifras, cuaderno con garabatos"
+ },
+ "c04p029": {
+  "familia": "aparato",
+  "motivo": "inalambrico_suena",
+  "ambiente": "despacho",
+  "que": "Un teléfono inalámbrico viejo en su base, sobre un escritorio de casa con sobres y papeles: suena (pantalla encendida, «Llamada entrante»).",
+  "mal": "teclado nítido con leyendas falsas y folletos de galimatías"
+ },
+ "c04p042": {
+  "familia": "aparato",
+  "motivo": "centralita",
+  "ambiente": "despacho",
+  "que": "Un teléfono de centralita de oficina con todas las teclas de línea parpadeando a la vez; la cámara acaba en macro sobre esas teclas encendidas.",
+  "mal": "teclas con cifras repetidas y sin orden"
+ },
+ "c02p005": {
+  "familia": "interfaz",
+  "motivo": "chat_corre",
+  "ambiente": "cuarto",
+  "que": "Un chat que corre en un monitor: van entrando mensajes cortos (barras de texto, sin frases legibles inventadas: solo lo que diga la voz o nada).",
+  "mal": "renglones de pseudotexto y marca de monitor inventada"
+ },
+ "c02p034": {
+  "familia": "interfaz",
+  "motivo": "chat_mensajes",
+  "ambiente": "cuarto",
+  "que": "Mensajes de chat que van apareciendo en un monitor.",
+  "mal": "burbujas con pseudoletras a foco"
+ },
+ "c03p008": {
+  "familia": "interfaz",
+  "motivo": "ficha_cliente",
+  "ambiente": "frio",
+  "que": "La ficha de la cuenta de un cliente en la pantalla de una operadora de Verizon: campos (titular, número de cuenta, PIN) con el contenido en barras. La voz: «Dicen que tienen a un cliente esperando».",
+  "mal": "interfaz a foco de texto inventado"
+ },
+ "c03p010": {
+  "familia": "interfaz",
+  "motivo": "campo_cursor",
+  "ambiente": "frio",
+  "que": "Macro de pantalla: un campo de texto vacío con el cursor parpadeando y su rótulo «Código de empleado» (la voz: «Les piden un código de empleado»). El plano siguiente (c03p011) es el teclado: «Se lo inventan».",
+  "mal": "rótulo con letras inventadas, cursor doble"
+ },
+ "c03p021": {
+  "familia": "interfaz",
+  "motivo": "perfil_foto",
+  "ambiente": "cuarto",
+  "que": "El perfil de una cuenta de Twitter en pantalla (logotipo de archivo/logos): la imagen redonda del perfil se sustituye por la FOTO REAL de Brennan (archivo/brennan.jpg, la misma del resto del vídeo). La voz: «Gamble cambia entonces la imagen de su cuenta de Twitter. Pone una foto de Brennan». Ninguna otra cara; nombre y textos del perfil, en barras.",
+  "mal": "fotos de personas con cara reconocible y textos inventados"
+ },
+ "c03p026": {
+  "familia": "interfaz",
+  "motivo": "acceso_recarga",
+  "ambiente": "despacho",
+  "que": "La página de inicio de sesión del correo (AOL, logotipo de archivo/logos) recargándose tres veces, con un aviso de contraseña cambiada cada vez. La voz: «Así, tres veces, según su versión». El montaje pone encima un «3» grande y «Según su versión».",
+  "mal": "página con título y renglones inventados"
+ },
+ "c04p013": {
+  "familia": "interfaz",
+  "motivo": "chat_escribe",
+  "ambiente": "cuarto",
+  "que": "Un chat en un portátil en el que se escribe deprisa: el renglón de escritura se llena y se envía, varias veces.",
+  "mal": "burbujas de pseudotexto"
+ },
+ "c04p026": {
+  "familia": "interfaz",
+  "motivo": "ajustes_interruptor",
+  "ambiente": "cuarto",
+  "que": "Una página de ajustes de la cuenta de Verizon en un monitor (logotipo de archivo/logos): el puntero hace clic y un único interruptor, «Desvío de llamadas», cambia de estado. La voz: «Entra en su cuenta de Verizon y cambia un ajuste». Ojo: el plano siguiente (c04p027, la cadena) ya enseña un interruptor en un móvil: aquí es la página web en el monitor y el clic.",
+  "mal": "rótulos de galimatías, un dedo y un puntero a la vez"
+ },
+ "c04p040": {
+  "familia": "interfaz",
+  "motivo": "listas_corren",
+  "ambiente": "cuarto",
+  "que": "Se pulsa una tecla y dos pantallas se llenan de listas que corren hacia arriba (filas de datos en barras, con contador).",
+  "mal": "listados de garabatos"
+ },
+ "c01p021": {
+  "familia": "hoja",
+  "motivo": "folios_micro",
+  "ambiente": "frio",
+  "que": "La mesa de un compareciente en la sala del Senado: sus folios (texto en barras, sin frases inventadas) junto al micrófono de sala. Sin manos ni personas.",
+  "mal": "folios a foco con pseudotexto"
+ },
+ "c06p012": {
+  "familia": "hoja",
+  "motivo": "documento_mostrador",
+  "ambiente": "sumario",
+  "que": "Un documento judicial grueso, grapado, que se desliza sobre un mostrador de madera hasta quedar ante la cámara. Sin manos.",
+  "mal": "página a foco con renglones de galimatías"
+ }
+}

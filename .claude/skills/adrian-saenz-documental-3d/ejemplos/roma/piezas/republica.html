@@ -1,0 +1,20 @@
+<style>
+  .rep { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; font-family: "Cinzel", serif;
+    background-color: #4a3c32; background-image: url(@textura-marmol); background-size: 1800px 1800px; background-blend-mode: multiply; }
+  .rep::before { content: ""; position: absolute; inset: 0; background: radial-gradient(62% 70% at 50% 46%, rgba(255,226,170,.18) 0%, rgba(0,0,0,0) 44%, rgba(6,4,2,.86) 100%); }
+  .rep .t { position: relative; font-size: 178px; font-weight: 900; line-height: 1; letter-spacing: .05em; margin-right: -.05em; white-space: nowrap; text-align: center; color: #efe3c8;
+    text-shadow: 0 4px 0 rgba(0,0,0,.7), 0 -2px 0 rgba(255,244,214,.25); }
+  .rep .s { position: relative; font-size: 54px; font-weight: 700; letter-spacing: .5em; margin-right: -.5em; white-space: nowrap; color: #e3d2a8; text-shadow: 0 3px 0 rgba(0,0,0,.75); }
+  .rep svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rep .sombra { fill: none; stroke: rgba(0,0,0,.75); stroke-width: 17; stroke-linejoin: miter; stroke-linecap: butt; }
+  .rep .grieta { fill: none; stroke: #b8322a; stroke-width: 9; stroke-linejoin: miter; stroke-linecap: butt; }
+</style>
+<div class="rep">
+  <div class="t" data-cuando="la República" data-efecto="golpe">LA REPÚBLICA</div>
+  <div class="s" data-cuando="herida" data-efecto="sube">HERIDA DE MUERTE</div>
+  <!-- la grieta parte la palabra en dos justo cuando el narrador dice «herida» -->
+  <svg viewBox="0 0 1920 1080">
+    <polyline class="sombra" data-cuando="herida" data-efecto="dibuja" data-dura="0.42" points="1290,70 1232,214 1280,300 1180,404 1222,492 1138,586" />
+    <polyline class="grieta" data-cuando="herida" data-efecto="dibuja" data-dura="0.42" points="1290,70 1232,214 1280,300 1180,404 1222,492 1138,586" />
+  </svg>
+</div>
