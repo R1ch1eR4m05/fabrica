@@ -86,6 +86,13 @@ def preparar(proy: Path, serie: Path | None) -> dict:
                   "d": round(seg, 3), "fotogramas": int(round(seg * FPS_SHORT))})
         encargos.append(e)
         t += seg
+    # piezas FIJAS de la marca (el cierre…): tresd/fijas.json → [{id, familia, segundos, salida: "CIERRE.mp4", sello: false}]
+    for td in _base.lee(tresd / "fijas.json", []) or []:
+        seg = float(td.get("segundos") or 5)
+        e = {k: v for k, v in td.items() if k != "segundos"}
+        e.update({"cap": "c01", "n": len(encargos) + 1, "tipo": "short", "t": 0.0, "d": round(seg, 3),
+                  "fotogramas": int(round(seg * FPS_SHORT))})
+        encargos.append(e)
     _base.escribe(tresd / "encargos.json", encargos)
     _base.escribe(proy / "guion.json", g)              # los id que faltaban quedan escritos
     faltan = sorted({e["familia"] for e in encargos if not (tresd / "lib" / f"p_{e['familia']}.py").exists()})
@@ -109,12 +116,23 @@ def clips(proy: Path) -> dict:
         if len(presentes) != n:
             faltan.append(f"{e['id']}: {len(presentes)}/{n} fotogramas")
             continue
-        destino = proy / "material" / f"3D-{e['id']}.mp4"
+        destino = proy / "material" / (e.get("salida") or f"3D-{e['id']}.mp4")
+        logo = proy / "material" / "logo.png"
+        sello = e.get("sello", True) and logo.exists()
         ultimo = max((carpeta / f"{f:04d}.png").stat().st_mtime for f in (1, n))
         if not destino.exists() or destino.stat().st_mtime < ultimo:
+            # el sello de la marca: el logo tal cual, chico, arriba a la IZQUIERDA dentro de la zona segura
+            # (arriba 250 px, izquierda 90; a la derecha van los botones de la app), con una sombra suave para leerse
+            if sello:
+                filtro = ["-i", str(logo), "-filter_complex",
+                          "[0:v]scale=1080:1920:flags=lanczos[v];[1:v]scale=200:-1:flags=lanczos,format=rgba,split[a][b];"
+                          "[b]colorchannelmixer=rr=0:gg=0:bb=0:aa=0.55,boxblur=4:1[s];[v][s]overlay=98:274[v2];"
+                          "[v2][a]overlay=96:270,format=yuv420p"]
+            else:
+                filtro = ["-vf", "scale=1080:1920:flags=lanczos,format=yuv420p"]
             r = subprocess.run([_base.ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-framerate", str(FPS_SHORT),
-                                "-start_number", "1", "-i", str(carpeta / "%04d.png"), "-frames:v", str(n),
-                                "-vf", "scale=1080:1920:flags=lanczos,format=yuv420p", *_base.codec_video(16, "slow"),
+                                "-start_number", "1", "-i", str(carpeta / "%04d.png"), *filtro, "-frames:v", str(n),
+                                *_base.codec_video(16, "slow"),
                                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(destino)],
                                capture_output=True, text=True, encoding="utf-8", errors="replace", env=_base.entorno(proy))
             if r.returncode != 0:

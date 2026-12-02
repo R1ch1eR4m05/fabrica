@@ -119,7 +119,7 @@ export async function hacerVoz(id, avisar = () => {}, opciones = {}) {
   const guion = leer(id, "guion.json");
   if (!guion) throw new Error("Primero hace falta el guion.");
   const estilo = leerEstilo(proyecto.estilo);
-  const pausaBase = (estilo.pausaEntreEscenas ?? 0.5) / ({ rapido: 1.35, pausado: 0.78 }[(proyecto.opciones || {}).ritmo] || 1);
+  const pausaBase = (guion.pausaEntreEscenas ?? estilo.pausaEntreEscenas ?? 0.5) / ({ rapido: 1.35, pausado: 0.78 }[(proyecto.opciones || {}).ritmo] || 1);
   const dir = dirProyecto(id);
   const tmp = path.join(dir, "_voz"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
   const vozId = proyecto.vozId || leerAjustes().vozPorEstilo?.[estilo.id] || vozDeEstilo(estilo.id);
@@ -143,7 +143,7 @@ export async function hacerVoz(id, avisar = () => {}, opciones = {}) {
 
   const piezas = [];   // wavs en orden
   const tiempos = [];  // por escena
-  let t = dialogos ? 0 : (estilo.inicioVoz ?? 0.4); // un respiro al principio (Levania: 0, la voz entra en el primer cuadro)
+  let t = dialogos ? 0 : (guion.inicioVoz ?? estilo.inicioVoz ?? 0.4); // un respiro al principio (Levania: 0, la voz entra en el primer cuadro)
   if (t > 0) piezas.push(await silencio(tmp, "ini", t));
 
   for (let k = 0; k < escenas.length; k++) {
@@ -218,7 +218,7 @@ export async function hacerVoz(id, avisar = () => {}, opciones = {}) {
     t += dur;
     if (pausa > 0) { piezas.push(await silencio(tmp, `p${k}`, pausa)); t += pausa; }
   }
-  const cola = estilo.colaFinal ?? 2;
+  const cola = guion.colaFinal ?? estilo.colaFinal ?? 2; // el guion puede acortarlos (Short que se pasa de 60 s)
   piezas.push(await silencio(tmp, "fin", cola)); t += cola;
 
   // unir todo y nivelar volumen
