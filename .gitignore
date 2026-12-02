@@ -28,3 +28,6 @@ ugcdrop/producto.png
 documentales/
 __pycache__/
 *.pyc
+
+# material pesado de marca (se hace en la laptop)
+estilos/corporativo/marcas/*/*.mp4

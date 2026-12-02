@@ -99,7 +99,7 @@
         "desde": 0,
         "hasta": 4.8,
         "etiqueta": "SHOWROOM · MORELIA",
-        "nota": "Cierre de marca fijo (estilos/corporativo/marcas/sryled/CIERRE.mp4): el LED en macro que se aleja hasta el logo con chispas. Se usa igual en todos los shorts de SRYLED."
+        "nota": "Cierre de marca fijo, hecho en Blender en 9:16 (estilos/corporativo/marcas/sryled/CIERRE.mp4; ver LEEME.md de esa carpeta). Se renderiza una sola vez y lo usan todos los shorts de SRYLED."
       }
     ],
     "fuentes": [
