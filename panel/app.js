@@ -1496,6 +1496,7 @@ function escuchar() {
       else if (S.vista === "inv" && ev.msg && ev.estado === "trabajando") avisar(ev.msg);
       return;
     }
+    if (S.vista === "estudio" && ev.id === "_imagenes" && ["listo", "error"].includes(ev.estado)) { clearTimeout(S.relojEstudio); S.relojEstudio = setTimeout(() => estudioVista(S.estudio?.marca, S.estudio?.lote), 500); }
     if (S.vista === "trauma" && ev.id && !ev.id.startsWith("_")) { // Trauma: refresca la tarjeta al terminar cada paso
       const est = document.querySelector(`[data-trprog="${CSS.escape(ev.id)}"]`); if (est && ev.msg) est.textContent = ev.msg;
       if (["listo", "error"].includes(ev.estado)) { clearTimeout(S.relojTrauma); S.relojTrauma = setTimeout(traumaVista, 400); }
@@ -1528,6 +1529,7 @@ $("#btnNuevo").onclick = () => inicio();
 $("#btnInv").onclick = () => investigador();
 $("#btnClonar").onclick = () => clonador();
 $("#btnTrauma").onclick = () => traumaVista();
+$("#btnEstudio").onclick = () => estudioVista();
 $("#btnDoc3d").onclick = () => documentalVista();
 
 // ---------- Documental 3D (skill adrian-saenz-documental-3d): ComfyUI + ElevenLabs + Blender, como «Crackas With Attitude» ----------
@@ -1858,5 +1860,104 @@ async function clonador() {
   if (t?.estado === "trabajando") relojClonar = setTimeout(() => { if (S.vista === "clonar") clonador(); }, 4000);
 }
 $(".logo").onclick = inicio; $(".logo").style.cursor = "pointer";
-cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "trauma" ? traumaVista() : id === "doc3d" ? documentalVista() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
+// ---------- 🖼️ Estudio de imágenes: cualquier marca · investigación → frases (IA o «pedido para Claude») → fondo de Flow + texto → GHL ----------
+async function estudioVista(marca, lote) {
+  S.actual = null; S.vista = "estudio"; parar(); pintarLista(); history.replaceState(null, "", "#estudio");
+  let d; try { d = await api(`/api/estudio${marca ? `?marca=${encodeURIComponent(marca)}` : ""}`); } catch (e) { avisar(e.message, true); return; }
+  marca = d.marca; lote = lote && d.lotes.some((x) => x.id === lote) ? lote : d.lotes[0]?.id;
+  const L = lote ? await api(`/api/estudio/${encodeURIComponent(marca)}/${encodeURIComponent(lote)}`).catch(() => null) : null;
+  S.estudio = { marca, lote };
+  const nomMarca = (id) => d.marcas.find((x) => x.id === id)?.nombre || id;
+  const im = L?.imagenes || [], conFondo = im.filter((x) => x.fondo).length, listas = im.filter((x) => x.archivo).length;
+  const red = (x) => ["Página de FB", x.instagram ? "Instagram" : "", x.grupos ? "grupos de FB" : ""].filter(Boolean).join(" + ");
+  const ancho = 180, alto = (f) => Math.round(ancho * ({ "4:5": 1.25, "1:1": 1, "9:16": 1.778 }[f] || 1.25));
+  const tarjeta = (x) => `<div style="width:${ancho}px;flex:0 0 auto">
+      ${x.archivo ? `<img src="/estudio-imagenes/${h(L.marca)}/${h(L.id)}/${h(x.archivo)}?v=${h(x.hash || "")}" style="width:${ancho}px;border-radius:8px;display:block">`
+        : `<div style="width:${ancho}px;height:${alto(L.formato)}px;border-radius:8px;background:var(--b);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:13px">${x.fondo ? "falta componer" : "sin fondo de Flow"}<br><br>${h(x.frase)}</div>`}
+      <div class="estado" style="margin-top:4px"><b>${x.n}. ${h(x.hora)}</b> · ${h(red(x))}${x.sinReferencia ? ` · <span style="color:var(--rojo,#e66)">sin referencia</span>` : ""}${x.inspiradaEn?.[0] ? ` · <a href="${h(x.inspiradaEn[0])}" target="_blank" rel="noopener" style="color:var(--a)">inspiración</a>` : ""}</div>
+      <details><summary class="estado" style="cursor:pointer">copy y editar</summary>
+        <textarea data-esf="${x.n}" style="min-height:60px;font-size:12px" title="Frase de la imagen">${h(x.frase)}</textarea>
+        <input data-esk="${x.n}" value="${h(x.clave || "")}" placeholder="Palabra en color" style="font-size:12px">
+        <input data-esa="${x.n}" value="${h(x.autor || "")}" placeholder="Autor (solo cita real)" style="font-size:12px">
+        <textarea data-esc="${x.n}" style="min-height:120px;font-size:12px" title="Copy">${h(x.copy)}</textarea>
+        <input data-esh="${x.n}" value="${h((x.hashtags || []).join(" "))}" style="font-size:12px" title="Hashtags (los grupos van sin ellos)">
+        <textarea data-esp="${x.n}" style="min-height:60px;font-size:11px" title="Prompt del fondo en Flow (si lo cambias, se pide otro fondo)">${h(x.flowPrompt || "")}</textarea>
+        <div class="fila" style="gap:6px;font-size:12px"><input data-eshora="${x.n}" value="${h(x.hora)}" style="width:70px;font-size:12px" title="Hora (CDMX)"><span class="estado">Página de FB ✓</span></div>
+        <div class="fila" style="gap:10px;font-size:12px"><label><input type="checkbox" data-esig="${x.n}" ${x.instagram ? "checked" : ""}> Instagram</label><label><input type="checkbox" data-esgr="${x.n}" ${x.grupos ? "checked" : ""}> grupos de FB</label></div>
+        <button class="mini" data-esguardar="${x.n}">Guardar</button></details></div>`;
+  const ghlCaja = listas ? (d.ghl ? `<div style="margin-top:14px;border-top:1px solid #2a2d36;padding-top:10px"><b>Programar en GoHighLevel</b> <span class="estado">${d.ghlPropia ? `cuenta de ${h(nomMarca(marca))}` : "cuenta principal de GHL"} · cada imagen a su hora (CDMX) del día que elijas; las horas que ya pasaron se saltan</span>
+      <div class="fila" style="margin-top:8px"><span class="estado">Publicar el día</span> <input type="date" id="esPublicar" value="${h(diaParaPublicar({ fecha: "", imagenes: im }))}" style="width:auto"></div>
+      <div class="fila" id="esCuentas" style="margin:8px 0;flex-wrap:wrap"><span class="estado">cargando cuentas…</span></div>
+      <div class="fila"><button class="btn peq" id="esSim">1 · Simular</button><button class="btn peq" id="esProg" style="background:var(--rojo,#e66);color:#fff">2 · Programar en GHL</button></div>
+      <div id="esRes" class="estado" style="margin-top:6px"></div></div>`
+    : `<p class="estado" style="margin-top:12px">Para programarlas falta la cuenta de GHL (GHL_TOKEN y GHL_LOCATION_ID en el .env${marca !== "monarca" ? `, o GHL_TOKEN_${h(marca.toUpperCase())} / GHL_LOCATION_ID_${h(marca.toUpperCase())} si ${h(nomMarca(marca))} tiene su propia subcuenta` : ""}).</p>`) : "";
+  const loteCaja = !L ? `<p class="estado">Todavía no hay imágenes de esta marca. Elige una investigación y dale «Crear».</p>` : `
+    <div class="card" style="margin-bottom:16px">
+      <div class="fila" style="justify-content:space-between;flex-wrap:wrap"><b>Lote ${h(L.id)} · ${h(nomMarca(L.marca))}</b>
+        <span class="estado">de ${h(L.fuente?.investigacion || "")} · ${L.cantidad} imágenes ·
+          <select id="esFormatoLote" style="width:auto;display:inline-block">${d.formatos.map((f) => `<option ${f === L.formato ? "selected" : ""}>${f}</option>`).join("")}</select></span></div>
+      <p class="estado">${im.length ? `${im.length} escritas${L.escritoPor ? ` (por ${L.escritoPor === "ia" ? "la IA" : "Claude"})` : ""} · ${conFondo} con fondo de Flow · ${listas} listas.` : `${L.errorIA ? `La IA del servidor no pudo escribirlas (${h(L.errorIA)}). ` : ""}Faltan las frases: copia el pedido, pégalo en Claude y pega aquí su respuesta.`}</p>
+      <div class="fila" style="gap:8px;flex-wrap:wrap">
+        <button class="btn peq ${im.length ? "" : "primario"}" id="esCopiar">📋 Copiar pedido para Claude</button>
+        ${im.length && conFondo < im.length ? `<button class="btn primario peq" id="esFlow" title="Pide a Flow los fondos que falten (gasta créditos de la cuenta elegida) y pone el texto encima">Generar en Flow los ${im.length - conFondo} fondos</button>` : ""}
+        ${conFondo ? `<button class="btn peq" id="esComponer" title="Vuelve a poner los textos sobre los fondos (gratis)">Componer de nuevo</button>` : ""}
+        ${listas ? `<a class="btn peq" href="/estudio-imagenes/${h(L.marca)}/${h(L.id)}/textos.txt" target="_blank">Ver todos los textos</a>` : ""}</div>
+      <details style="margin-top:8px" ${im.length ? "" : "open"}><summary class="estado">Pegar la respuesta de Claude${im.length ? " (reemplaza las frases de este lote)" : ""}</summary>
+        <textarea id="esResp" rows="5" style="width:100%" placeholder='{"imagenes":[{"frase":"…","clave":"…","flowPrompt":"…","copy":"…","hashtags":["#…"],"inspiradaEn":["https://…"]}]}'></textarea>
+        <button class="btn peq primario" id="esUsar">Usar la respuesta</button></details>
+      ${im.length ? `<div style="display:flex;gap:12px;overflow-x:auto;padding:10px 0">${im.map(tarjeta).join("")}</div>` : ""}
+      ${ghlCaja}
+    </div>`;
+  $("#main").innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <h2 style="margin-top:0">🖼️ Imágenes · crear y programar</h2>
+      <p class="estado">De la investigación de una marca salen imágenes de frase: Claude escribe la frase, el copy y el fondo (con «Copiar pedido para Claude»${d.ia ? " o la IA del servidor" : ""}), Flow genera el fondo, la fábrica pone el texto encima y las programas en GHL con la cuenta de esa marca.</p>
+      <div class="fila" style="gap:8px;flex-wrap:wrap;align-items:end">
+        <label style="flex:1;min-width:160px">Marca<select id="esMarca">${d.marcas.map((x) => `<option value="${h(x.id)}" ${x.id === marca ? "selected" : ""}>${h(x.nombre || x.id)}</option>`).join("")}</select></label>
+        <label style="flex:2;min-width:200px">Investigación<select id="esInv">${d.investigaciones.length ? d.investigaciones.map((x) => `<option value="${h(x.archivo)}">${h(x.archivo)} · ${x.propuestas} propuestas${x.analizadas ? ` · ${x.analizadas} publicaciones` : ""}</option>`).join("") : `<option value="">(no hay investigaciones de esta marca)</option>`}</select></label>
+        <label style="width:90px">Cuántas<input id="esCant" type="number" min="1" max="20" value="${h(d.look.cantidad || 6)}"></label>
+        <label style="width:90px">Formato<select id="esFormato">${d.formatos.map((f) => `<option ${f === d.look.formato ? "selected" : ""}>${f}</option>`).join("")}</select></label>
+        <button class="btn primario" id="esCrear" ${d.investigaciones.length ? "" : "disabled"}>Crear</button></div>
+      <p class="estado" style="margin-top:6px">Look de ${h(nomMarca(marca))}: letra ${d.look.fuente === "romana" ? "romana (Cinzel), imagen en un tono" : "moderna (Montserrat), foto a color"}${d.look.sello ? `, sello «${h(d.look.sello)}»` : ""}${d.look.firma ? `, firma ${h(d.look.firma)}` : ""}. Se cambia en el nicho (campo «imagenes»).</p>
+      ${d.lotes.length > 1 ? `<div class="fila" style="gap:6px;flex-wrap:wrap;margin-top:6px"><span class="estado">Lotes:</span>${d.lotes.map((x) => `<button class="btn peq ${x.id === lote ? "primario" : ""}" data-eslote="${h(x.id)}" title="${x.escritas} escritas · ${x.listas} listas">${h(x.id)} (${x.listas}/${x.cantidad})</button>`).join("")}</div>` : ""}
+    </div>${loteCaja}`;
+  $("#esMarca").onchange = (e) => estudioVista(e.target.value);
+  for (const b of document.querySelectorAll("[data-eslote]")) b.onclick = () => estudioVista(marca, b.dataset.eslote);
+  $("#esCrear").onclick = async () => {
+    $("#esCrear").disabled = true; avisar(d.ia ? "Leyendo la investigación y escribiendo las frases…" : "Leyendo la investigación…");
+    try { const r = await api("/api/estudio", "POST", { accion: "crear", marca, investigacion: $("#esInv").value, cantidad: Number($("#esCant").value), formato: $("#esFormato").value });
+      avisar(r.imagenes?.length ? `${r.imagenes.length} imágenes escritas.` : "Lote creado. Dale «Copiar pedido para Claude» y pega su respuesta."); estudioVista(marca, r.id); }
+    catch (e) { avisar(e.message, true); $("#esCrear").disabled = false; }
+  };
+  if (!L) return;
+  const post = (cuerpo) => api("/api/estudio", "POST", { marca: L.marca, lote: L.id, ...cuerpo });
+  $("#esCopiar").onclick = () => copiarTexto(L.pedido, "Pedido copiado. Pégalo en Claude (app o claude.ai) y pega aquí su respuesta.");
+  $("#esUsar").onclick = async () => { try { const r = await post({ accion: "respuesta", texto: $("#esResp").value }); avisar(`${r.imagenes.length} imágenes guardadas.${r.imagenes.some((x) => x.sinReferencia) ? " Ojo: alguna no trae un enlace de las referencias." : ""}`); estudioVista(marca, L.id); } catch (e) { avisar(e.message, true); } };
+  $("#esFormatoLote").onchange = async (e) => { try { await post({ accion: "formato", formato: e.target.value }); avisar(conFondo ? "Formato cambiado: dale «Componer de nuevo»." : "Formato cambiado."); estudioVista(marca, L.id); } catch (er) { avisar(er.message, true); } };
+  if ($("#esFlow")) $("#esFlow").onclick = async () => { if (!confirm("Esto pide los fondos a Google Flow y GASTA créditos de la cuenta de Flow elegida. ¿Seguir?")) return; try { await post({ accion: "flow" }); avisar("En la fila: fondos de Flow y luego el texto encima. Se actualiza sola al terminar."); } catch (e) { avisar(e.message, true); } };
+  if ($("#esComponer")) $("#esComponer").onclick = async () => { try { await post({ accion: "componer" }); avisar("Componiendo… se actualiza sola al terminar."); } catch (e) { avisar(e.message, true); } };
+  for (const b of document.querySelectorAll("[data-esguardar]")) b.onclick = async () => {
+    const n = b.dataset.esguardar, v = (k) => document.querySelector(`[data-${k}="${n}"]`), x = im.find((y) => y.n === Number(n));
+    try {
+      await post({ accion: "editar", n: Number(n), cambios: { frase: v("esf").value, clave: v("esk").value, autor: v("esa").value, copy: v("esc").value, flowPrompt: v("esp").value, hashtags: v("esh").value.split(/[\s,]+/).filter(Boolean), hora: v("eshora").value, instagram: v("esig").checked, grupos: v("esgr").checked } });
+      avisar(`Imagen ${n} guardada${x && v("esp").value.trim() !== (x.flowPrompt || "") ? ": el fondo cambió, dale «Generar en Flow»" : x && (v("esf").value.trim() !== x.frase || v("esk").value.trim() !== (x.clave || "") || v("esa").value.trim() !== (x.autor || "")) ? ": dale «Componer de nuevo»" : ""}.`);
+      estudioVista(marca, L.id);
+    } catch (e) { avisar(e.message, true); }
+  };
+  if (!$("#esCuentas")) return;
+  let cs = [], aj = {};
+  try { [cs, aj] = await Promise.all([api(`/api/ghl/cuentas?marca=${encodeURIComponent(marca)}`), api("/api/ajustes")]); } catch (e) { $("#esCuentas").textContent = e.message; return; }
+  const tipo = (a) => (/group/i.test(`${a.tipo} ${a.plataforma}`) ? "grupo" : a.plataforma);
+  const sirven = cs.filter((a) => !a.caducada && (/facebook|instagram/.test(a.plataforma) || /group/i.test(a.tipo)));
+  const antes = aj.ghlImagenes?.[marca] || aj.ghlCuentas?.[marca] || [];
+  $("#esCuentas").innerHTML = sirven.length ? sirven.map((a) => `<label style="margin-right:12px"><input type="checkbox" data-escta="${h(a.id)}" ${antes.includes(a.id) || (!antes.length && new RegExp(marca, "i").test(a.nombre)) ? "checked" : ""}> ${h(a.nombre)} <span class="estado">(${h(tipo(a))})</span></label>`).join("")
+    : "No hay cuentas de Facebook ni Instagram conectadas en esa cuenta de GHL.";
+  const elegidas = () => [...document.querySelectorAll("[data-escta]")].filter((x) => x.checked).map((x) => x.dataset.escta);
+  const pintar = (r, sim) => { $("#esRes").innerHTML = `${sim ? "<b>Simulación</b> (no se publicó nada): " : "<b>Programado:</b> "}${r.hechos.map((x) => `${x.n} ${h(x.hora)} → ${h(x.destino)} (${h(x.cuentas.join(", "))})`).join(" · ") || "nada nuevo"}${r.saltadas.length ? `<br>Se saltan: ${h(r.saltadas.join(" · "))}` : ""}`; };
+  $("#esSim").onclick = async () => { try { pintar(await post({ accion: "simular", cuentas: elegidas(), publicar: $("#esPublicar").value }), true); } catch (e) { avisar(e.message, true); } };
+  $("#esProg").onclick = async () => { if (!confirm(`Se programan en GHL las imágenes para el ${$("#esPublicar").value} en las cuentas elegidas, cada una a su hora. ¿Seguir?`)) return; $("#esProg").disabled = true;
+    try { pintar(await post({ accion: "programar", cuentas: elegidas(), publicar: $("#esPublicar").value }), false); avisar("Imágenes programadas en GHL."); } catch (e) { avisar(e.message, true); } finally { $("#esProg").disabled = false; } };
+}
+
+cargar().then(() => { escuchar(); const id = location.hash.slice(1); id === "investigador" ? investigador() : id === "clonar" ? clonador() : id === "trauma" ? traumaVista() : id === "estudio" ? estudioVista() : id === "doc3d" ? documentalVista() : id === "ugc" ? anunciosUGC() : id && S.proyectos.some((p) => p.id === id) ? abrir(id) : inicio(); })
   .catch((e) => avisar("No pude conectar con la fábrica: " + e.message, true));

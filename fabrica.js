@@ -33,6 +33,7 @@
 //   node fabrica.js serie <id> ["nombre"]           asigna serie y número (sin nombre: la primera serie de su marca)
 //   node fabrica.js relacionar <id> <url>           liga un Short con su video largo (sale en la descripción)
 //   node fabrica.js cola [marca] [--confirmar]      cola automática: sin --confirmar SIMULA (no publica); con --confirmar programa el plan simulado
+//   node fabrica.js estudio <marca> [--lote id] [--investigacion archivo] [--cantidad N] [--formato 4:5] [--escritas archivo.json] [--flow] [--componer]
 //   node fabrica.js imagenes-dia [informe.md] [--fecha AAAA-MM-DD] [--escritas archivo.json] [--flow] [--componer] [--forzar]
 //        10 imágenes de frase del informe (Monarca): arma el día; --escritas guarda las que escribió Claude Code; --flow genera los fondos (gasta Flow); --componer pone la frase
 //   node fabrica.js plan-dia [informe.md] [--crear] [--forzar]   informe de la mañana → 5 videos (3 Shorts, 1 largo, 1 experimento) con horario; --crear los crea
@@ -122,6 +123,19 @@ async function main() {
       q.relacionado = { url: libres[1] }; P.guardar(libres[0], "proyecto.json", q);
       const M = await import("./core/metadatos.js"); await M.generarMetadatos(libres[0], { conIA: false });
       console.log(`${libres[0]} enlaza a ${libres[1]} (ya está en su descripción de YouTube).`); return;
+    }
+    case "estudio": {
+      const E = await import("./core/estudio-imagenes.js"), marca = libres[0];
+      if (!marca) throw new Error("Uso: node fabrica.js estudio <marca> [--lote id] [--escritas archivo.json] [--flow] [--componer]");
+      const lote = opc("lote") || E.listarLotes(marca)[0]?.id;
+      if (opc("escritas")) { if (!lote) throw new Error("No hay lotes de esa marca."); const l = E.respuesta(marca, lote, fs.readFileSync(opc("escritas"), "utf8")); console.log(`Guardadas ${l.imagenes.length} imágenes en el lote ${lote}${l.imagenes.some((x) => x.sinReferencia) ? ` (sin referencia válida: ${l.imagenes.filter((x) => x.sinReferencia).map((x) => x.n).join(", ")})` : ""}.`); return; }
+      if (args.includes("--flow")) { const r = await E.generarEnFlow(marca, lote, avisar); console.log(`Fondos: ${r.hechas} nuevos${r.faltan.length ? `; faltan ${r.faltan.join(", ")} (${r.fallos[0] || ""})` : ""}.`); }
+      if (args.includes("--componer") || args.includes("--flow")) { const r = await E.componer(marca, lote, avisar); console.log(`Compuestas: ${r.hechas.join(", ") || "ninguna (faltan fondos)"} → estudio-imagenes/${marca}/${lote}/`); return; }
+      if (opc("lote")) { const l = E.leerLote(marca, lote); console.log(l ? `Lote ${lote}: ${l.imagenes.length} escritas. Pedido en estudio-imagenes/${marca}/${lote}/lote.json → pedido.` : "No existe ese lote."); return; }
+      const l = await E.crearLote({ marca, investigacion: opc("investigacion"), cantidad: opc("cantidad"), formato: opc("formato"), conIA: !args.includes("--sin-ia") });
+      console.log(`Lote ${l.id} de ${l.marca} (${l.fuente.investigacion}): ${l.imagenes.length ? `${l.imagenes.length} escritas` : "sin escribir"}${l.errorIA ? ` (IA: ${l.errorIA})` : ""}.`);
+      if (!l.imagenes.length) console.log(`Pedido en estudio-imagenes/${l.marca}/${l.id}/lote.json → pedido. Escribe el JSON y: node fabrica.js estudio ${l.marca} --lote ${l.id} --escritas <archivo.json>`);
+      return;
     }
     case "imagenes-dia": {
       const D = await import("./core/imagenes-dia.js"), fecha = opc("fecha") || D.hoyCDMX();

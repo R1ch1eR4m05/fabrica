@@ -287,11 +287,11 @@ export async function programarImagenes(id, { cuentasIds = [], fecha, posts = []
 // simular (dry-run, no sube ni publica nada) y luego programar exactamente eso; lo ya programado no se repite.
 const esGrupo = (a) => /group/i.test(`${a.tipo} ${a.plataforma}`);
 const destinoDe = (a) => (esGrupo(a) ? "grupo" : /instagram/.test(a.plataforma) ? "instagram" : /facebook/.test(a.plataforma) ? "facebook" : null);
-async function subirArchivoImagen(ruta, nombre) {
+async function subirArchivoImagen(ruta, nombre, cred = credenciales()) {
   const form = new FormData();
   form.append("file", new Blob([fs.readFileSync(ruta)], { type: "image/jpeg" }), nombre);
   form.append("hosted", "false"); form.append("name", nombre);
-  return (await pedir("POST", "/medias/upload-file", form, { form: true, ms: 120000 })).url;
+  return (await pedir("POST", "/medias/upload-file", form, { form: true, ms: 120000, cred })).url;
 }
 export async function programarDia(fecha, { cuentasIds = [], simular = false, publicar = null } = {}, avisar = () => {}) {
   // publicar: el día (AAAA-MM-DD) en que salen; por defecto el mismo día de las imágenes
@@ -335,5 +335,53 @@ export async function programarDia(fecha, { cuentasIds = [], simular = false, pu
     }
   }
   if (!simular) D.guardarDia({ ...D.leerDia(fecha), imagenes: D.leerDia(fecha).imagenes.map((y) => listas.find((z) => z.n === y.n)?.ghl ? { ...y, ghl: listas.find((z) => z.n === y.n).ghl } : y) });
+  return { hechos, saltadas };
+}
+
+// ---- estudio de imágenes (core/estudio-imagenes.js): cualquier marca, con SU subcuenta de GHL ----
+// Igual que las imágenes del día: cada imagen a su hora del día elegido; página de Facebook (todas), Instagram y grupos
+// (las marcadas). Primero simular, luego programar exactamente eso; lo ya programado no se repite.
+export async function programarLote(marca, lote, { cuentasIds = [], simular = false, publicar = null } = {}, avisar = () => {}) {
+  const E = await import("./estudio-imagenes.js");
+  const l = E.leerLote(marca, lote); if (!l?.imagenes?.length) throw new Error("No hay imágenes en ese lote.");
+  if (!cuentasIds.length) throw new Error("Elige al menos una cuenta.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(publicar || "")) throw new Error("Elige el día en que se publican.");
+  const cred = credenciales(marca);
+  if (!(cred.token && cred.location)) throw new Error("Falta la cuenta de GHL (GHL_TOKEN y GHL_LOCATION_ID en el .env).");
+  const elegidas = (await cuentas({ marca })).filter((a) => cuentasIds.includes(a.id) && !a.caducada && destinoDe(a));
+  if (!elegidas.length) throw new Error("Elige la página de Facebook, Instagram o un grupo de Facebook (YouTube y TikTok no llevan imágenes).");
+  const reg = leerRegistro(), vivos = vigentes(reg), usuario = simular ? null : await usuarioGHL(cred);
+  const dir = E.dirLote(marca, lote), hechos = [], saltadas = [];
+  const listas = l.imagenes.filter((x) => x.archivo && fs.existsSync(path.join(dir, x.archivo)));
+  if (!listas.length) throw new Error("Ninguna imagen está compuesta todavía: primero genera los fondos en Flow.");
+  for (const [k, x] of listas.entries()) {
+    const cuando = E.fechaDe(publicar, x.hora);
+    if (cuando.getTime() < Date.now() + MARGEN) { saltadas.push(`${x.n} (${x.hora} ya pasó)`); continue; }
+    const id = `est-${marca}-${lote}-${String(x.n).padStart(2, "0")}`, ruta = path.join(dir, x.archivo), hash = hashArchivo(ruta);
+    const destinos = elegidas.filter((a) => { const t = destinoDe(a); return t === "facebook" || (t === "instagram" && x.instagram) || (t === "grupo" && x.grupos); });
+    const libres = destinos.filter((a) => !vivos.some((r) => r.tipo === "imagen" && r.cuenta === a.id && r.archivoHash === hash));
+    if (destinos.length > libres.length) saltadas.push(`${x.n} ya programada en ${destinos.length - libres.length} cuenta(s)`);
+    if (!libres.length) continue;
+    if (!simular) {
+      const sinSim = libres.filter((a) => !reg.some((r) => r.estado === "simulado" && r.tipo === "imagen" && r.archivoHash === hash && r.cuenta === a.id && Date.now() - new Date(r.fecha).getTime() < 72 * 3600e3));
+      if (sinSim.length) throw new Error(`La imagen ${x.n} no se ha simulado en ${sinSim.map((a) => a.nombre).join(", ")}. Primero «Simular». No se publica nada sin simular antes.`);
+    }
+    avisar({ progreso: (k + 0.3) / listas.length, msg: `${simular ? "Simulando" : "Programando"} imagen ${x.n} (${x.hora})…` });
+    let url = null;
+    if (!simular) { url = x.ghl?.hash === hash && x.ghl.url ? x.ghl.url : await subirArchivoImagen(ruta, `${id}.jpg`, cred); x.ghl = { url, hash }; }
+    const porDestino = {};
+    for (const a of libres) (porDestino[destinoDe(a)] ||= []).push(a);
+    for (const [destino, cs] of Object.entries(porDestino)) {
+      const texto = E.textoPara(x, destino), base = { id, tipo: "imagen", marca, titulo: x.frase, archivoHash: hash, publica: cuando.toISOString(), formato: l.formato };
+      if (simular) { for (const a of cs) anotar({ ...base, plataforma: a.plataforma, cuenta: a.id, postId: null, estado: "simulado" }); hechos.push({ n: x.n, hora: x.hora, destino, cuentas: cs.map((a) => a.nombre), texto }); continue; }
+      try {
+        const j = await pedir("POST", `/social-media-posting/${cred.location}/posts`, { accountIds: cs.map((a) => a.id), summary: texto, media: [{ url, type: "image/jpeg" }], status: "scheduled", scheduleDate: cuando.toISOString(), type: "post", userId: usuario }, { cred });
+        const postId = j.results?.post?._id || j.results?.post?.id || j.post?._id || j.id || null;
+        for (const a of cs) anotar({ ...base, plataforma: a.plataforma, cuenta: a.id, postId, estado: "programado" });
+        hechos.push({ n: x.n, hora: x.hora, destino, cuentas: cs.map((a) => a.nombre), postId });
+      } catch (e) { for (const a of cs) anotar({ ...base, plataforma: a.plataforma, cuenta: a.id, postId: null, estado: "error", error: e.message.slice(0, 200) }); throw new Error(`Imagen ${x.n}: ${e.message}`); }
+    }
+  }
+  if (!simular) { const l2 = E.leerLote(marca, lote); for (const y of l2.imagenes) { const z = listas.find((w) => w.n === y.n); if (z?.ghl) y.ghl = z.ghl; } E.guardarLote(l2); }
   return { hechos, saltadas };
 }

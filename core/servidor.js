@@ -325,6 +325,38 @@ async function api(req, res, partes) {
       catch (e) { return json(res, 502, { error: e.message }); }
     }
   }
+  // estudio de imágenes (cualquier marca): GET /api/estudio?marca= (marcas, investigaciones, lotes), GET /api/estudio/<marca>/<lote>;
+  // POST /api/estudio { accion: crear | respuesta | editar | formato | flow | componer | simular | programar, marca, lote, … }
+  if (recurso === "estudio") {
+    const E = await import("./estudio-imagenes.js");
+    if (m === "GET" && id && accion) { const l = E.leerLote(id, accion); return l ? json(res, 200, { ...l, ghl: GHL.ghlListo(id) }) : json(res, 404, { error: "No existe ese lote." }); }
+    if (m === "GET") {
+      const q = new URL(req.url, "http://x").searchParams, marcas = INV.listarNichos(), marca = q.get("marca") || INV.nichoActivo();
+      return json(res, 200, { marcas, marca, look: E.lookDe(marca), formatos: Object.keys(E.FORMATOS), investigaciones: INV.listarInvestigaciones(marca).slice(0, 20), lotes: E.listarLotes(marca), ghl: GHL.ghlListo(marca), ghlPropia: GHL.credenciales(marca).propia, ia: INV.hayIA() });
+    }
+    if (m === "POST") {
+      const b = await cuerpo(req).catch(() => ({})), marca = String(b.marca || ""), lote = String(b.lote || "");
+      try {
+        if (b.accion === "crear") {
+          if (!INV.listarInvestigaciones(marca).length) await INV.traerDelOtro().catch(() => {}); // en la laptop pueden llegar del VPS
+          return json(res, 200, await E.crearLote({ marca, investigacion: b.investigacion, cantidad: b.cantidad, formato: b.formato, conIA: b.conIA !== false }));
+        }
+        if (b.accion === "respuesta") return json(res, 200, E.respuesta(marca, lote, b.texto));
+        if (b.accion === "editar") return json(res, 200, E.editar(marca, lote, b.n, b.cambios || {}));
+        if (b.accion === "formato") return json(res, 200, E.ajustarLote(marca, lote, { formato: b.formato }));
+        if (b.accion === "componer") { encolar("_imagenes", "render", (av) => E.componer(marca, lote, av)); return json(res, 200, { ok: true }); }
+        if (b.accion === "flow") { // fondos que falten (gasta Flow) y luego compone; misma fila que los videos (un Flow a la vez)
+          encolar("_imagenes", "fondo", async (av) => { const r = await E.generarEnFlow(marca, lote, av); await E.componer(marca, lote, av); return { ...r, fallos: r.faltan.map((n) => `imagen ${n}`), motivo: r.fallos[0] || "" }; });
+          return json(res, 200, { ok: true });
+        }
+        if (b.accion === "simular" || b.accion === "programar") {
+          if (Array.isArray(b.cuentas) && b.cuentas.length) { const a = leerAjustes(); guardarAjustes({ ...a, ghlImagenes: { ...(a.ghlImagenes || {}), [marca]: b.cuentas } }); }
+          return json(res, 200, await GHL.programarLote(marca, lote, { cuentasIds: b.cuentas || [], simular: b.accion === "simular", publicar: b.publicar }));
+        }
+        return json(res, 400, { error: "Acción no válida." });
+      } catch (e) { return json(res, 400, { error: e.message }); }
+    }
+  }
   // plan del día (informe de la mañana → 5 videos): GET = el más reciente; POST { accion: "armar" | "crear" }
   // imágenes del día (Monarca): GET ?fecha= (o la más reciente); POST { accion: armar | escritas | editar | flow | componer | simular | programar }
   if (recurso === "imagenes-dia") {

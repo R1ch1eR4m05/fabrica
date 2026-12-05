@@ -33,7 +33,7 @@ export function listarProyectos() {
   return fs.readdirSync(DIR_PROYECTOS, { withFileTypes: true })
     .filter((d) => d.isDirectory() && fs.existsSync(archivo(d.name, "proyecto.json")))
     .map((d) => leer(d.name, "proyecto.json"))
-    .sort((a, b) => b.creado.localeCompare(a.creado));
+    .sort((a, b) => String(b.creado || "").localeCompare(String(a.creado || "")));
 }
 
 export function leer(id, f) {
