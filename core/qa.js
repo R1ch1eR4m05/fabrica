@@ -3,6 +3,7 @@
 // Deja proyectos/<id>/qa.json, qa-cuadro.jpg (cuadro de verificación) y listos/<id>-qa.txt (reporte).
 // renderConQA(): si el render falla o sale sin audio / sin subtítulos / corrupto, reintenta UNA vez y luego lo marca fallido.
 import fs from "node:fs";
+import { revisarGancho } from "./gancho.js";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { CFG, DIR_LISTOS } from "./config.js";
@@ -95,6 +96,12 @@ export async function qaVideo(id, { regenerarMetadatos = false } = {}) {
   const pt = puntuarTitulo(tituloYT);
   if (!pt.ok) mal("titulo", `Título «${tituloYT || "(vacío)"}»: ${pt.motivos.filter((x) => x.startsWith("✗")).join("; ")}.`, { titulo: tituloYT });
   else ok("titulo", `«${tituloYT}» (${pt.puntos} puntos).`, { titulo: tituloYT, puntos: pt.puntos });
+  // gancho (Monarca/Estatuas, 5 dic 2026): solo avisa si parece frase-sentencia o es largo
+  if (p.estilo === "reflexion-estatuas" || p.nicho === "monarca") {
+    const g = leer(id, "guion.json") || {}, txt = g.gancho || g.escenas?.[0]?.voz || "";
+    const rg = revisarGancho(txt);
+    ok("gancho", rg.ok ? `«${txt}» (${rg.formula || "sin fórmula"}).` : `«${txt}»: ${rg.avisos.join(" ")}`, { aviso: !rg.ok, formula: rg.formula });
+  }
   if (!descYT || descYT.length < 30) mal("descripcion", "La descripción de YouTube está vacía o es demasiado corta.");
   else if (!String(c.facebook || "").trim()) mal("descripcion", "El texto de Facebook está vacío.");
   else ok("descripcion", "Descripciones de YouTube y Facebook listas.");

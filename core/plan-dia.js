@@ -4,6 +4,7 @@
 // y listos/plan-AAAA-MM-DD.md. Con IA (Gemini/Claude API) escribe los guiones; sin IA los escribe Claude Code en el JSON
 // del plan ("escribe los guiones del plan") y luego `node fabrica.js plan-dia --crear` crea los proyectos.
 import fs from "node:fs";
+import { GANCHO_MONARCA } from "./gancho.js";
 import path from "node:path";
 import { DIR_LISTOS } from "./config.js";
 import * as P from "./proyectos.js";
@@ -34,11 +35,12 @@ function pedidoGuion(v, cfg, nicho = "monarca") {
   const b = v.base, cierre = (cfg.cierres || [])[0] || "";
   const comun = `Toma la IDEA de la publicación de referencia, NO su guion ni sus frases: escríbelo original, en español natural de México, para Monarca.
 Idea: ${b.idea || ""}. Frase de partida: ${b.frase || ""}. Tema: ${b.tema || ""}. ${b.adaptacion ? `Adaptación: ${b.adaptacion}.` : ""} ${b.notaAdaptacion ? `Indicación de Richie: ${b.notaAdaptacion}.` : ""}
-Gancho: la primera frase se entiende sola y dura 2 segundos o menos. Títulos (subir.titulos, 3): [número o promesa concreta] + [problema real] + [autor si es de verdad].
+${nicho === "monarca" ? GANCHO_MONARCA : "Gancho: la primera frase se entiende sola y dura 2 segundos o menos."}
+Títulos (subir.titulos, 3): [número o promesa concreta] + [problema real] + [autor si es de verdad].
 ${cierre ? `Cierre de voz: "${cierre}".` : INV.CIERRE_FUERTE}${nicho === "monarca" ? `\n${INV.ENFOQUE_MONARCA}\nLa descripción (subir.descripcion) termina con una pregunta genuina del tema, para contestar desde la propia casa («¿En tu casa quién lava los platos?»), nunca «comenta SÍ» ni «compártelo».` : ""}`;
   if (v.tipo === "largo") return `${comun}\nVideo LARGO de 10 a 15 minutos derivado del Short ganador: intro con promesa, 3-5 capítulos con una idea por capítulo (campo capitulo), cierre con suscripción y siguiente video de la serie.`;
   if (v.tipo === "experimento") return `${comun}\nEXPERIMENTO de un formato que aún no llega al español (LO QUE VIENE): ${b.idea || b.frase}. Short de 20 a 30 segundos con voz en off.`;
-  return `${comun}\nShort/Reel de 20 a 30 segundos: gancho con el conflicto → idea central → ejemplo de hoy → qué hacer → cierre.`;
+  return `${comun}\nShort/Reel de 20 a 30 segundos: gancho que abre una pregunta → idea central → ejemplo de hoy → qué hacer → cierre que contesta al gancho.`;
 }
 
 export async function armarPlanDia({ archivo, nicho = "monarca", forzar = false, conIA = true, notas = {} } = {}) {
