@@ -14,8 +14,9 @@ import { puntuarTitulo, leerMetadatos, generarMetadatos } from "./metadatos.js";
 import { exigeSerie, marcaDe, etiquetaSerie } from "./serie.js";
 
 const MEDIDAS = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080], "4:5": [1080, 1350] };
-// duración: Short/Reel 9:16 (Richie eligió 20-30 s; se acepta 15-60 s y fuera de 20-30 solo avisa); largo 16:9 ≥ 60 s (ideal 10-15 min)
-export const DURACION = { short: { min: 15, max: 60, ideal: [20, 30] }, largo: { min: 60, max: 3 * 3600, ideal: [600, 900] } };
+// duración: NUNCA bloquea (Richie, 4 dic 2026: «debe permitir de la duración que sea»). Fuera de lo ideal solo avisa.
+// Short/Reel 9:16 ideal 20-30 s (más de 3 min: YouTube ya no lo toma como Short); largo 16:9 ideal 10-15 min.
+export const DURACION = { short: { ideal: [20, 30], maxShortYT: 180 }, largo: { ideal: [600, 900] } };
 // motivos por los que vale la pena volver a renderizar (lo demás se arregla en el guion o el copy)
 const REINTENTABLES = ["archivo", "audio", "subtitulos", "codec"];
 
@@ -63,8 +64,9 @@ export async function qaVideo(id, { regenerarMetadatos = false } = {}) {
   // 4. duración correcta para su tipo
   if (info) {
     const r = DURACION[tipo];
-    if (dur < r.min || dur > r.max) mal("duracion", `Dura ${dur} s; ${tipo === "largo" ? "un video largo" : "un Short/Reel"} debe durar entre ${r.min} y ${r.max} s.`, { valor: dur });
-    else ok("duracion", `${dur} s${dur < r.ideal[0] || dur > r.ideal[1] ? ` (aviso: lo ideal es ${r.ideal[0]}-${r.ideal[1]} s)` : ""}.`, { valor: dur, aviso: dur < r.ideal[0] || dur > r.ideal[1] });
+    const fuera = dur < r.ideal[0] || dur > r.ideal[1];
+    const yt = tipo === "short" && dur > r.maxShortYT ? " En YouTube pasa de 3 min: sube como video normal, no como Short." : "";
+    ok("duracion", `${dur} s${fuera ? ` (aviso: lo ideal es ${r.ideal[0]}-${r.ideal[1]} s)` : ""}.${yt}`, { valor: dur, aviso: fuera || !!yt });
   }
 
   // 5. audio presente y normalizado (-18 a -12 LUFS; la fábrica apunta a -14/-16)
@@ -107,7 +109,7 @@ export async function qaVideo(id, { regenerarMetadatos = false } = {}) {
   const r = {
     fecha: new Date().toISOString(), id, tipo, aprobado: !motivos.length, estado: motivos.length ? "rechazado" : "aprobado", motivos, checks,
     titulo: tituloYT, duracion: dur, resolucion: v ? `${v.width}×${v.height}` : "", serie: etiquetaSerie(p2.serie),
-    vistasEsperadas: "sin estimar: la fábrica no inventa vistas", cuadro, mtimeFinal: fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0,
+    vistasEsperadas: "sin estimar: la fábrica no inventa vistas", cuadro, version: QA_VERSION, mtimeFinal: fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0,
   };
   guardar(id, "qa.json", r);
   const txt = [`QA · ${id}`, `Estado: ${r.estado.toUpperCase()}`, `Título: ${r.titulo || "(sin título)"}`, `Serie: ${r.serie || "—"}`, `Tipo: ${tipo === "largo" ? "video largo" : "Short/Reel"}`,
@@ -118,9 +120,11 @@ export async function qaVideo(id, { regenerarMetadatos = false } = {}) {
 
 export const leerQA = (id) => leer(id, "qa.json");
 // ¿el QA sigue valiendo para el final.mp4 actual?
+// sube cuando cambian las reglas: los QA guardados con otra versión se vuelven a pasar
+const QA_VERSION = 2;
 export function qaVigente(id) {
   const q = leerQA(id), f = path.join(dirProyecto(id), "final.mp4");
-  return q && fs.existsSync(f) && Math.abs(fs.statSync(f).mtimeMs - q.mtimeFinal) < 50 ? q : null;
+  return q && q.version === QA_VERSION && fs.existsSync(f) && Math.abs(fs.statSync(f).mtimeMs - q.mtimeFinal) < 50 ? q : null;
 }
 
 // render + QA; si falla por algo que un nuevo render puede arreglar, reintenta una vez; luego marca el video como fallido
