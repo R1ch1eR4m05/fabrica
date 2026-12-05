@@ -242,8 +242,13 @@ async function api(req, res, partes) {
       guardarAjustes({ traumaGancho: b.gancho }); return json(res, 200, { ok: true });
     }
     if (m === "POST" && id === "subir") { // el .mp4 va en el cuerpo; el nombre en la cabecera x-nombre
-      const nombre = decodeURIComponent(req.headers["x-nombre"] || "video.mp4");
-      if (!/\.(mp4|mov|m4v|webm)$/i.test(nombre)) return json(res, 400, { error: "Sube un video (.mp4, .mov o .webm)." });
+      // del celular el nombre puede venir sin extensión (Android) o como .MOV/.3gp (iPhone): manda el tipo
+      let nombre = decodeURIComponent(req.headers["x-nombre"] || "").trim() || "video";
+      const tipo = String(req.headers["x-tipo"] || req.headers["content-type"] || "").toLowerCase();
+      if (!/\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(nombre)) {
+        if (!/^video\//.test(tipo) && tipo !== "application/octet-stream" && tipo !== "") return json(res, 400, { error: `Eso no parece un video (${tipo}).` });
+        nombre += /quicktime/.test(tipo) ? ".mov" : /webm/.test(tipo) ? ".webm" : /3gpp/.test(tipo) ? ".3gp" : ".mp4";
+      }
       const p = I.crearDesdeSubida(nombre, { gancho: new URL(req.url, "http://x").searchParams.get("gancho") || "" });
       try { await new Promise((ok, mal) => { const w = fs.createWriteStream(I.fuenteDe(p.id)); req.pipe(w); w.on("finish", ok); w.on("error", mal); req.on("error", mal); }); }
       catch (e) { try { I.borrarProyecto(p.id); } catch {} return json(res, 500, { error: "Se cortó la subida: " + e.message }); }
@@ -996,7 +1001,10 @@ export function arrancar() {
     });
     intento();
   };
-  for (const h of hosts.slice(1)) escuchar(http.createServer(srv.listeners("request")[0]), h);
+  // Node corta por defecto cualquier petición que tarde más de 5 min: un video subido por datos del celular no alcanzaba
+  const sinLimite = (x) => { x.requestTimeout = 0; x.headersTimeout = 120000; return x; };
+  sinLimite(srv);
+  for (const h of hosts.slice(1)) escuchar(sinLimite(http.createServer(srv.listeners("request")[0])), h);
   escuchar(srv, hosts[0], () => {
     const dir = hosts.map((h) => `http://${h === "0.0.0.0" ? "TU-IP" : h}:${CFG.puerto}/`).join("  ·  ");
     console.log(`\n  Fábrica lista → ${dir}\n  (deja esta ventana abierta mientras la usas)\n`);

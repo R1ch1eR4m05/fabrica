@@ -1694,7 +1694,8 @@ async function traumaVista() {
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><span class="estado">Gancho en pantalla para los nuevos:</span>
         <select id="trModo">${[["si", "Siempre"], ["no", "Nunca (como Zack)"], ["alternar", "Alternar uno y uno (prueba A/B)"]].map(([v, n]) => `<option value="${v}" ${d.ganchoModo === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
       <p class="estado" style="margin-top:0">Para la prueba: el archivo que descargas dice «con-gancho» o «sin-gancho». Compara la retención de los primeros 3 s en TikTok y YouTube después de 1-2 semanas.</p>
-      <div id="trZona" style="border:2px dashed #4a8cff;border-radius:10px;padding:22px;text-align:center;cursor:pointer">Arrastra aquí los videos (.mp4) o toca para elegirlos<input type="file" id="trArchivos" accept="video/*" multiple style="display:none"></div>
+      <label id="trZona" for="trArchivos" style="display:block;border:2px dashed #4a8cff;border-radius:10px;padding:22px;text-align:center;cursor:pointer">Arrastra aquí los videos o toca para elegirlos (también desde el celular)</label>
+      <input type="file" id="trArchivos" accept="video/*,.mp4,.mov,.m4v,.webm,.3gp" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
       <div class="estado" id="trSubiendo" style="margin-top:8px"></div>
       <details style="margin-top:8px"><summary class="estado">…o pega enlaces (uno por renglón: enlace | tema | gancho)</summary>
         <textarea id="trEnlaces" rows="4" style="width:100%" placeholder="https://…/video.mp4 | murcielagos"></textarea><button class="btn peq" id="trImportar">Importar enlaces</button></details>
@@ -1702,17 +1703,29 @@ async function traumaVista() {
     ${d.lista.length ? d.lista.map(tarjeta).join("") : `<p class="estado">Aún no hay videos.</p>`}
     <div class="card" id="trGHL" style="margin-top:16px"><b>Cuenta de GHL de Trauma</b> <span class="estado">revisando…</span></div>`;
   traumaGHL();
+  // subida con avance (XHR): por datos del celular un video tarda; sin el avance parecía que no hacía nada
+  const mandar = (f, alAvance) => new Promise((ok, mal) => {
+    const x = new XMLHttpRequest(); x.open("POST", "/api/trauma/subir");
+    x.setRequestHeader("x-nombre", encodeURIComponent(f.name || "video")); x.setRequestHeader("x-tipo", f.type || "");
+    x.upload.onprogress = (e) => e.lengthComputable && alAvance(e.loaded / e.total);
+    x.onload = () => { if (x.status >= 200 && x.status < 300) return ok(); let m = ""; try { m = JSON.parse(x.responseText).error; } catch {} mal(new Error(m || (x.status === 413 ? "El video es demasiado grande para el servidor." : `El servidor respondió ${x.status}.`))); };
+    x.onerror = () => mal(new Error("Se cortó la conexión. Revisa la señal y vuelve a intentarlo."));
+    x.send(f);
+  });
   const subir = async (files) => {
-    const xs = [...files].filter((f) => /video|\.mp4$|\.mov$/i.test(f.type || f.name)); if (!xs.length) return;
+    const todos = [...files], xs = todos.filter((f) => !f.type || /^video\//i.test(f.type) || /\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name || ""));
+    if (!xs.length) { if (todos.length) avisar("Eso no es un video: elige archivos de video.", true); return; }
+    let bien = 0;
     for (const [i, f] of xs.entries()) {
-      $("#trSubiendo").textContent = `Subiendo ${i + 1} de ${xs.length}: ${f.name}…`;
-      try { const r = await fetch("/api/trauma/subir", { method: "POST", headers: { "x-nombre": encodeURIComponent(f.name) }, body: f }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "No se pudo subir."); }
-      catch (e) { avisar(`${f.name}: ${e.message}`, true); }
+      const mb = (f.size / 1048576).toFixed(0);
+      const pinta = (r) => ($("#trSubiendo").textContent = `Subiendo ${i + 1} de ${xs.length}: ${f.name || "video"} (${mb} MB)… ${Math.round(r * 100)} %${r >= 1 ? " · preparando" : ""}`);
+      pinta(0);
+      try { await mandar(f, pinta); bien++; } catch (e) { avisar(`${f.name || "video"}: ${e.message}`, true); }
     }
-    $("#trSubiendo").textContent = ""; avisar(`${xs.length} video(s) subidos: ya están en fila.`); traumaVista();
+    $("#trArchivos").value = "";
+    $("#trSubiendo").textContent = ""; if (bien) avisar(`${bien} video(s) subidos: ya están en fila.`); traumaVista();
   };
   const zona = $("#trZona");
-  zona.onclick = () => $("#trArchivos").click();
   $("#trArchivos").onchange = (e) => subir(e.target.files);
   zona.ondragover = (e) => { e.preventDefault(); zona.style.background = "rgba(74,140,255,.12)"; };
   zona.ondragleave = () => { zona.style.background = ""; };
