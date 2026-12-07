@@ -31,7 +31,7 @@ export function revisarGancho(texto) {
   const palabras = t.split(/\s+/).filter(Boolean).length;
   const primera = t.split(/(?<=[.!?…])\s+/)[0] || t, palabras1 = primera.split(/\s+/).length;
   let formula = null;
-  const filosofo = /\b(epicteto|seneca|marco aurelio|socrates|diogenes|buda|confucio|lao)\b/.test(m);
+  const filosofo = /\b(epicteto|seneca|marco aurelio|socrates|diogenes|buda|confucio|lao|frankl)\b/.test(m);
   if (/[¿?]/.test(t)) formula = "pregunta";
   else if (/^(\d+|dos|tres|cuatro|cinco|siete|diez)\b/.test(m)) formula = "lista";
   else if (filosofo && !/^(como|segun|dijo|decia)\b/.test(m)) formula = "historia";
