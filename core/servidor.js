@@ -321,7 +321,8 @@ async function api(req, res, partes) {
     catch (e) { return json(res, 502, { error: e.message }); }
   }
   // cola automática: GET = último plan simulado; POST { accion: "simular" | "confirmar" } (confirmar programa EXACTAMENTE lo simulado)
-  if (recurso === "cola" && id) {
+  // «cancelar» es la fila de trabajo (más abajo), no una marca: antes «Cancelar todo» caía aquí y no cancelaba nada
+  if (recurso === "cola" && id && id !== "cancelar") {
     const C = await import("./cola.js");
     if (m === "GET") return json(res, 200, C.leerPlan(id) || {});
     if (m === "POST") {
