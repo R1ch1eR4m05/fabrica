@@ -31,14 +31,14 @@ export function revisarGancho(texto) {
   const palabras = t.split(/\s+/).filter(Boolean).length;
   const primera = t.split(/(?<=[.!?…])\s+/)[0] || t, palabras1 = primera.split(/\s+/).length;
   let formula = null;
-  const filosofo = /\b(epicteto|seneca|marco aurelio|socrates|diogenes|buda|confucio|lao|frankl)\b/.test(m);
+  const filosofo = /\b(epicteto|seneca|marco aurelio|socrates|diogenes|buda|confucio|lao|frankl|musashi|ali|bentham|tracy)\b/.test(m);
   if (/[¿?]/.test(t)) formula = "pregunta";
   else if (/^(\d+|dos|tres|cuatro|cinco|siete|diez)\b/.test(m)) formula = "lista";
   else if (filosofo && !/^(como|segun|dijo|decia)\b/.test(m)) formula = "historia";
   else if (/^(si|cuando)\b/.test(m) && /\b(no|nunca|deja|para)\b/.test(m)) formula = "error";
   else if (/(\.\.\.|…)$/.test(t) || /\b(acaba de|torcian|dijiste|prometiste|azoto|grito|llego|dijo|se fue|cerro|rompio|estaba|estaban|le estaban)\b/.test(m)) formula = /\b(epicteto|seneca|marco aurelio|socrates|diogenes|buda|confucio|lao)\b/.test(m) ? "historia" : "escena";
   else if (/\b(el|la|lo|los|las)( \w+)? mas\b/.test(m) || /\bno es\b.*\bes\b/.test(m)) formula = "contradiccion";
-  else if (/\b(tu|tus) (hijo|hija|hijos|papa|mama|pareja|esposa|esposo|suegra|suegro|hermano|hermana|amigo|jefe)\b/.test(m) || /^(llevas|llegas|le |te dijo|te grito)/.test(m)) formula = "escena";
+  else if (/\b(tu|tus)( \w+)? (hijo|bebe|hija|hijos|papa|mama|pareja|esposa|esposo|suegra|suegro|hermano|hermana|amigo|jefe)\b/.test(m) || /^(llevas|llegas|le |te dijo|te grito)/.test(m)) formula = "escena";
   // sentencia cerrada: afirmación corta y general, sin persona concreta, sin pregunta, sin número, sin escena
   const general = /^(lo que|todo|nadie|nada|la vida|el que|quien|la mente|tu mente|el dolor|el miedo|la calma|ser |estar |amar |sentir )/.test(m);
   if (!formula && (general || palabras1 <= 7)) avisos.push("Parece frase-sentencia: da la respuesta de entrada. Ábrelo con una escena, una pregunta, un error común, una historia o un número.");
