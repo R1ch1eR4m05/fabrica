@@ -248,6 +248,18 @@ export function elegirAnimadas(id, { proporcion = 1 / 3 } = {}) {
 
 const promptMovimiento = (g, e) => (e.animacion || `Very subtle, calm natural motion only: ${String(e.flowPrompt || "").replace(/\.$/, "")}. Gentle drifting mist or water ripples, soft light changes, slight breathing and small hand movements if a person is present. Camera almost still, no cuts, no new objects, keep the watercolor ink painting style exactly as in the first frame.`) + " No text, no subtitles.";
 
+// ¿el diagnóstico del lote (páginas guardadas en _debug) dice que no alcanzan los créditos?
+export function sinCreditosFlow(id, nombreLote) {
+  const dir = path.join(dirProyecto(id), "flow", nombreLote, "_debug");
+  try {
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".html")).slice(-3)) {
+      const t = fs.readFileSync(path.join(dir, f), "utf8");
+      if (/get more credits|needs \d+ credits|no tienes suficientes cr[eé]ditos|necesita \d+ cr[eé]ditos/i.test(t)) return true;
+    }
+  } catch {}
+  return false;
+}
+
 export async function animarEscenas(id, avisar = () => {}, { soloFaltantes = true } = {}) {
   if (!flowSkillListo()) throw new Error("Animar necesita la skill de Flow (FLOW_SKILL_DIR en el .env de la laptop).");
   const pr = leer(id, "proyecto.json"), g = leer(id, "guion.json");
@@ -259,12 +271,15 @@ export async function animarEscenas(id, avisar = () => {}, { soloFaltantes = tru
     if (vuelta > 1) { avisar({ paso: "fondo", progreso: 0.9, msg: `Flow dejó ${faltan.length} animaciones sin salir; espero 90 s y reintento (vuelta ${vuelta} de 3)…` }); await new Promise((r) => setTimeout(r, 90000)); }
     const jobs = faltan.map(({ e, n, img }) => ({ type: "video", name: `anim-${n}`, start: img, duration: "8s", prompt: promptMovimiento(g, e) }));
     avisar({ paso: "fondo", progreso: 0.02, msg: `Flow: animando ${jobs.length} escenas${vuelta > 1 ? ` (vuelta ${vuelta})` : ""}…` });
-    let r;
-    try { r = await lote(id, `animar-${Date.now()}`, jobs, (a) => avisar({ ...a, paso: "fondo" }), { ratio, minutos: Math.max(60, jobs.length * 6) }); }
+    let r; const nombreLote = `animar-${Date.now()}`;
+    try { r = await lote(id, nombreLote, jobs, (a) => avisar({ ...a, paso: "fondo" }), { ratio, minutos: Math.max(60, jobs.length * 6) }); }
     catch (err) { fallos = [err.message]; if (generados) break; throw err; }
     fallos = r.fallos;
     for (const { n } of faltan) { const f = r.archivos[`anim-${n}`]; if (!f) continue; fs.copyFileSync(f, path.join(dirClips(id), `anim-${n}.mp4`)); generados++; }
     faltan = faltan.filter(({ n }) => !fs.existsSync(path.join(dirClips(id), `anim-${n}.mp4`)));
+    // 11 dic 2026: sin créditos Flow solo dice «you have 1 credit remaining» en el chat del agente y cada escena se va a
+    // timeout (3 min): reintentar 2 vueltas más trababa la fila ~1.5 h para nada. Si el diagnóstico lo dice, se para aquí.
+    if (faltan.length && sinCreditosFlow(id, nombreLote)) { fallos = [`Flow se quedó sin créditos de video (quedan ${faltan.length} animaciones sin hacer; se reponen en su fecha de renovación)`]; break; }
   }
   if (!generados) throw new Error("Flow no entregó animaciones: " + fallos.join(" | "));
   return { generados, fallos: faltan.map(({ n }) => `anim-${n}`), motivo: fallos[0] || "" };
