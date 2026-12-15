@@ -65,7 +65,7 @@
       "clave": "efectos",
       "nombre": "Efectos de sonido",
       "valores": {
-        "si": "Golpe en el gancho, whoosh en los cortes y swell al cierre (earshot)",
+        "si": "Golpe en el gancho, transición suave en los cortes y subida al cierre (efectos de ElevenLabs)",
         "no": "Sin efectos, solo voz y música"
       }
     },
@@ -94,11 +94,14 @@
     "golpesEn": [],
     "efectosPorTipo": {},
     "earshot": {
-      "gancho": "impact/deep",
-      "cambios": ["whoosh_big/deep", "whoosh_big/gust"],
-      "cierre": "reverse_swell/dark",
+      "gancho": "eleven:gancho",
+      "cambios": ["eleven:cambio-1", "eleven:cambio-2", "eleven:cambio-3"],
+      "cierre": "eleven:cierre",
+      "durGancho": 2,
+      "durCambio": 1.2,
+      "durCierre": 2,
       "volumen": 0.45,
-      "volumenCambio": 0.25
+      "volumenCambio": 0.2
     }
   },
   "musicaIA": {
