@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { hayIA, pedir } from "./llm.js";
 import path from "node:path";
-import { CFG, FORMATOS } from "./config.js";
+import { CFG, FORMATOS, RAIZ } from "./config.js";
 import { dirProyecto, leer, guardar } from "./proyectos.js";
 import { ffmpeg, duracion } from "./ff.js";
 import { pexels, pixabay } from "./fondos.js";
@@ -248,6 +248,13 @@ export function elegirAnimadas(id, { proporcion = 1 / 3 } = {}) {
 
 const promptMovimiento = (g, e) => (e.animacion || `Very subtle, calm natural motion only: ${String(e.flowPrompt || "").replace(/\.$/, "")}. Gentle drifting mist or water ripples, soft light changes, slight breathing and small hand movements if a person is present. Camera almost still, no cuts, no new objects, keep the watercolor ink painting style exactly as in the first frame.`) + " No text, no subtitles.";
 
+// cuando Flow dice que no hay créditos de video, se anota y por 24 h no se vuelve a intentar animar (cada intento son ~3 min por escena)
+const AVISO_CREDITOS = () => path.join(RAIZ, "cache", "flow-sin-creditos.json");
+export function flowSinCreditosReciente() {
+  try { const { fecha } = JSON.parse(fs.readFileSync(AVISO_CREDITOS(), "utf8")); return Date.now() - Date.parse(fecha) < 24 * 3600e3 ? fecha : null; } catch { return null; }
+}
+const anotarSinCreditos = () => { try { fs.mkdirSync(path.dirname(AVISO_CREDITOS()), { recursive: true }); fs.writeFileSync(AVISO_CREDITOS(), JSON.stringify({ fecha: new Date().toISOString() })); } catch {} };
+
 // ¿el diagnóstico del lote (páginas guardadas en _debug) dice que no alcanzan los créditos?
 export function sinCreditosFlow(id, nombreLote) {
   const dir = path.join(dirProyecto(id), "flow", nombreLote, "_debug");
@@ -266,6 +273,8 @@ export async function animarEscenas(id, avisar = () => {}, { soloFaltantes = tru
   const ratio = pr.formato === "16:9" ? "16:9" : "9:16";
   let faltan = g.escenas.map((e, k) => ({ e, n: k + 1, img: IMG_ESCENA(id, k + 1) })).filter(({ e, n, img }) => e.animar && img && (!soloFaltantes || !fs.existsSync(path.join(dirClips(id), `anim-${n}.mp4`))));
   if (!faltan.length) return { generados: 0, fallos: [], motivo: "No hay escenas marcadas para animar que tengan imagen." };
+  const sinCred = flowSinCreditosReciente();
+  if (sinCred) throw new Error(`Flow avisó que no hay créditos de video (${sinCred.slice(0, 16).replace("T", " ")} UTC); no reintento animar en 24 h. Borra cache/flow-sin-creditos.json si ya recargaste.`);
   let generados = 0, fallos = [];
   for (let vuelta = 1; vuelta <= 3 && faltan.length; vuelta++) {
     if (vuelta > 1) { avisar({ paso: "fondo", progreso: 0.9, msg: `Flow dejó ${faltan.length} animaciones sin salir; espero 90 s y reintento (vuelta ${vuelta} de 3)…` }); await new Promise((r) => setTimeout(r, 90000)); }
@@ -279,7 +288,7 @@ export async function animarEscenas(id, avisar = () => {}, { soloFaltantes = tru
     faltan = faltan.filter(({ n }) => !fs.existsSync(path.join(dirClips(id), `anim-${n}.mp4`)));
     // 11 dic 2026: sin créditos Flow solo dice «you have 1 credit remaining» en el chat del agente y cada escena se va a
     // timeout (3 min): reintentar 2 vueltas más trababa la fila ~1.5 h para nada. Si el diagnóstico lo dice, se para aquí.
-    if (faltan.length && sinCreditosFlow(id, nombreLote)) { fallos = [`Flow se quedó sin créditos de video (quedan ${faltan.length} animaciones sin hacer; se reponen en su fecha de renovación)`]; break; }
+    if (faltan.length && sinCreditosFlow(id, nombreLote)) { anotarSinCreditos(); fallos = [`Flow se quedó sin créditos de video (quedan ${faltan.length} animaciones sin hacer; se reponen en su fecha de renovación)`]; break; }
   }
   if (!generados) throw new Error("Flow no entregó animaciones: " + fallos.join(" | "));
   return { generados, fallos: faltan.map(({ n }) => `anim-${n}`), motivo: fallos[0] || "" };
