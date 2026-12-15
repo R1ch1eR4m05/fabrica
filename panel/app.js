@@ -605,11 +605,37 @@ async function pintarGHL(p, leerForm, guardarAntes, forzar = false) {
       <button class="mini" id="ghlAsignar" title="Cambia a qué marca pertenece cada cuenta">Asignar marcas</button></div>
     <div class="fila" id="ghlLista" style="margin:8px 0;flex-wrap:wrap"></div>
     <div class="fila"><label class="estado">Cuándo</label><input type="datetime-local" id="ghlFecha" value="${local(manana)}" style="width:auto"><button class="btn peq" id="ghlSim" ${cs.length ? "" : "disabled"} title="Arma lo que se mandaría a GHL sin publicar nada (obligatorio antes de programar)">1 · Simular</button><button class="btn primario peq" id="ghlIr" ${cs.length ? "" : "disabled"}>2 · Programar en GHL</button></div>
-    <div class="estado" id="ghlQA" style="margin-top:6px">${p.qa ? `QA: <b>${h(p.qa.estado)}</b>${p.qa.motivos?.length ? " · " + h(p.qa.motivos.join(" | ")) : ""}` : "QA: se revisa al simular (formato, códec, duración, audio, subtítulos, título, descripción y serie)."}</div>
+    <div class="estado" id="ghlQA" style="margin-top:6px"></div>
     <div id="ghlPlan"></div>
     <div id="ghlBloqueos"></div>
     <div class="fila" style="margin-top:10px"><span class="estado">Cola automática (L-V: 2 Shorts al día, 13:00 y 19:00; largo 1 por semana a las 16:00; hora CDMX):</span><button class="btn peq" id="colaSim">Simular cola</button><button class="btn peq" id="colaOk">Confirmar cola</button></div>
     <div id="colaPlan"></div>`;
+  // QA: si sale rechazado, botón «Corregir» (arregla título, volumen, códec o vuelve a sacar el video) — 14 dic 2026
+  const pintarQA = (qa, extra = "") => {
+    const mal = qa && qa.estado && qa.estado !== "aprobado";
+    $("#ghlQA").innerHTML = (qa ? `QA: <b>${h(qa.estado)}</b>${qa.motivos?.length ? " · " + h(qa.motivos.join(" | ")) : ""}` : "QA: se revisa al simular (formato, códec, duración, audio, subtítulos, título, descripción y serie).")
+      + (qa?.corregido?.length ? `<div style="margin-top:4px">🛠 ${h(qa.corregido.join(" "))}</div>` : "") + extra
+      + (mal ? `<div style="margin-top:6px"><button class="btn peq" id="ghlCorregir" title="Arregla solo lo que se puede: título, descripción, serie, volumen, códec; si el archivo está dañado o sin subtítulos, saca el video otra vez. Luego vuelve a pasar el QA.">🛠 Corregir y volver a revisar</button></div>` : "");
+    if ($("#ghlCorregir")) $("#ghlCorregir").onclick = corregir;
+  };
+  const corregir = async () => {
+    const b = $("#ghlCorregir"); if (b) { b.disabled = true; b.textContent = "Corrigiendo… (va en la fila)"; }
+    const antes = p.qa?.fecha || "";
+    try { await guardarAntes(); await api(`/api/proyectos/${encodeURIComponent(p.id)}/corregir-qa`, "POST", {}); }
+    catch (e) { avisar(e.message, true); if (b) { b.disabled = false; b.textContent = "🛠 Corregir y volver a revisar"; } return; }
+    for (let i = 0; i < 900; i++) { // hasta 1 h (puede tocar sacar el video otra vez)
+      await new Promise((r) => setTimeout(r, 4000));
+      if (!$("#ghlQA")) return; // se cerró el video
+      let d; try { d = await api(`/api/proyectos/${encodeURIComponent(p.id)}`); } catch { continue; }
+      const qa = d.qa || d.proyecto?.qa;
+      if (qa?.fecha && qa.fecha !== antes && (qa.corregido || qa.estado === "aprobado")) {
+        p.qa = qa; pintarQA(qa);
+        avisar(qa.estado === "aprobado" ? "QA aprobado. Ya puedes simular y programar." : "Corregí lo que se podía; lo que falta está en el QA.", qa.estado !== "aprobado");
+        return;
+      }
+    }
+  };
+  pintarQA(p.qa);
   let asignando = false;
   const pintarLista = () => {
     const m = $("#ghlMarca").value, xs = asignando ? cs : cs.filter((a) => marcaDe(a) === m);
@@ -660,7 +686,10 @@ async function pintarGHL(p, leerForm, guardarAntes, forzar = false) {
       await guardarAntes(); const r = await api(`/api/proyectos/${p.id}/ghl`, "POST", { cuentas: ids, fecha: f.toISOString(), simular: true });
       $("#ghlPlan").innerHTML = r.programados.length ? `<div class="nota" style="margin-top:8px"><b>Simulación (no se publicó nada):</b><br>${r.programados.map((x) => `${h(x.plataforma)} · ${h(x.nombre || "")} · ${new Date(x.publica).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "medium", timeStyle: "short" })}<br><i>${h(x.titulo)}</i>`).join("<hr>")}<br>Si se ve bien, dale «2 · Programar en GHL».</div>` : `<div class="nota">Ya estaba programado en esas redes: no se repite.</div>`;
       avisar("Simulación lista. QA aprobado.");
-    } catch (e) { $("#ghlPlan").innerHTML = `<div class="nota" style="color:#f88">${h(e.message)}</div>`; avisar(e.message, true); }
+    } catch (e) {
+      $("#ghlPlan").innerHTML = `<div class="nota" style="color:#f88">${h(e.message)}</div>`; avisar(e.message, true);
+      if (/QA rechazado/.test(e.message)) pintarQA({ estado: "rechazado", motivos: e.message.replace(/^.*?no se programa:\s*/, "").split(" | ") });
+    }
     $("#ghlSim").disabled = false; $("#ghlSim").textContent = "1 · Simular";
   };
   $("#ghlIr").onclick = async () => {
@@ -671,7 +700,10 @@ async function pintarGHL(p, leerForm, guardarAntes, forzar = false) {
     if (!confirm(`Se programará este video de ${$("#ghlMarca").selectedOptions[0].text.toUpperCase()} en: ${redes}\nEl ${f.toLocaleString("es-MX", { dateStyle: "full", timeStyle: "short" })}\ncon el texto de cada red tal como está arriba. ¿Seguir?`)) return;
     $("#ghlIr").disabled = true; $("#ghlIr").textContent = "Subiendo y programando…";
     try { await guardarAntes(); const r = await api(`/api/proyectos/${p.id}/ghl`, "POST", { cuentas: ids, fecha: f.toISOString() }); avisar(`Listo: programado en ${r.programados.map((x) => x.plataforma).join(", ")}. Revísalo en el Social Planner de GHL.`); abrir(p.id, { mantener: true }); }
-    catch (e) { avisar(e.message, true); $("#ghlIr").disabled = false; $("#ghlIr").textContent = "2 · Programar en GHL"; }
+    catch (e) {
+      avisar(e.message, true); $("#ghlIr").disabled = false; $("#ghlIr").textContent = "2 · Programar en GHL";
+      if (/QA rechazado/.test(e.message)) pintarQA({ estado: "rechazado", motivos: e.message.replace(/^.*?no se programa:\s*/, "").split(" | ") });
+    }
   };
 }
 

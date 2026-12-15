@@ -8,7 +8,7 @@ import { servirArchivo } from "./estatico.js";
 import { escribirGuion, pedidoParaCopiar, extraerJSON } from "./ia.js";
 import { hacerVoz } from "./voz.js";
 import { render, textoParaSubir } from "./render.js";
-import { renderConQA } from "./qa.js";
+import { renderConQA, corregirQA } from "./qa.js";
 import { EFECTOS } from "./audio.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -884,6 +884,17 @@ async function api(req, res, partes) {
     const c = W.configWan(p);
     return json(res, 200, { ...c, refs: W.refsDe(id), clip: fs.existsSync(W.clipWan(id)), modelos: W.MODELOS, resoluciones: W.RESOLUCIONES, higgsfield: await W.estadoHiggsfield(),
       ...(c.motor === "higgsfield" ? { creditos: await W.costoHiggsfield({ prompt: "x", segundos: c.segundos, resolucion: c.resolucion, vertical: p.formato !== "16:9" }) } : {}) });
+  }
+  if (accion === "corregir-qa" && m === "POST") { // QA rechazado → arregla lo que se pueda (título, volumen, códec, render) y lo vuelve a pasar
+    const esMotion = leerEstilo(p.estilo)?.tipo === "motion";
+    try {
+      encolar(id, "render", (av) => corregirQA(id, av, {
+        renderizar: esMotion ? null : (i, a) => render(i, a),
+        // Wan regenera el clip (gasta): ahí no se rehace la voz sola
+        rehacerVoz: leerEstilo(p.estilo)?.wan ? null : leerEstilo(p.estilo)?.importado ? (i, a) => import("./importado.js").then((I) => I.prepararImportado(i, a)) : (i, a) => hacerVoz(i, a),
+      }));
+    } catch (e) { return json(res, 409, { error: e.message }); }
+    return json(res, 200, { ok: true });
   }
   if (accion === "render" && m === "POST") {
     const esMotion = leerEstilo(p.estilo)?.tipo === "motion";

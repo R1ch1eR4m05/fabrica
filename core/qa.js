@@ -159,3 +159,133 @@ export async function renderConQA(id, avisar = () => {}, renderizar) {
   return null;
   function marcarQA(i, estado, motivos) { const p = leer(i, "proyecto.json") || p0; p.qa = { estado, motivos, fecha: new Date().toISOString() }; guardar(i, "proyecto.json", p); }
 }
+
+// ---------------- «Corregir» (Richie, 14 dic 2026: «si lo rechaza, que me dé la opción de corregirlo y lo haga») ----------------
+// Arregla solo lo que se puede arreglar sin decidir por él y vuelve a pasar el QA:
+//  · título que no pasa → variantes con promesa del mismo título/gancho («Por qué…», «La verdad sobre…», «Lo que nadie te dice de…»)
+//    y la IA si hay; el mejor que pase va primero en guion.subir.titulos y en el copy de YouTube/Facebook
+//  · descripción vacía / sin serie → se rehacen los metadatos (respeta el copy editado a mano: solo llena lo vacío)
+//  · volumen → se nivela a -14 LUFS sin tocar la imagen (copia del video)
+//  · códec o medidas (mismo formato) → se recodifica a H.264 High yuv420p a la medida exacta
+//  · archivo dañado / subtítulos apagados / sin tiempos → render otra vez (con voz si faltan los tiempos)
+// El final.mp4 anterior se guarda como final-antes-qa.mp4 (no se borra nada).
+const VARIANTES = [
+  (t) => (/^cuando\b/i.test(t) ? `Qué hacer ${t}` : ""),
+  (t) => (/^(por qu[eé]|c[oó]mo|qu[eé] |la verdad|lo que)/i.test(t) ? "" : `Por qué ${t}`),
+  (t) => `La verdad sobre ${t}`,
+  (t) => `Lo que nadie te dice de ${t}`,
+  (t) => `La lección de ${t}`,
+];
+const minus1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+export function titulosArreglados(id) {
+  const g = leer(id, "guion.json") || {}, p = leer(id, "proyecto.json") || {}, c = leerCopys(id);
+  const base = [...new Set([c.youtube?.titulo, ...(g.subir?.titulos || []), g.titulo, p.titulo, g.gancho, g.escenas?.[0]?.voz]
+    .map((x) => String(x || "").replace(/#\w+/g, "").replace(/[.…]+$/, "").replace(/\s+/g, " ").trim()).filter((x) => x && x.length <= 80))];
+  const ops = [];
+  for (const t of base) {
+    ops.push({ ...puntuarTitulo(t), orden: 0 });
+    const tt = /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t) && !/^(Diógenes|Alejandro|Séneca|Marco|Epicteto|Buda|Lao|Musashi|Sócrates|Platón|Frankl|Bentham|Ali)\b/.test(t) ? minus1(t) : t;
+    VARIANTES.forEach((f, i) => { const v = f(tt); if (v) ops.push({ ...puntuarTitulo(v), orden: i + 1 }); });
+  }
+  const vistos = new Set();
+  return ops.filter((o) => o.ok && !vistos.has(o.texto.toLowerCase()) && vistos.add(o.texto.toLowerCase()))
+    .sort((a, b) => b.puntos - a.puntos || a.orden - b.orden || a.texto.length - b.texto.length);
+}
+
+export async function corregirQA(id, avisar = () => {}, deps = {}) {
+  try { return await _corregirQA(id, avisar, deps); }
+  catch (e) { // que el panel deje de esperar y diga qué pasó
+    const p = leer(id, "proyecto.json") || {};
+    p.qa = { ...(p.qa || {}), estado: p.qa?.estado === "aprobado" ? "rechazado" : p.qa?.estado || "rechazado", fecha: new Date().toISOString(), corregido: [`No pude terminar de corregir: ${e.message.slice(0, 200)}`] };
+    guardar(id, "proyecto.json", p); throw e;
+  }
+}
+async function _corregirQA(id, avisar = () => {}, { renderizar, rehacerVoz } = {}) {
+  const dir = dirProyecto(id), f = path.join(dir, "final.mp4");
+  let q = await qaVideo(id);
+  const hechos = [], pendientes = [];
+  if (q.aprobado) return { ...q, hechos: ["Ya estaba aprobado: no había nada que corregir."], pendientes };
+  const falla = (k) => q.checks[k] && !q.checks[k].ok;
+  const p = leer(id, "proyecto.json") || {};
+
+  // 1. lo que pide volver a renderizar (y la voz si no hay tiempos)
+  if (falla("subtitulos") && !q.checks.subtitulos.config && rehacerVoz) {
+    avisar({ paso: "render", progreso: 0.05, msg: "Corrigiendo: no hay tiempos de palabras, hago la voz otra vez…" });
+    await rehacerVoz(id, avisar); hechos.push("Hice la voz otra vez (faltaban los tiempos para los subtítulos).");
+  }
+  if (falla("subtitulos") && q.checks.subtitulos.config && (leerEstilo(p.estilo) || {}).tipo !== "motion") {
+    p.opciones = { ...(p.opciones || {}), subtitulos: "si" }; guardar(id, "proyecto.json", p); hechos.push("Prendí los subtítulos.");
+  }
+  if ((falla("archivo") || falla("subtitulos")) && renderizar) {
+    if ((leerEstilo(p.estilo) || {}).tipo === "motion" && falla("subtitulos")) pendientes.push("Los motion no llevan subtítulos automáticos: revisa a mano que el texto esté en pantalla.");
+    else {
+      avisar({ paso: "render", progreso: 0.1, msg: "Corrigiendo: saco el video otra vez…" });
+      if (fs.existsSync(f)) fs.copyFileSync(f, path.join(dir, "final-antes-qa.mp4"));
+      await renderizar(id, avisar); hechos.push("Saqué el video otra vez.");
+      q = await qaVideo(id);
+    }
+  }
+
+  // 2. imagen y sonido sin volver a renderizar
+  const [W, H] = MEDIDAS[p.formato] || [];
+  const medidaMal = falla("formato") && /Mide \d+×\d+/.test(q.checks.formato.msg) && W;
+  if (fs.existsSync(f) && (falla("codec") || medidaMal || falla("audio"))) {
+    const recodificar = falla("codec") || medidaMal;
+    const lufsMal = falla("audio") && isFinite(q.checks.audio.lufs);
+    if (falla("audio") && !lufsMal) pendientes.push("El video no trae audio o está en silencio: revisa la voz y la música (no se puede nivelar algo que no suena).");
+    avisar({ paso: "render", progreso: 0.6, msg: `Corrigiendo: ${[recodificar && "formato del video", lufsMal && "volumen"].filter(Boolean).join(" y ")}…` });
+    const tmp = path.join(dir, "final-qa.tmp.mp4");
+    const vid = recodificar
+      ? ["-vf", `scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,setsar=1`, "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "18"]
+      : ["-c:v", "copy"];
+    const aud = lufsMal ? ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"] : ["-c:a", "copy"];
+    if (recodificar || lufsMal) {
+      await ffmpeg(["-i", f, "-map", "0:v:0", "-map", "0:a:0?", ...vid, ...aud, "-movflags", "+faststart", tmp]);
+      fs.copyFileSync(f, path.join(dir, "final-antes-qa.mp4")); fs.renameSync(tmp, f);
+      if (recodificar) hechos.push(`Recodifiqué el video a H.264 High yuv420p${medidaMal ? ` de ${W}×${H}` : ""}.`);
+      if (lufsMal) hechos.push(`Nivelé el volumen a -14 LUFS (estaba en ${q.checks.audio.lufs}).`);
+    }
+  }
+  if (falla("formato") && !medidaMal) pendientes.push(q.checks.formato.msg + " Cambia el formato del video y vuelve a sacarlo (no lo cambio solo porque cambia el encuadre).");
+
+  // 3. título, descripciones y serie
+  if (falla("titulo") || falla("descripcion") || falla("serie")) {
+    avisar({ paso: "render", progreso: 0.85, msg: "Corrigiendo: título y descripciones…" });
+    const g = leer(id, "guion.json") || {};
+    if (falla("titulo")) {
+      try { await generarMetadatos(id); } catch {}
+      let c = leerCopys(id);
+      if (!puntuarTitulo(String(c.youtube?.titulo || "").replace(/#\w+/g, "")).ok) {
+        const ops = titulosArreglados(id);
+        if (!ops.length) pendientes.push("No encontré un título que pase: escríbelo en el copy de YouTube (con número, «Por qué…», «La verdad sobre…» o «Cómo…»).");
+        else {
+          const nuevo = ops[0].texto, viejos = (g.subir?.titulos || []).filter((x) => x !== nuevo);
+          g.subir = { ...(g.subir || {}), titulos: [nuevo, ...viejos].slice(0, 5) }; guardar(id, "guion.json", g);
+          try { await generarMetadatos(id, { conIA: false }); } catch {}
+          c = leerCopys(id);
+          if (!puntuarTitulo(String(c.youtube?.titulo || "").replace(/#\w+/g, "")).ok) { // copy editado a mano: solo se cambia el título
+            const largo = p.formato === "16:9" && p.duracion === "largo";
+            c.youtube = { ...(c.youtube || {}), titulo: largo || nuevo.length > 90 ? nuevo : `${nuevo} #shorts` };
+            guardar(id, "copys.json", c);
+          }
+          hechos.push(`Título nuevo: «${nuevo}».`);
+        }
+      }
+    } else { try { await generarMetadatos(id); } catch {} }
+    if (falla("descripcion")) {
+      const c = leerCopys(id), m = leerMetadatos(id) || {};
+      if (String(c.youtube?.descripcion || "").trim().length < 30 && m.youtube?.descripcion) c.youtube = { ...(c.youtube || {}), descripcion: m.youtube.descripcion };
+      if (!String(c.facebook || "").trim() && m.facebook?.texto) c.facebook = m.facebook.texto;
+      guardar(id, "copys.json", c); hechos.push("Llené las descripciones que faltaban.");
+    }
+    if (falla("serie")) hechos.push("Le asigné serie.");
+  }
+
+  q = await qaVideo(id);
+  const p2 = leer(id, "proyecto.json") || p;
+  p2.qa = { estado: q.estado, motivos: q.motivos, fecha: new Date().toISOString(), corregido: hechos };
+  guardar(id, "proyecto.json", p2);
+  if (!q.aprobado) for (const m of q.motivos) if (!pendientes.some((x) => m.includes(x.slice(0, 20)))) pendientes.push(m);
+  avisar({ paso: "render", progreso: 1, msg: q.aprobado ? `QA aprobado después de corregir: ${hechos.join(" ")}` : `Corregí lo que pude; falta: ${pendientes.join(" | ")}` });
+  return { ...q, hechos, pendientes };
+}
