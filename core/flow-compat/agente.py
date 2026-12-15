@@ -89,6 +89,28 @@ async def esperar_listo(page, timeout=45_000) -> None:
     await cerrar_novedades(page)
 
 
+async def boton_nuevo_proyecto(page, patron, timeout=45_000):
+    """Botón «Proyecto nuevo» de la página de inicio de Flow.
+    14 dic 2026: el inicio nuevo abre en la pestaña «Flujos rápidos»; el botón solo existe en la pestaña «Proyectos»
+    (<button class="projects-grid-new-project-button">). Se busca como antes y, si no sale, se abre esa pestaña."""
+    await cerrar_novedades(page)
+    btn = page.get_by_role("button", name=patron).first
+    try:
+        await btn.wait_for(state="visible", timeout=6_000)
+        return btn
+    except Exception:
+        pass
+    pestana = page.get_by_role("tab", name=re.compile(r"Proyectos|Projects", re.I)).first
+    try:
+        await pestana.click(timeout=10_000)
+        await page.wait_for_timeout(1500)
+    except Exception:
+        pass
+    btn = page.locator("button.projects-grid-new-project-button").or_(page.get_by_role("button", name=patron)).first
+    await btn.wait_for(state="visible", timeout=timeout)
+    return btn
+
+
 # orden de los controles en "Configuración de agentes" (si cambian las etiquetas, se usan por posición)
 ORDEN = {"imagen": {"ratio": 0, "cantidad": 1, "modelo": 0}, "video": {"ratio": 2, "cantidad": 3, "modelo": 1}}
 

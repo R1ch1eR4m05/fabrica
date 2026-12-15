@@ -63,6 +63,11 @@ export const modelos = () => { const a = leerAjustes(); return { video: a.flowVi
 const COMPAT = path.join(path.dirname(fileURLToPath(import.meta.url)), "flow-compat", "agente.py");
 const VIS = (s) => `", ".join(x.strip() + ":visible" for x in ${s}.split(","))`;
 const PARCHES = [
+  // 14 dic 2026: el inicio de Flow abre en «Flujos rápidos»; «Proyecto nuevo» vive en la pestaña «Proyectos»
+  ["flow_provider/project.py", [`    new_btn = page.get_by_role("button", name=NEW_PROJECT_BUTTON).first
+    await new_btn.wait_for(state="visible", timeout=45_000)`],
+    `    from .agente import boton_nuevo_proyecto
+    new_btn = await boton_nuevo_proyecto(page, NEW_PROJECT_BUTTON)`],
   // página lista: también vale el panel del agente
   ["flow_provider/project.py", [`await page.locator(SEL_SETTINGS_TRIGGER).first.wait_for(state="visible", timeout=15_000)`, `await page.locator(${VIS("SEL_SETTINGS_TRIGGER")}).first.wait_for(state="visible", timeout=15_000)`],
     `from .agente import esperar_listo; await esperar_listo(page, timeout=30_000)`],
