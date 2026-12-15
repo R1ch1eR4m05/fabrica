@@ -204,7 +204,11 @@ async function _corregirQA(id, avisar = () => {}, { renderizar, rehacerVoz } = {
   const dir = dirProyecto(id), f = path.join(dir, "final.mp4");
   let q = await qaVideo(id);
   const hechos = [], pendientes = [];
-  if (q.aprobado) return { ...q, hechos: ["Ya estaba aprobado: no había nada que corregir."], pendientes };
+  if (q.aprobado) { // que el panel deje de esperar
+    const p0 = leer(id, "proyecto.json") || {}; const hechos0 = ["Ya estaba aprobado: no había nada que corregir."];
+    p0.qa = { estado: q.estado, motivos: q.motivos, fecha: new Date().toISOString(), corregido: hechos0 }; guardar(id, "proyecto.json", p0);
+    return { ...q, hechos: hechos0, pendientes };
+  }
   const falla = (k) => q.checks[k] && !q.checks[k].ok;
   const p = leer(id, "proyecto.json") || {};
 
