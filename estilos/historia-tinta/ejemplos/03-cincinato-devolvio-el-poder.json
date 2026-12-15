@@ -1,0 +1,88 @@
+{
+  "titulo": "Cincinato devolvió el poder de Roma",
+  "formato": "9:16",
+  "duracion": "corto",
+  "nicho": "monarca",
+  "idea": "Cincinato deja el poder de Roma y vuelve a su arado → regresar a casa a tiempo",
+  "opciones": {},
+  "guion": {
+    "titulo": "Cincinato devolvió el poder de Roma",
+    "gancho": "Le dieron todo el *poder* de Roma. Lo devolvió.",
+    "escenas": [
+      {
+        "voz": "Le dieron todo el poder de Roma. Lo devolvió.",
+        "flowPrompt": "Cincinnatus, a sturdy sun-tanned Roman farmer in his fifties with short grey hair, a simple brown tunic handing back a golden laurel wreath to astonished Roman senators in white togas",
+        "buscar": "roman senators",
+        "camara": "acercar"
+      },
+      {
+        "voz": "Era el año 458 antes de Cristo. Un ejército romano estaba atrapado por sus enemigos.",
+        "flowPrompt": "Roman soldiers surrounded in a mountain valley by enemy warriors, smoke and dust",
+        "buscar": "roman army trapped"
+      },
+      {
+        "voz": "Los senadores corrieron a buscar al único hombre en el que confiaban: Cincinato.",
+        "flowPrompt": "Roman senators in togas hurrying along a dirt road across the Tiber river toward a small farm",
+        "buscar": "senators road"
+      },
+      {
+        "voz": "Lo encontraron arando su pequeño terreno, del otro lado del río, sudado y lleno de tierra.",
+        "flowPrompt": "Cincinnatus, a sturdy sun-tanned Roman farmer in his fifties with short grey hair, a simple brown tunic plowing a small field with two oxen, sweating, covered in dust, when the senators arrive",
+        "buscar": "farmer plowing"
+      },
+      {
+        "voz": "Le pidieron ser dictador: mandar sobre todos, sin que nadie pudiera decirle que no.",
+        "flowPrompt": "Cincinnatus, a sturdy sun-tanned Roman farmer in his fifties with short grey hair, a simple brown tunic putting on a white senatorial toga given by the senators, his wife watching from the farmhouse door",
+        "buscar": "toga farmer"
+      },
+      {
+        "voz": "Juntó un ejército, rescató a los soldados y ganó la guerra en unos cuantos días.",
+        "flowPrompt": "Cincinnatus, a sturdy sun-tanned Roman farmer in his fifties with short grey hair, a simple brown tunic leading Roman soldiers into battle on a hill, banners raised",
+        "buscar": "roman battle",
+        "camara": "derecha"
+      },
+      {
+        "voz": "Podía quedarse con todo. Pero renunció y regresó a su arado.",
+        "flowPrompt": "Cincinnatus, a sturdy sun-tanned Roman farmer in his fifties with short grey hair, a simple brown tunic walking back to his oxen and plow at sunset, the toga folded over his arm",
+        "buscar": "farmer sunset"
+      },
+      {
+        "voz": "Hoy a ti te ofrecen el ascenso, el proyecto grande, quedarte un rato más. Y está bien aceptarlo.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt at an office being congratulated by his boss, holding a new badge",
+        "buscar": "office promotion"
+      },
+      {
+        "voz": "Pero cuando termines lo que te tocaba, regresa a tu arado: tu casa, tu mesa, tus hijos.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt arriving home at dusk, his two children running to hug him at the door",
+        "buscar": "father home kids"
+      },
+      {
+        "voz": "El poder que no sabe volver a casa ya no es poder. Es una jaula.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt sitting at the family dinner table laughing with his kids, warm light",
+        "buscar": "family dinner",
+        "camara": "alejar"
+      }
+    ],
+    "subir": {
+      "titulos": [
+        "Por qué Cincinato devolvió el poder de Roma",
+        "Por qué Cincinato regresó a su casa después de ganar la guerra",
+        "La verdad sobre el hombre que dejó el poder para volver a su casa"
+      ],
+      "descripcion": "En el año 458 antes de Cristo, Roma le dio todo el poder a un campesino, Cincinato. Ganó la guerra y regresó a su arado. ¿Qué es lo que te cuesta más dejar para volver temprano a casa?",
+      "hashtags": [
+        "estoicismo",
+        "roma",
+        "familia"
+      ]
+    },
+    "fuentes": [
+      "Tito Livio, Historia de Roma 3.26-29",
+      "https://www.worldhistory.org/Cincinnatus/"
+    ],
+    "ganchosPrueba": [
+      "¿Quién regresa todo el poder de un imperio?",
+      "Lo encontraron arando. Lo hicieron dictador."
+    ]
+  }
+}

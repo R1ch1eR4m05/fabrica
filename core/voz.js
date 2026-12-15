@@ -45,9 +45,15 @@ function palabrasCon(texto) {
 // y los estimamos repartiendo la duración real de cada escena entre sus letras.
 let modeloBueno = null; // si el modelo pedido no existe, se usa el estable y se avisa una vez
 const normaliza = (m) => String(m || "").replace(/^eleven_multilingual_v(3|4)$/, "eleven_v$1");
+// un estilo puede usar la voz y el modelo de otro mientras no tenga los suyos ("vozComo" en estilo.json; Historia en tinta = Estatuas)
+const vozComo = (estiloId) => { try { return leerEstilo(estiloId)?.vozComo || null; } catch { return null; } };
 export function modeloDe(estiloId) {
-  const a = leerAjustes();
-  return normaliza(a.modeloPorEstilo?.[estiloId] || a.modeloVoz || CFG.elevenModelo);
+  const a = leerAjustes(), otro = vozComo(estiloId);
+  return normaliza(a.modeloPorEstilo?.[estiloId] || (otro && a.modeloPorEstilo?.[otro]) || a.modeloVoz || CFG.elevenModelo);
+}
+function vozPorDefecto(estiloId) {
+  const a = leerAjustes(), otro = vozComo(estiloId);
+  return a.vozPorEstilo?.[estiloId] || process.env["VOZ_" + estiloId.toUpperCase().replace(/[^A-Z0-9]/g, "_")] || (otro && (a.vozPorEstilo?.[otro] || vozDeEstilo(otro))) || vozDeEstilo(estiloId);
 }
 export const esGoogle = (m) => /^google_/.test(m);
 // v3/v4 no aceptan previous_text/next_text (solo v2 y flash): sin ellos cada escena va sola
@@ -122,7 +128,7 @@ export async function hacerVoz(id, avisar = () => {}, opciones = {}) {
   const pausaBase = (guion.pausaEntreEscenas ?? estilo.pausaEntreEscenas ?? 0.5) / ({ rapido: 1.35, pausado: 0.78 }[(proyecto.opciones || {}).ritmo] || 1);
   const dir = dirProyecto(id);
   const tmp = path.join(dir, "_voz"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
-  const vozId = proyecto.vozId || leerAjustes().vozPorEstilo?.[estilo.id] || vozDeEstilo(estilo.id);
+  const vozId = proyecto.vozId || vozPorDefecto(estilo.id);
   const sinVoz = proyecto.conVoz === false;          // el usuario eligió video sin voz (solo música)
   const modelo = modeloDe(estilo.id);
   // modo diálogos (Historia con Flow): hablan los personajes en cada clip de Flow; no se usa ElevenLabs, la pista de voz sale del audio de los clips
@@ -250,7 +256,7 @@ export async function compararVoces({ texto, vozId, estiloId } = {}, avisar = ()
   const { MODELOS_VOZ } = await import("./ajustes.js");
   const { DIR_LISTOS } = await import("./config.js");
   texto = String(texto || TEXTO_COMPARAR).trim().slice(0, 1200);
-  const voz = vozId || (estiloId && leerAjustes().vozPorEstilo?.[estiloId]) || (estiloId ? vozDeEstilo(estiloId) : CFG.elevenVoz);
+  const voz = vozId || (estiloId ? vozPorDefecto(estiloId) : CFG.elevenVoz);
   const dir = path.join(DIR_LISTOS, "comparar-voces");
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const out = [];

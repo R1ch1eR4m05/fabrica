@@ -1,0 +1,88 @@
+{
+  "titulo": "Un niño le ganó a Diógenes",
+  "formato": "9:16",
+  "duracion": "corto",
+  "nicho": "monarca",
+  "idea": "Diógenes tira su taza al ver a un niño beber con las manos → aprender de tus hijos esta Navidad",
+  "opciones": {},
+  "guion": {
+    "titulo": "Un niño le ganó a Diógenes",
+    "gancho": "Un *niño* le dio una lección a Diógenes.",
+    "escenas": [
+      {
+        "voz": "Un niño le dio una lección a Diógenes.",
+        "flowPrompt": "A small Greek boy kneeling at a fountain drinking water from his cupped hands, Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak watching him amazed",
+        "buscar": "child drinking hands",
+        "camara": "acercar"
+      },
+      {
+        "voz": "Diógenes había dejado todo. Casa, dinero, ropa fina. Dormía en una tinaja de barro.",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak sitting inside a big clay jar on its side in a dusty Athens street",
+        "buscar": "man in jar"
+      },
+      {
+        "voz": "Solo cargaba su capa, una bolsa y una taza de madera para tomar agua.",
+        "flowPrompt": "Close-up of Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak hands holding a small wooden cup, a worn leather bag beside him",
+        "buscar": "wooden cup"
+      },
+      {
+        "voz": "Un día vio a un niño en la fuente. No tenía taza. Tomaba el agua con las manos.",
+        "flowPrompt": "A small Greek boy at a stone fountain drinking water from his cupped hands, sunlight on the water",
+        "buscar": "boy fountain"
+      },
+      {
+        "voz": "Diógenes sacó su taza, la tiró al suelo y dijo: «Un niño me ganó en sencillez».",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak throwing his wooden cup to the ground, laughing at himself, the boy looking up",
+        "buscar": "throwing cup",
+        "camara": "quieto"
+      },
+      {
+        "voz": "El hombre que había renunciado a todo aprendió algo de un niño de cinco años.",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak kneeling next to the boy at the fountain, both drinking water with their hands",
+        "buscar": "old man child fountain"
+      },
+      {
+        "voz": "Esta Navidad le vas a comprar el juguete caro a tu hijo.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt carrying a huge gift box into a Mexican living room with a Christmas tree",
+        "buscar": "big gift box"
+      },
+      {
+        "voz": "Y va a terminar jugando con la caja. Construyendo un cohete, un castillo, una casa.",
+        "flowPrompt": "A Mexican boy inside a big cardboard box decorated as a rocket, laughing, the expensive toy forgotten on the floor",
+        "buscar": "box rocket child"
+      },
+      {
+        "voz": "No es que no lo valore. Es que todavía sabe lo que tú olvidaste: que para ser feliz se necesita poco.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt sitting on the floor next to the box, watching his son play",
+        "buscar": "father watching son"
+      },
+      {
+        "voz": "Siéntate con él en el piso. Tal vez el maestro que te faltaba mide un metro.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt squeezing into the cardboard rocket with his son, both laughing, Christmas lights",
+        "buscar": "father son playing",
+        "camara": "alejar"
+      }
+    ],
+    "subir": {
+      "titulos": [
+        "Por qué Diógenes tiró su taza después de ver a un niño",
+        "1 lección que un niño le dio a Diógenes (y a ti esta Navidad)",
+        "La verdad sobre la caja con la que juega tu hijo"
+      ],
+      "descripcion": "Diógenes vivía en una tinaja y solo tenía una taza. Un día vio a un niño tomar agua con las manos y la tiró: «un niño me ganó en sencillez». ¿Qué te ha enseñado tu hijo sin darse cuenta?",
+      "hashtags": [
+        "estoicismo",
+        "diogenes",
+        "papas"
+      ]
+    },
+    "fuentes": [
+      "Diógenes Laercio, Vidas 6.37",
+      "https://en.wikipedia.org/wiki/Diogenes"
+    ],
+    "ganchosPrueba": [
+      "Tiró lo único que tenía por culpa de un niño.",
+      "¿Qué le enseñó un niño de cinco años al filósofo más pobre?"
+    ]
+  }
+}

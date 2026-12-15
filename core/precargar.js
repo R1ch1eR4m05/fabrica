@@ -23,6 +23,7 @@ export function precargar() {
       try {
         const ej = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
         const p = P.crearProyecto({ estilo: est.name, titulo: ej.titulo, formato: ej.formato || "9:16", duracion: ej.duracion || "corto", idea: ej.idea || "", opciones: ej.opciones || {}, conVoz: ej.conVoz !== false });
+        if (ej.nicho) { const pj = P.leer(p.id, "proyecto.json"); pj.nicho = ej.nicho; P.guardar(p.id, "proyecto.json", pj); }
         P.guardar(p.id, "guion.json", ej.guion);
         P.marcar(p.id, "guion", "listo");
         hechos.push(clave); nuevos.push(p.id);

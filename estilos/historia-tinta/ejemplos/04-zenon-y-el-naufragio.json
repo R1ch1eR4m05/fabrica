@@ -1,0 +1,89 @@
+{
+  "titulo": "Zenón perdió todo en un naufragio",
+  "formato": "9:16",
+  "duracion": "corto",
+  "nicho": "monarca",
+  "idea": "Zenón lo pierde todo en un naufragio y funda el estoicismo → qué ven tus hijos cuando todo se hunde",
+  "opciones": {},
+  "guion": {
+    "titulo": "Zenón perdió todo en un naufragio",
+    "gancho": "Su *barco* se hundió con todo lo que tenía.",
+    "escenas": [
+      {
+        "voz": "Su barco se hundió con todo lo que tenía.",
+        "flowPrompt": "Zeno, a thin young merchant from Cyprus with dark curly hair, short beard and a purple-trimmed tunic clinging to a broken plank in a stormy sea, a wooden cargo ship sinking behind him, purple dye spilling into the waves",
+        "buscar": "shipwreck storm",
+        "camara": "acercar"
+      },
+      {
+        "voz": "Era Zenón, un comerciante de Chipre. Vendía tinte morado, de lo más caro del mundo antiguo.",
+        "flowPrompt": "Zeno, a thin young merchant from Cyprus with dark curly hair, short beard and a purple-trimmed tunic proudly showing jars of expensive purple dye to rich buyers at a harbor",
+        "buscar": "merchant purple dye"
+      },
+      {
+        "voz": "Su barco se hundió cerca de Atenas. Llegó a la orilla sin dinero, sin mercancía, sin nada.",
+        "flowPrompt": "Zeno, a thin young merchant from Cyprus with dark curly hair, short beard and a purple-trimmed tunic lying exhausted on a beach near Athens, soaked, wreckage around him",
+        "buscar": "beach wreck"
+      },
+      {
+        "voz": "Sin saber qué hacer, entró a una librería y se puso a leer un libro sobre Sócrates.",
+        "flowPrompt": "Zeno, a thin young merchant from Cyprus with dark curly hair, short beard and a purple-trimmed tunic sitting on a stool inside a small ancient bookshop reading a scroll, the old bookseller watching",
+        "buscar": "bookshop scroll"
+      },
+      {
+        "voz": "Preguntó dónde había hombres así. El librero señaló a un filósofo que pasaba: «Síguelo a él».",
+        "flowPrompt": "The old bookseller pointing out the door at a ragged philosopher walking by, Zeno, a thin young merchant from Cyprus with dark curly hair, short beard and a purple-trimmed tunic turning to look",
+        "buscar": "bookseller pointing"
+      },
+      {
+        "voz": "Zenón lo siguió. Años después fundó el estoicismo, la escuela de Séneca y Marco Aurelio.",
+        "flowPrompt": "Zeno, a thin young merchant from Cyprus with dark curly hair, short beard and a purple-trimmed tunic as an older man teaching a crowd under a painted colonnade in Athens",
+        "buscar": "stoa teacher",
+        "camara": "derecha"
+      },
+      {
+        "voz": "Y decía: «Hice un buen viaje cuando naufragué».",
+        "flowPrompt": "Close-up of an older Zeno, a thin young merchant from Cyprus with dark curly hair, short beard and a purple-trimmed tunic smiling calmly, sea in the background",
+        "buscar": "calm smile",
+        "camara": "quieto"
+      },
+      {
+        "voz": "Tal vez este año naufragaste. Cerraste el negocio, te corrieron, o se acabó una relación.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt sitting alone in an empty closed shop with a 'cerrado' sign on the glass door",
+        "buscar": "closed shop"
+      },
+      {
+        "voz": "Y en tu casa alguien te está mirando para saber qué se hace cuando todo se hunde.",
+        "flowPrompt": "A ten-year-old Mexican girl watching her worried father from the kitchen doorway",
+        "buscar": "daughter watching"
+      },
+      {
+        "voz": "Que vea a alguien que sale a la orilla y pregunta: ¿hacia dónde me trajo esto?",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt standing up and opening a notebook to write a new plan, his daughter smiling beside him, morning light",
+        "buscar": "new plan",
+        "camara": "alejar"
+      }
+    ],
+    "subir": {
+      "titulos": [
+        "Por qué Zenón decía que naufragar fue su mejor viaje",
+        "Lo que Zenón te diría si este año lo perdiste todo",
+        "La verdad sobre el naufragio que creó el estoicismo"
+      ],
+      "descripcion": "Zenón era un comerciante que lo perdió todo en un naufragio cerca de Atenas. Entró a una librería, encontró a Sócrates y terminó fundando el estoicismo. ¿Qué pérdida de tu vida terminó llevándote a algo mejor?",
+      "hashtags": [
+        "estoicismo",
+        "zenon",
+        "resiliencia"
+      ]
+    },
+    "fuentes": [
+      "Diógenes Laercio, Vidas 7.2-5",
+      "https://www.worldhistory.org/Zeno_of_Citium/"
+    ],
+    "ganchosPrueba": [
+      "El estoicismo nació de un barco hundido.",
+      "Lo perdió todo y dijo que fue su mejor viaje."
+    ]
+  }
+}

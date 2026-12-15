@@ -1,0 +1,89 @@
+{
+  "titulo": "Diógenes y la lámpara a mediodía",
+  "formato": "9:16",
+  "duracion": "corto",
+  "nicho": "monarca",
+  "idea": "Diógenes con una lámpara a mediodía buscando un hombre honesto → tu hijo aprende honestidad viéndote",
+  "opciones": {},
+  "guion": {
+    "titulo": "Diógenes y la lámpara a mediodía",
+    "gancho": "Prendió una *lámpara* a mediodía en pleno mercado.",
+    "escenas": [
+      {
+        "voz": "Prendió una lámpara a mediodía en pleno mercado.",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak holding up a lit oil lamp in bright midday sun in a crowded ancient Athens market, people staring",
+        "buscar": "lamp daylight",
+        "camara": "acercar"
+      },
+      {
+        "voz": "Era Diógenes, el filósofo más incómodo de Atenas. Vivía en la calle y no tenía nada.",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak sitting next to a big clay jar in a dusty Athens street, a dog sleeping beside him",
+        "buscar": "philosopher street"
+      },
+      {
+        "voz": "Caminaba entre los puestos y les acercaba la lámpara a la cara a los comerciantes.",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak pushing his lit lamp close to the surprised face of a fat Greek merchant at a fruit stall",
+        "buscar": "market merchant"
+      },
+      {
+        "voz": "Le preguntaron qué hacía. Y contestó: «Busco un hombre». Un hombre de verdad. Honesto.",
+        "flowPrompt": "Close-up of Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak with a stern face behind the lamp flame, crowd laughing in the background",
+        "buscar": "lamp face",
+        "camara": "quieto"
+      },
+      {
+        "voz": "En una ciudad llena de gente, él decía que no encontraba ni uno.",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak walking alone through a busy market crowd at noon, everyone looking away",
+        "buscar": "crowd alone",
+        "camara": "derecha"
+      },
+      {
+        "voz": "Hoy es más fácil quejarse de que nadie es honesto. Los políticos, el vecino, el compañero de trabajo.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt complaining loudly while watching the news on TV in a Mexican living room",
+        "buscar": "man watching news"
+      },
+      {
+        "voz": "Pero suena el teléfono, es el cobrador, y le dices a tu hijo: «Dile que no estoy».",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt whispering to his eight-year-old son who holds a ringing phone in a Mexican kitchen",
+        "buscar": "phone child"
+      },
+      {
+        "voz": "Tu hijo no aprende honestidad de lo que dices de los demás. La aprende de esa llamada.",
+        "flowPrompt": "Close-up of the eight-year-old boy's confused face holding the phone, his father blurred behind",
+        "buscar": "child face"
+      },
+      {
+        "voz": "Diógenes buscaba un hombre honesto con una lámpara.",
+        "flowPrompt": "Diogenes, a skinny old Greek man with a wild grey beard, bald head and a torn brown cloak lamp flame glowing in the dark, warm light",
+        "buscar": "lamp flame"
+      },
+      {
+        "voz": "Tu hijo lo está buscando en ti. Que cuando te alumbre, te encuentre.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt kneeling to talk to his son face to face, holding the phone himself, warm lamp light",
+        "buscar": "father son talk",
+        "camara": "alejar"
+      }
+    ],
+    "subir": {
+      "titulos": [
+        "Por qué Diógenes buscaba un hombre honesto con una lámpara",
+        "Lo que tu hijo aprende cuando le pides que diga que no estás",
+        "La verdad sobre la lámpara de Diógenes"
+      ],
+      "descripcion": "Diógenes caminaba por el mercado de Atenas a mediodía con una lámpara prendida, buscando un hombre honesto. Hoy nos quejamos de que nadie es honesto, pero nuestros hijos aprenden la honestidad viéndonos. ¿Qué es lo que más le ha enseñado a tu hijo tu ejemplo, sin que lo notes?",
+      "hashtags": [
+        "estoicismo",
+        "diogenes",
+        "crianza"
+      ]
+    },
+    "fuentes": [
+      "Diógenes Laercio, Vidas 6.41",
+      "https://www.worldhistory.org/Diogenes_of_Sinope/"
+    ],
+    "ganchosPrueba": [
+      "¿Por qué buscaba algo con una lámpara a mediodía?",
+      "Prendió una lámpara para buscar algo imposible."
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "titulo": "Sócrates iba al mercado a no comprar nada",
+  "formato": "9:16",
+  "duracion": "corto",
+  "nicho": "monarca",
+  "idea": "Sócrates en el mercado: «cuántas cosas que no necesito» → no endeudarte en diciembre",
+  "opciones": {},
+  "guion": {
+    "titulo": "Sócrates iba al mercado a no comprar nada",
+    "gancho": "¿Por qué iba al *mercado* si no compraba nada?",
+    "escenas": [
+      {
+        "voz": "¿Por qué iba al mercado si no compraba nada?",
+        "flowPrompt": "Socrates, a short stocky bald old Greek man with a round face, snub nose and a plain grey cloak, barefoot standing in the middle of a busy ancient Athens market, looking around calmly with empty hands",
+        "buscar": "ancient market",
+        "camara": "acercar"
+      },
+      {
+        "voz": "Era Sócrates, el maestro de Platón. El hombre más sabio de Atenas, según el oráculo de Delfos.",
+        "flowPrompt": "Socrates, a short stocky bald old Greek man with a round face, snub nose and a plain grey cloak, barefoot teaching a small group of young men on the steps of a Greek temple",
+        "buscar": "teacher students"
+      },
+      {
+        "voz": "Andaba descalzo, con la misma capa vieja todo el año. Y aun así, le encantaba ir al mercado.",
+        "flowPrompt": "Close-up of Socrates, a short stocky bald old Greek man with a round face, snub nose and a plain grey cloak, barefoot bare feet on stone pavement, the hem of his old grey cloak",
+        "buscar": "bare feet"
+      },
+      {
+        "voz": "Se paraba frente a los puestos: telas finas, joyas, vasos de plata, perfumes.",
+        "flowPrompt": "Socrates, a short stocky bald old Greek man with a round face, snub nose and a plain grey cloak, barefoot looking at a stall full of silver cups, jewels and fine purple fabrics, a merchant offering them",
+        "buscar": "market stall"
+      },
+      {
+        "voz": "Y en vez de antojarse, decía en voz baja: «Cuántas cosas que no necesito».",
+        "flowPrompt": "Close-up of Socrates, a short stocky bald old Greek man with a round face, snub nose and a plain grey cloak, barefoot smiling peacefully, shaking his head at the shiny goods",
+        "buscar": "smiling old man",
+        "camara": "quieto"
+      },
+      {
+        "voz": "No iba a comprar. Iba a recordar lo poco que le hacía falta para estar en paz.",
+        "flowPrompt": "Socrates, a short stocky bald old Greek man with a round face, snub nose and a plain grey cloak, barefoot walking out of the market with empty hands, light and relaxed, golden afternoon",
+        "buscar": "walking free"
+      },
+      {
+        "voz": "Ahora mira diciembre. El aguinaldo se va en regalos, la tarjeta en meses sin intereses.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt in a crowded Mexican department store carrying many shopping bags, looking stressed",
+        "buscar": "shopping stress"
+      },
+      {
+        "voz": "Y en enero, la cuesta. Y el pleito en casa por el dinero.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt and his wife arguing over a pile of bills at a kitchen table in January",
+        "buscar": "bills argument"
+      },
+      {
+        "voz": "Tus hijos no van a recordar cuántos regalos hubo. Van a recordar si estabas tranquilo.",
+        "flowPrompt": "Two Mexican children playing happily on the floor with a cardboard box by a small Christmas tree",
+        "buscar": "kids playing box"
+      },
+      {
+        "voz": "Esta Navidad recorre las tiendas como Sócrates: contando todo lo que no necesitas.",
+        "flowPrompt": "a Mexican father in his thirties with short black hair and a light stubble, wearing a blue work shirt walking calmly past shop windows with just one small bag, holding his daughter's hand",
+        "buscar": "father daughter walk",
+        "camara": "alejar"
+      }
+    ],
+    "subir": {
+      "titulos": [
+        "Por qué Sócrates iba al mercado a no comprar nada",
+        "Lo que Sócrates te diría antes de endeudarte en diciembre",
+        "La verdad sobre lo que tus hijos recordarán de esta Navidad"
+      ],
+      "descripcion": "Sócrates iba al mercado de Atenas solo para decir: «cuántas cosas que no necesito». Diciembre es el mes en que más gastamos lo que no tenemos. ¿Qué es lo que sí recuerdas de las Navidades de tu infancia?",
+      "hashtags": [
+        "estoicismo",
+        "socrates",
+        "navidad"
+      ]
+    },
+    "fuentes": [
+      "Diógenes Laercio, Vidas 2.25",
+      "https://philosophynow.org/issues/149/Diogenes_the_Cynic_c404-323_BC"
+    ],
+    "ganchosPrueba": [
+      "El hombre más sabio iba al mercado sin dinero.",
+      "Iba al mercado solo a decir una frase."
+    ]
+  }
+}
