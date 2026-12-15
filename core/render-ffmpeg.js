@@ -141,12 +141,13 @@ async function enParalelo(tareas, hilos) {
 
 // devuelve la ruta del video sin audio con subtítulos
 // (info: fotos por escena; por defecto clips/historia.json; los cortes por capítulo mandan solo un tramo)
-export async function renderImagenes({ id, guion, tiempos, estilo, fmt, tmp, avisar = () => {}, info = null, extraASS = "" }) {
+export async function renderImagenes({ id, guion, tiempos, estilo, fmt, tmp, avisar = () => {}, info = null, extraASS = "", assPropio = null }) {
   const dir = dirProyecto(id), fps = estilo.fps || 24;
   info = info || leer(id, path.join("clips", "historia.json")) || [];
   const ass = path.join(tmp, "subs.ass");
-  const frases = (leer(id, "proyecto.json")?.opciones || {}).subtitulos !== "no", conSubs = frases || !!extraASS;
-  fs.writeFileSync(ass, archivoASS(guion, tiempos, fmt, { sinFrases: !frases }) + extraASS);
+  const frases = (leer(id, "proyecto.json")?.opciones || {}).subtitulos !== "no", conSubs = frases || !!extraASS || !!assPropio;
+  // assPropio: el estilo trae sus propios textos (Historia en tinta: gancho grande + subtítulos dinámicos de Trauma)
+  fs.writeFileSync(ass, assPropio ?? (archivoASS(guion, tiempos, fmt, { sinFrases: !frases }) + extraASS));
   const fuentes = path.join(RAIZ, "estilos", "_comun", "fuentes");
   const fondo = (estilo.colorFondo || "#EDE6D8").replace("#", "0x");
   // escala de trabajo para que el movimiento lento no tiemble (zoompan redondea a píxeles enteros)

@@ -136,7 +136,17 @@ export async function render(id, avisar = () => {}) {
       await prepararHistoria(id, avisar);
     }
     const { renderImagenes } = await import("./render-ffmpeg.js");
-    const soloVideo = await renderImagenes({ id, guion, tiempos, estilo, fmt, tmp, avisar, extraASS });
+    // Historia en tinta (15 dic 2026): gancho grande arriba mientras se dice la escena 1 + subtítulos dinámicos de 1-3 palabras
+    // (los mismos de Trauma: core/importado.js), todo dentro del área segura de 1080×1920
+    let assPropio = null;
+    if (estilo.subtitulos === "dinamicos") {
+      const I = await import("./importado.js");
+      const p0 = tiempos.escenas?.[0]?.palabras || [], finGancho = Math.min(4.5, Math.max(2, (p0.at(-1)?.t1 ?? 2.5) + 0.3));
+      const conSubs = (proyecto.opciones || {}).subtitulos !== "no";
+      const gancho = String(guion.gancho || guion.escenas?.[0]?.voz || "").trim();
+      assPropio = I.archivoASS({ ...guion, gancho }, conSubs ? tiempos : { ...tiempos, escenas: [] }, { acento: guion.acento, finGancho, letrasGancho: 15, tamGancho: 130 });
+    }
+    const soloVideo = await renderImagenes({ id, guion, tiempos, estilo, fmt, tmp, avisar, extraASS, assPropio });
     avisar({ paso: "render", progreso: 1, msg: "Juntando video y audio…" });
     const final = path.join(dir, "final.mp4");
     await ffmpeg(["-i", soloVideo, "-i", mezcla, "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", final]);

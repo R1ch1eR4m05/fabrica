@@ -374,7 +374,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     const marcadas = new Set([...gancho.matchAll(/\*([^*]+)\*/g)].flatMap((m) => m[1].toUpperCase().split(/\s+/).map((w) => w.replace(/^[¿¡"«(]+|[.,;:!?…"»)]+$/g, ""))));
     // 30 nov 2026 (Richie: «muy espaciado»): renglones parejos (sin palabras sueltas tipo «EL» al final), letra lo más grande
     // que quepa en el área útil y renglones pegados (interlineado 0.98, cada renglón es su propio evento: ASS no deja ajustarlo)
-    const lineas = renglonesParejos(gancho.replace(/\*/g, "").toUpperCase());
+    // op.letrasGancho (Historia en tinta): renglones cortos de ≤ N letras → letra más grande (4 renglones de ~12 letras)
+    const lineas = op.letrasGancho ? renglones(gancho.replace(/\*/g, "").toUpperCase(), op.letrasGancho) : renglonesParejos(gancho.replace(/\*/g, "").toUpperCase());
     const largo = Math.max(...lineas.map((l) => l.length));
     const fs = Math.round(Math.max(72, Math.min(op.tamGancho || 128, (AREA.x1 - AREA.x0 - 30) / (0.47 * largo))));
     const paso = Math.round(fs * 0.98);

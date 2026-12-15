@@ -1,0 +1,90 @@
+{
+  "nombre": "Historia en tinta",
+  "descripcion": "Shorts de 45-75 s: una historia real de la antigüedad (Diógenes, Sócrates, Epicteto, Cincinato…) contada con ilustraciones de cómic en tinta y color, y su moraleja aplicada a la vida diaria de la familia. Gancho grande arriba y subtítulos dinámicos de 1-3 palabras. Render rápido con ffmpeg.",
+  "orden": 2,
+  "formatos": [
+    "9:16"
+  ],
+  "duraciones": {
+    "corto": "45 a 75 segundos (9 a 12 escenas)"
+  },
+  "tipos": [
+    "escena"
+  ],
+  "visuales": [],
+  "camposAvanzados": [
+    "flowPrompt",
+    "buscar",
+    "camara",
+    "misma",
+    "animar"
+  ],
+  "animar": false,
+  "preparar": "historia",
+  "render": "ffmpeg",
+  "clipsFlow": "imagen",
+  "banco": true,
+  "sinPexels": true,
+  "subtitulos": "dinamicos",
+  "fps": 30,
+  "colorFondo": "#2A2118",
+  "estiloVisual": "Bold hand-inked comic book illustration, thick expressive black ink outlines, halftone dot shading, slightly exaggerated caricature faces with big expressions, warm ochre, terracotta and muted teal palette, textured paper grain, dramatic cinematic lighting, storybook editorial cartoon",
+  "inicioVoz": 0.25,
+  "pausaEntreEscenas": 0.2,
+  "colaFinal": 1.5,
+  "opciones": [
+    {
+      "clave": "subtitulos",
+      "nombre": "Subtítulos",
+      "valores": {
+        "si": "Gancho grande + subtítulos dinámicos (1-3 palabras)",
+        "no": "Solo el gancho"
+      }
+    },
+    {
+      "clave": "efectos",
+      "nombre": "Efectos de sonido",
+      "valores": {
+        "si": "Golpe en el gancho, transición suave en los cortes y subida al cierre (ElevenLabs)",
+        "no": "Sin efectos, solo voz y música"
+      }
+    }
+  ],
+  "sonido": {
+    "ambiente": "suave",
+    "volumenAmbiente": 0.06,
+    "golpesEn": [],
+    "efectosPorTipo": {},
+    "earshot": {
+      "gancho": "eleven:gancho",
+      "cambios": [
+        "eleven:cambio-1",
+        "eleven:cambio-2",
+        "eleven:cambio-3"
+      ],
+      "cierre": "eleven:cierre",
+      "durGancho": 2,
+      "durCambio": 1.2,
+      "durCierre": 2,
+      "volumen": 0.45,
+      "volumenCambio": 0.2
+    }
+  },
+  "musicaIA": {
+    "prompt": "Warm storybook cinematic underscore for a short historical anecdote with a moral: light pizzicato strings and soft piano at the start, building gently with warm low strings and a subtle drum toward an emotional resolution, curious then heartfelt, sits under a deep male narrator.",
+    "reusar": true,
+    "parametros": {
+      "animo": "curioso y emotivo",
+      "ritmo": "medio",
+      "energia": "media",
+      "instrumentos": [
+        "cuerdas",
+        "piano",
+        "percusión suave"
+      ]
+    }
+  },
+  "portadaEn": 0.4,
+  "vozSugerida": "Hombre, voz grave y cálida de narrador (la misma de Reflexión · Estatuas).",
+  "creditos": ""
+}

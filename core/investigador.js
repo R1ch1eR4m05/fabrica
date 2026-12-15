@@ -116,6 +116,13 @@ function sembrar() {
       c4.migraciones = [...(c4.migraciones || []), "sin-pedir-compartir"];
       fs.writeFileSync(f, JSON.stringify(c4, null, 2));
     }
+    // 15 dic 2026: el reel de Diógenes en tinta hizo 7,015 vistas (las estatuas 200-360): Monarca también hace «Historia en tinta»
+    const c5 = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (!(c5.migraciones || []).includes("historia-tinta")) {
+      c5.estilos = [...new Set([...(c5.estilos || []), "historia-tinta"])];
+      c5.migraciones = [...(c5.migraciones || []), "historia-tinta"];
+      fs.writeFileSync(f, JSON.stringify(c5, null, 2));
+    }
   } catch {}
 }
 export const ENFOQUE_MONARCA = "Enfoque (22 nov 2026, por un reel de 29 M de vistas): la filosofía aplicada a la vida diaria de la familia. Cada video parte de una ESCENA CONCRETA de casa (el niño que no lava su plato, el papá que nunca dice te quiero, la pareja que revisa el celular, el hijo adulto que no se va, la suegra, la mesa en silencio) con una opinión firme que algunos discuten, y sube de tono (la escena → en qué se convierte con los años → qué hacer hoy). Que una mamá o un papá se lo mande a su pareja o a su hijo. Nada de filosofía abstracta.";
