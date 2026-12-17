@@ -41,7 +41,7 @@ export function cambiarCuenta({ actual, nombres } = {}) {
 export function loginCuenta(n, alTerminar = () => {}) {
   if (!flowSkillListo()) throw new Error("No encuentro Google Flow Skill (FLOW_SKILL_DIR en el .env).");
   if (loginActivo) throw new Error(`Ya hay una ventana de inicio de sesión abierta (cuenta ${loginActivo.n}). Termínala primero.`);
-  if (flowActivo) throw new Error("Flow está generando ahorita. Espera a que termine para iniciar sesión en otra cuenta.");
+  if (flowActivo && flowActivo.exitCode === null && !flowActivo.killed) throw new Error("Flow está generando ahorita. Espera a que termine para iniciar sesión en otra cuenta.");
   const perfil = perfilDe(n); fs.mkdirSync(perfil, { recursive: true });
   const p = spawn(PY(), ["flow.py", "login"], { cwd: CFG.flowSkillDir, env: { ...process.env, PYTHONIOENCODING: "utf-8", FLOW_CHROME_PROFILE: perfil } });
   loginActivo = { n: Number(n), p };
@@ -302,9 +302,10 @@ export function lote(id, nombre, jobs, avisar = () => {}, { minutos = 60, ratio 
       }
     };
     p.stdout.on("data", leerLinea); p.stderr.on("data", (d) => (salida += d));
-    p.on("error", (e) => { clearTimeout(reloj); mal(new Error(`No pude abrir Python (${e.message}). ¿Está instalado? Puedes poner PYTHON=ruta en el .env.`)); });
+    p.on("error", (e) => { clearTimeout(reloj); if (flowActivo === p) flowActivo = null; mal(new Error(`No pude abrir Python (${e.message}). ¿Está instalado? Puedes poner PYTHON=ruta en el .env.`)); });
     p.on("close", () => {
       clearTimeout(reloj);
+      if (flowActivo === p) flowActivo = null; // si no, el inicio de sesión en otra cuenta quedaba bloqueado hasta reiniciar
       const rep = path.join(dir, nombre, "batch_report.json");
       try { fs.writeFileSync(path.join(dir, `${nombre}.log`), salida); } catch {}
       // casi siempre que Flow falla así es porque Google cambió la página: se avisa para adaptarla
