@@ -6,7 +6,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { CFG, RAIZ } from "./config.js";
 import { dirProyecto, leer } from "./proyectos.js";
-import { ffmpeg, duracion } from "./ff.js";
+import { ffmpeg, duracion, correr } from "./ff.js";
+import { fileURLToPath } from "node:url";
+
+// animación con código (Historia en tinta): Python + OpenCV; la primera vez instala opencv-python-headless y numpy
+const ANIMAR = path.join(path.dirname(fileURLToPath(import.meta.url)), "tinta", "animar.py");
+const PYB = () => CFG.python || (process.platform === "win32" ? "python" : "python3");
+let depsTinta = null;
+async function animarTinta(cfgArchivo) {
+  if (!depsTinta) depsTinta = (async () => {
+    try { await correr(PYB(), ["-c", "import cv2, numpy"]); }
+    catch { await correr(PYB(), ["-m", "pip", "install", "--user", "opencv-python-headless", "numpy"]); await correr(PYB(), ["-c", "import cv2, numpy"]); }
+  })().catch((e) => { depsTinta = null; throw e; });
+  await depsTinta;
+  await correr(PYB(), [ANIMAR, cfgArchivo]);
+}
 
 // movimientos de cámara: "acercar", "alejar", "derecha", "izquierda", "subir", "quieto"
 export const MOVIMIENTOS = ["acercar", "derecha", "alejar", "izquierda", "acercar", "subir"];
@@ -175,20 +189,24 @@ export async function renderImagenes({ id, guion, tiempos, estilo, fmt, tmp, avi
       // Historia en tinta (17 dic 2026, Richie: «cuando no haya créditos, anímalos con código»): la imagen cobra vida sin Flow.
       // 2.5D: el personaje (máscara de ISNet) va en una capa aparte, un poco más cerca, que respira y se desliza más que el fondo;
       // encima, trazo que «hierve» como caricatura dibujada a mano (salto de 3-4 px cada 3 cuadros), grano de papel y luz que parpadea.
-      const G = grupo[k], mov = movimiento(guion.escenas[G.cabeza] || e, G.cabeza + 1), m = exprCamara(mov, N, G.off, G.total, fps, G.cabeza === 0 && G.off === 0 && k === 0);
-      let mk = null;
+      // 17 dic 2026 (Richie: «son las imágenes temblando»): ya no se tiembla. core/tinta/animar.py separa a cada personaje
+      // del fondo (máscara de ISNet + inpaint), los hace respirar y balancearse anclados en los pies, mueve la cámara con
+      // paralaje, corre el cielo y pone la atmósfera de la escena (polvo, humo, brasas, motas). Si Python/OpenCV fallan, cámara sola.
+      const G = grupo[k], mov = movimiento(guion.escenas[G.cabeza] || e, G.cabeza + 1);
+      let mk = null, clip = null;
       try { const R = await import("./recorte.js"); mk = await R.mascara(src, path.join(tmp, `mk${k}.png`)); } catch {}
-      const lado = mov === "izquierda" ? -1 : 1, T = G.total || N, o = G.off || 0;
-      const vida = `crop=w=iw-16:h=ih-16:x='8+4*sin(floor((n+${o})/3)*12.9898)':y='8+4*cos(floor((n+${o})/3)*78.233)',scale=${fmt.w}:${fmt.h},noise=alls=5:allf=t,eq=brightness='0.012*sin(t*6.3)':eval=frame`;
-      const base = `scale=${W2}:${H2}:force_original_aspect_ratio=increase,crop=${W2}:${H2}`;
-      const zp = (z, x, y) => `zoompan=z='${z}':x='${x}':y='${y}':d=1:s=${fmt.w}x${fmt.h}:fps=${fps}`;
-      const filtro = mk
-        ? `[0]${base},split[a][b];[1]${base},format=gray[m];[a]${zp(m.z, m.x, m.y)}[bg];` +
-          `[b][m]alphamerge,${zp(`(${m.z})*(1.035+0.008*sin(2*PI*(on+${o})/(${fps}*3.2)))`, `${m.x}+${lado * 14}*(on+${o})/${T}`, `${m.y}-6*(on+${o})/${T}`)},format=yuva420p[fg];` +
-          `[bg][fg]overlay=0:0:format=auto,${vida},trim=end_frame=${N},${subs}`
-        : `[0]${base},${zp(m.z, m.x, m.y)},${vida},trim=end_frame=${N},${subs}`;
-      await ffmpeg(["-loop", "1", "-framerate", String(fps), "-t", (N / fps).toFixed(4), "-i", src,
-        ...(mk ? ["-loop", "1", "-framerate", String(fps), "-t", (N / fps).toFixed(4), "-i", mk] : []), "-filter_complex", filtro, ...sal]);
+      try {
+        const cfgA = path.join(tmp, `anim${k}.json`); clip = path.join(tmp, `anim${k}.mp4`);
+        fs.writeFileSync(cfgA, JSON.stringify({ imagen: src, mascara: mk, salida: clip, w: fmt.w, h: fmt.h, fps, frames: N, offset: G.off || 0, total: G.total || N,
+          camara: mov, texto: `${(guion.escenas[G.cabeza] || e).flowPrompt || ""} ${(guion.escenas[G.cabeza] || e).buscar || ""}`, ffmpeg: CFG.ffmpeg, semilla: G.cabeza + 1 }));
+        await animarTinta(cfgA);
+      } catch (err) { console.warn(`[animar ${k + 1}] ${err.message}`); clip = null; }
+      if (clip && fs.existsSync(clip)) await ffmpeg(["-i", clip, "-vf", `trim=end_frame=${N},${subs}`, ...sal]);
+      else {
+        const m = exprCamara(mov, N, G.off, G.total, fps, G.cabeza === 0 && G.off === 0 && k === 0);
+        await ffmpeg(["-loop", "1", "-framerate", String(fps), "-t", (N / fps).toFixed(4), "-i", src, "-vf",
+          `scale=${W2}:${H2}:force_original_aspect_ratio=increase,crop=${W2}:${H2},zoompan=z='${m.z}':x='${m.x}':y='${m.y}':d=1:s=${fmt.w}x${fmt.h}:fps=${fps},trim=end_frame=${N},${subs}`, ...sal]);
+      }
     } else if (src && fs.existsSync(src) && c.tipo === "imagen") {
       const G = grupo[k], m = exprCamara(movimiento(guion.escenas[G.cabeza] || e, G.cabeza + 1), N, G.off, G.total, fps, G.cabeza === 0 && G.off === 0 && k === 0);
       await ffmpeg(["-loop", "1", "-framerate", String(fps), "-t", (N / fps).toFixed(4), "-i", src, "-vf",
