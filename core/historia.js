@@ -233,8 +233,16 @@ const IMG_ESCENA = (id, n) => { const d = dirClips(id); if (!fs.existsSync(d)) r
 const MOVIBLE = /water|river|stream|waterfall|lake|pond|rain|mist|fog|cloud|steam|smoke|tea|teapot|cup|candle|lantern|fire|flame|brush|ink|calligraph|writ|leaves|petal|snow|wind|bamboo|rice|field|sunset|sunrise|ripple|reflection|breath|walk|pour|stir/i;
 
 // marca (en guion.json) cuáles animar: 1 de cada 3 aprox., las que más se mueven (agua, vapor, pincel…), sin 3 seguidas
-export function elegirAnimadas(id, { proporcion = 1 / 3, max = Infinity } = {}) {
+// escenas «de hoy» (familia, oficina, casa): en Historia en tinta van con animación de código, la historia va en Flow
+export const ESCENA_DE_HOY = /\b(mexican|modern|today|office|apartment|smartphone|cell ?phone|laptop|computer|car|kitchen|living room|school uniform|t-shirt|jeans|sofa|couch|tv)\b/i;
+export function elegirAnimadas(id, { proporcion = 1 / 3, max = Infinity, soloHistoria = false } = {}) {
   const g = leer(id, "guion.json"); if (!g) throw new Error("No hay guion.");
+  if (soloHistoria) { // 17 dic 2026 (Richie: «como el de Diógenes y Alejandro»): toda la parte histórica animada en Flow
+    let n = 0;
+    g.escenas.forEach((e, k) => { const hist = !ESCENA_DE_HOY.test(String(e.flowPrompt || "")) && IMG_ESCENA(id, k + 1); e.animar = !!(hist && ++n <= max); });
+    guardar(id, "guion.json", g);
+    return Math.min(n, max);
+  }
   if (g.escenas.some((e) => e.animar)) { // las marcadas en el guion mandan (con tope en el híbrido)
     let n = 0; g.escenas.forEach((e) => { if (e.animar && ++n > max) e.animar = false; }); if (n > max) guardar(id, "guion.json", g);
     return Math.min(n, max);

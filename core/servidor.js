@@ -83,7 +83,7 @@ async function hacerTodoProyecto(id, b = {}) {
       const hibrido = est?.animar === "hibrido";
       if (hibrido && HIS.flowSinCreditosReciente()) emitir({ id, paso: "fondo", msg: "Flow no tiene créditos de video: todo el video va animado con código." });
       else if (est?.animar && b?.animar !== false) {
-        try { HIS.elegirAnimadas(id, hibrido ? { max: est.animarMax || 2, proporcion: 0.2 } : {}); await HIS.animarEscenas(id, avF); }
+        try { HIS.elegirAnimadas(id, hibrido ? { max: est.animarMax || 2, proporcion: 0.2, soloHistoria: !!est.animarHistoria } : {}); await HIS.animarEscenas(id, avF); }
         catch (e) { console.error("Animar", e.message); emitir({ id, paso: "fondo", estado: "error", msg: `No salieron las animaciones de Flow (${e.message}); esas escenas van con movimiento de cámara.` }); }
       }
     });

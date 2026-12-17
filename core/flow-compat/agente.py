@@ -12,6 +12,7 @@ La fábrica copia este archivo a flow_provider/ de Google Flow Skill y engancha:
 
 Si Google vuelve a cambiar la página, aquí están todos los selectores del Flow nuevo juntos.
 """
+import time
 import re
 
 SEL_PANEL_AGENTE = "flow-agent-panel"
@@ -304,14 +305,35 @@ async def _adjuntar(page, ruta: str) -> None:
 
     async def elegir(espera_ms):
         await abrir()
+        # 17 dic 2026: después de subir, el menú se queda en «Cargas» (otra lista); se regresa a «Todos» antes de buscar
+        try:
+            todos = pop.locator("flow-add-menu-side-nav mat-list-item, flow-add-menu-side-nav a, flow-add-menu-side-nav button").filter(
+                has_text=re.compile(r"^\s*(Todos|All)\s*$", re.I)).first
+            if await todos.count() > 0:
+                await todos.click(timeout=3_000)
+                await page.wait_for_timeout(400)
+        except Exception:
+            pass
         buscar = pop.locator("input.search-input, input[type='text']").first
         if await buscar.count() > 0:
             await buscar.fill(base)
         fila = pop.get_by_role("option").filter(has_text=re.compile(r"^\s*" + re.escape(base), re.I)).first
-        try:
-            await fila.wait_for(state="visible", timeout=espera_ms)
-        except Exception:
-            return False
+        hasta = time.monotonic() + espera_ms / 1000
+        while True:
+            try:
+                await fila.wait_for(state="visible", timeout=min(6_000, espera_ms))
+                break
+            except Exception:
+                if time.monotonic() > hasta:
+                    return False
+                # la lista no se refresca sola con lo recién subido: se cierra y se vuelve a abrir el menú
+                try:
+                    await page.keyboard.press("Escape"); await page.wait_for_timeout(800)
+                    await abrir()
+                    if await buscar.count() > 0:
+                        await buscar.fill(""); await buscar.fill(base)
+                except Exception:
+                    pass
         await fila.click()  # en este menú el clic la adjunta directo
         await page.wait_for_timeout(1000)
         if await imgs.count() <= antes and await pop.is_visible():
