@@ -128,15 +128,17 @@ def main():
     pers = []
     if alfa is not None:
         pers, alfa = personajes(alfa, int(cfg.get("semilla", 7)))
-    bg = fondo_limpio(img, alfa) if pers else img
+    # peso del movimiento: máscara de los personajes muy difuminada (se apaga suave hacia el fondo)
+    peso = None
+    if pers:
+        k = int(max(sh, sw) * 0.035) | 1
+        peso = cv2.GaussianBlur(cv2.erode(alfa, np.ones((9, 9), np.uint8)), (k, k), 0)
+        peso = np.clip(peso * 1.15, 0, 1).astype(np.float32)
     imgf = img.astype(np.float32)
-    bgf = bg.astype(np.float32)
+
 
     # rejilla base del warp de personajes (resolución de la imagen fuente: barato)
     yy, xx = np.mgrid[0:sh, 0:sw].astype(np.float32)
-    # «tela»: ruido lento que ondula un poco ropa y pelo (solo dentro de los personajes)
-    tela = [ruido(sh // 8, sw // 8, rnd, 3, 3) for _ in range(2)]
-    tela = [cv2.resize(t, (sw, sh), interpolation=cv2.INTER_CUBIC) * 2 - 1 for t in tela]
 
     # cámara: el fondo se mueve poco, los personajes un poco más (paralaje)
     cam = cfg.get("camara", "acercar")
@@ -188,38 +190,30 @@ def main():
         p = f / max(1, T - 1)
         # --- personajes: respiran y se balancean anclados en los pies
         if pers:
+            # 17 dic 2026 (Richie: «se mueven como temblando y agarra parte del fondo»): ya no se recorta al personaje en
+            # otra capa. Se deforma la imagen ENTERA con un campo suave que es fuerte en el cuerpo y se apaga poco a poco
+            # hacia afuera (peso = máscara muy difuminada): sin orillas, sin pedazos de fondo que se mueven aparte.
             mx = np.zeros((sh, sw), np.float32)
             my = np.zeros((sh, sw), np.float32)
             for c in pers:
                 y0 = max(0, c["y"] - 20); y1 = min(sh, c["pie"] + 4)
                 x0 = max(0, int(c["x"]) - 40); x1 = min(sw, int(c["x"] + c["w"]) + 40)
                 ry = np.clip((c["pie"] - yy[y0:y1, x0:x1]) / max(1, c["h"]), 0, 1.15)  # 0 pies → 1 cabeza
-                w = 2 * math.pi * 0.42 * c["vel"]
-                sway = 0.016 * c["h"] * math.sin(w * t + c["fase"]) * c["lado"]
-                resp = 0.010 * c["h"] * (0.5 + 0.5 * math.sin(2 * w * t + c["fase"]))
+                w = 2 * math.pi * 0.22 * c["vel"]  # lento: respiración, no temblor
+                sway = 0.007 * c["h"] * math.sin(w * t + c["fase"]) * c["lado"]
+                resp = 0.006 * c["h"] * (0.5 + 0.5 * math.sin(2 * w * t + c["fase"]))
                 cabeza = np.clip((ry - 0.72) / 0.28, 0, 1)
-                nod = 0.006 * c["h"] * math.sin(1.7 * w * t + c["fase"] + 1)
-                # el mapa dice de dónde viene cada pixel: se resta el movimiento
+                nod = 0.004 * c["h"] * math.sin(1.5 * w * t + c["fase"] + 1)
                 mx[y0:y1, x0:x1] -= sway * ry ** 1.6 + 0.4 * nod * cabeza * c["lado"]
                 my[y0:y1, x0:x1] += resp * ry + nod * cabeza
-            fl = 1.6 * math.sin(t * 2.1)
-            mx += tela[0] * fl * (alfa > 0.1)
-            my += tela[1] * 0.6 * fl * (alfa > 0.1)
-            src_x, src_y = xx + mx, yy + my
-            fg = cv2.remap(imgf, src_x, src_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-            a = cv2.remap(alfa, src_x, src_y, cv2.INTER_LINEAR, borderValue=0)
-            zb, dxb, dyb = camara(p, 1.0)
-            zf, dxf, dyf = camara(p, 1.45)
+            mx *= peso; my *= peso
+            src = cv2.remap(imgf, xx + mx, yy + my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
             if atm["cielo"]:
                 desl = t * 7.0
-                movido = cv2.warpAffine(bgf, np.float32([[1, 0, desl], [0, 1, 0]]), (sw, sh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-                bgx = bgf * (1 - cielo_k) + movido * cielo_k
-            else:
-                bgx = bgf
-            B = cv2.warpAffine(bgx, afin(zb, dxb, dyb), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-            F = cv2.warpAffine(fg, afin(zf, dxf, dyf), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-            A = cv2.warpAffine(a, afin(zf, dxf, dyf), (W, H), flags=cv2.INTER_LINEAR, borderValue=0)[..., None]
-            out = B * (1 - A) + F * A
+                movido = cv2.warpAffine(src, np.float32([[1, 0, desl], [0, 1, 0]]), (sw, sh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+                src = src * (1 - cielo_k) + movido * cielo_k
+            zb, dxb, dyb = camara(p, 1.2)
+            out = cv2.warpAffine(src, afin(zb, dxb, dyb), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         else:
             zb, dxb, dyb = camara(p, 1.25)
             out = cv2.warpAffine(imgf, afin(zb, dxb, dyb), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
