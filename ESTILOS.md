@@ -35,6 +35,7 @@ Mientras no tenga `plantilla.html`, o si tiene `"estado": "pronto"`, sale en el 
   "preparar": "mapas",      // paso extra antes del render (core/<nombre>.js), p. ej. bajar teselas de satélite
   "render": "ffmpeg",       // estilos de imagen fija por escena (preparar "historia"): render directo con ffmpeg, sin navegador (videos largos)
   "vozSeguida": true,       // escenas de 1-2 s: varias en una sola toma de voz (la voz no sale cortada)
+  "velocidadVoz": 1.12,     // acelera la voz de corrido sin cambiar el tono (1 = normal)
   "fps": 60,                // estilos de navegador: cuadros por segundo (si no, FPS del .env)
   "todasLasMarcas": true, "marcas": { "levania": { "color": "#C4837A" } }, "vozPorMarca": { "monarca": "reflexion-estatuas" },  // un estilo para varias marcas
   "portadaEn": 1.5,

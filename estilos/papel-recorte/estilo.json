@@ -38,6 +38,7 @@
   "animar": "hibrido",
   "animarMax": 4,
   "vozSeguida": true,
+  "velocidadVoz": 1.12,
   "inicioVoz": 0.1,
   "pausaEntreEscenas": 0.12,
   "colaFinal": 1.1,
@@ -95,15 +96,15 @@
       "clave": "fluidez",
       "nombre": "Fluidez",
       "valores": {
-        "60": "60 cuadros (como la referencia)",
-        "30": "30 cuadros (la mitad de tiempo)"
+        "alta": "60 cuadros (como la referencia)",
+        "media": "30 cuadros (la mitad de tiempo)"
       }
     }
   ],
   "sonido": {
     "ambiente": "oscuro",
-    "volumenAmbiente": 0.3,
-    "volumenMusica": 0.62,
+    "volumenAmbiente": 0.5,
+    "volumenMusica": 0.85,
     "porPantalla": true,
     "tramos": true,
     "golpesEn": [],

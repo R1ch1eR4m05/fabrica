@@ -92,7 +92,7 @@ export async function render(id, avisar = () => {}) {
   const dir = dirProyecto(id);
   const tmp = path.join(dir, "_render"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
   // Papel y recorte va a 60 cuadros (el corte que atraviesa la pantalla se nota a 30); en el panel se puede bajar a 30
-  const fps = (!estilo.render && (Number((proyecto.opciones || {}).fluidez) || estilo.fps)) || CFG.fps;
+  const fps = (!estilo.render && ({ alta: 60, media: 30 }[(proyecto.opciones || {}).fluidez] || estilo.fps)) || CFG.fps;
   const portadaEn = estilo.recortes ? Math.min(tiempos.duracion - 0.2, (await import("./recortes.js")).armar(guion, tiempos)[0].tk + 0.5) : estilo.portadaEn ?? 1.2;
   const total = Math.ceil(tiempos.duracion * fps);
   const hilos = Math.min(CFG.hilos, Math.max(1, Math.floor(total / 60)));

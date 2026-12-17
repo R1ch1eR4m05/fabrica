@@ -121,10 +121,18 @@ function foto(c, M, p, e, g) {
     c.restore();
   }
 }
+// luz pareja: las imágenes de Flow vienen unas muy claras y otras muy oscuras (se mide una vez, en la zona iluminada)
+const luces = {};
+function brilloDe(n, im) {
+  if (luces[n]) return luces[n];
+  const c = document.createElement("canvas"); c.width = 54; c.height = 96; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 54, 96); const d = x.getImageData(0, 0, 54, 96).data, v = [];
+  for (let i = 0; i < d.length; i += 4) { const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; if (l > 28) v.push(l); } v.sort((a, b) => a - b);
+  return (luces[n] = Math.max(0.6, Math.min(1.35, 168 / Math.max(60, v[Math.floor(v.length * 0.85)] || 168))));
+}
 function fondoImagen(c, M, p, e, g, m) {
   const W = M.W, H = M.H, im = img[p.n], s = Math.max(W / im.width, H / im.height) * (1.04 + 0.03 * e + (p.acto === "acerca" ? 0.14 * E3((g + 0.2) / 0.5) : 0)), w = im.width * s, h = im.height * s, propio = p.color === "propio";
-  c.fillStyle = "#08060a"; c.fillRect(0, 0, W, H); c.filter = propio ? "none" : m === "oscuro" ? "grayscale(1) brightness(1.15) contrast(1.2)" : "grayscale(1) contrast(1.12)"; c.drawImage(im, (W - w) / 2, (H - h) / 2 + H * 0.03, w, h); c.filter = "none";
-  if (m === "oscuro" && !propio) { c.globalCompositeOperation = "color"; c.fillStyle = col.oscuro; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over"; }
+  c.fillStyle = "#08060a"; c.fillRect(0, 0, W, H); const lz = brilloDe(p.n, im); c.filter = propio ? "none" : `grayscale(1) brightness(${(m === "oscuro" ? lz : Math.min(1.1, lz * 1.1)).toFixed(2)}) contrast(1.15)`; c.drawImage(im, (W - w) / 2, (H - h) / 2 + H * 0.03, w, h); c.filter = "none";
+  if (m === "oscuro" && !propio) { c.globalCompositeOperation = "color"; c.fillStyle = col.oscuro; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "multiply"; c.fillStyle = col.claro; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over"; } // las luces también quedan teñidas, nunca en blanco
   let q = c.createLinearGradient(0, 0, 0, H * 0.52); q.addColorStop(0, `rgba(8,5,10,${m === "oscuro" ? 0.92 : 0.8})`); q.addColorStop(1, "rgba(8,5,10,0)"); c.fillStyle = q; c.fillRect(0, 0, W, H);
   if (m === "oscuro") { q = c.createRadialGradient(W / 2, H * 0.6, W * 0.3, W / 2, H * 0.6, H * 0.62); q.addColorStop(0, "rgba(0,0,0,0)"); q.addColorStop(1, "rgba(4,2,6,.85)"); c.fillStyle = q; c.fillRect(0, 0, W, H); }
   if (p.acto === "apaga" && g > 0) { c.fillStyle = `rgba(4,3,6,${0.82 * E5(g / 0.12)})`; c.fillRect(0, 0, W, H); }

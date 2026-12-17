@@ -166,14 +166,15 @@ export async function hacerVoz(id, avisar = () => {}, opciones = {}) {
     const decir = (ks) => ks.map((k) => textoEscena(escenas[k])).filter(Boolean).join(" ");
     for (const [j, ks] of tomas.entries()) {
       const texto = decir(ks); if (!ks.length) continue;
-      const { dicho, mapa } = paraDecir(texto, dic), clave = crypto.createHash("sha1").update([dicho, vozId, modeloBueno || modelo].join("|")).digest("hex").slice(0, 16);
+      const { dicho, mapa } = paraDecir(texto, dic), vel = Math.max(0.8, Math.min(1.3, +(guion.velocidadVoz ?? estilo.velocidadVoz ?? 1) || 1));
+      const clave = crypto.createHash("sha1").update([dicho, vozId, modeloBueno || modelo, vel].join("|")).digest("hex").slice(0, 16);
       const fWav = path.join(dirCache, `t${clave}.wav`), fJson = path.join(dirCache, `t${clave}.json`);
       let toma = null; try { toma = JSON.parse(fs.readFileSync(fJson, "utf8")); } catch {}
       if (texto && !(toma && fs.existsSync(fWav) && soloEsc && !ks.some((k) => soloEsc.has(k)))) {
         avisar({ paso: "voz", progreso: j / tomas.length, msg: `Voz: toma ${j + 1} de ${tomas.length} (${ks.length} pantallas de corrido)` });
         const mp3 = path.join(tmp, `t${j}.mp3`), al = await sintetizar(modelo, vozId, dicho, tomas[j - 1] ? decir(tomas[j - 1]) : null, tomas[j + 1] ? decir(tomas[j + 1]) : null, mp3);
-        await ffmpeg(["-y", "-i", mp3, "-ar", String(SR), "-ac", "1", fWav]);
-        const ini = al.character_start_times_seconds, fin = al.character_end_times_seconds, d = await duracion(fWav);
+        await ffmpeg(["-y", "-i", mp3, "-ar", String(SR), "-ac", "1", ...(vel !== 1 ? ["-af", `atempo=${vel}`] : []), fWav]); // un poco más ágil sin cambiar el tono
+        const ini = al.character_start_times_seconds.map((x) => x / vel), fin = al.character_end_times_seconds.map((x) => x / vel), d = await duracion(fWav);
         toma = { clave, texto, dur: d, palabras: mapa.map((p) => ({ w: p.w, t0: ini[p.i] ?? 0, t1: fin[Math.min(p.f, fin.length - 1)] ?? d })) };
         fs.writeFileSync(fJson, JSON.stringify(toma));
       } else if (texto) reusadas++;
