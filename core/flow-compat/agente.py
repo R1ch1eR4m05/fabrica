@@ -455,3 +455,63 @@ async def descargar_imagen_directa(page, card, output_path: str):
         print(f"  [download] OK: imagen bajada directo ({r.get('tipo')}, {len(datos) // 1024} KB) → {output_path}")
         return output_path
     return None
+
+
+# ---------------- descarga de videos (17 dic 2026) ----------------
+# En el Flow nuevo la tarjeta de video solo trae la miniatura; el <video src="…/asb/…"> aparece al pasar el mouse.
+# La descarga por el menú (Descargar → 720p) ya no dispara el evento de descarga, y la skill tomaba la primera
+# tarjeta de la cuadrícula (podía ser la imagen subida). Aquí se busca la tarjeta de VIDEO, se espera a que termine,
+# se le pasa el mouse y se baja el MP4 con la sesión del navegador.
+async def descargar_video_directo(page, output_path: str, espera_s: int = 420):
+    import asyncio
+    from pathlib import Path
+    sel = "flow-tile-container:has(flow-video-tile), flow-grid-tile-container:has(flow-video-tile)"
+    inicio = time.monotonic()
+    while time.monotonic() - inicio < espera_s:
+        card = page.locator(sel).first
+        try:
+            await card.wait_for(state="visible", timeout=15_000)
+        except Exception:
+            print("  [download] Aún no aparece la tarjeta del video…")
+            continue
+        try:
+            txt = await card.inner_text(timeout=3_000)
+        except Exception:
+            txt = ""
+        if re.search(r"\b\d{1,3}\s?%", txt):
+            print(f"  [download] Video en proceso en Flow ({re.search(r'\d{1,3}\s?%', txt).group(0)}, {int(time.monotonic() - inicio)} s)…")
+            await asyncio.sleep(6)
+            continue
+        try:
+            await card.scroll_into_view_if_needed(timeout=5_000)
+            await card.hover(timeout=5_000)
+        except Exception:
+            pass
+        await asyncio.sleep(1.5)
+        vid = card.locator("video").first
+        url = ""
+        if await vid.count() > 0:
+            url = await vid.get_attribute("src") or await page.evaluate("(v) => v.currentSrc || v.src", await vid.element_handle()) or ""
+        if not url.startswith("http"):
+            # sin <video> todavía: se mueve el mouse fuera y otra vez dentro
+            try:
+                await page.mouse.move(5, 5); await asyncio.sleep(0.5); await card.hover(timeout=5_000)
+            except Exception:
+                pass
+            await asyncio.sleep(3)
+            continue
+        try:
+            resp = await page.request.get(url, timeout=120_000)
+            body = await resp.body() if resp.ok else b""
+        except Exception as e:
+            print(f"  [download] No se pudo bajar el video ({e}); reintento…")
+            await asyncio.sleep(4)
+            continue
+        if len(body) < 50_000:
+            await asyncio.sleep(4)
+            continue
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(output_path).write_bytes(body)
+        print(f"  [download] OK: video bajado directo ({len(body) // 1024} KB) → {output_path}")
+        return output_path
+    return None

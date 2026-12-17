@@ -151,6 +151,23 @@ const PARCHES = [
         if _directa:
             return _directa
 `],
+  // 17 dic 2026: videos también directo (la skill ya traía el parche de imágenes)
+  ["flow_provider/download.py", [`    if not is_video:
+        from .agente import descargar_imagen_directa
+        _directa = await descargar_imagen_directa(page, card, output_path)
+        if _directa:
+            return _directa
+`], `    if not is_video:
+        from .agente import descargar_imagen_directa
+        _directa = await descargar_imagen_directa(page, card, output_path)
+        if _directa:
+            return _directa
+    else:
+        from .agente import descargar_video_directo
+        _directa = await descargar_video_directo(page, output_path)
+        if _directa:
+            return _directa
+`],
   // reparto fijo: el lote entra al proyecto de Flow de la marca (donde viven los personajes) en vez de crear uno nuevo
   ["flow.py", [`    await flow.startup()
     try:
