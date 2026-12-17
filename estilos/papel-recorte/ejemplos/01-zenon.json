@@ -1,0 +1,261 @@
+{
+  "titulo": "Por qué Zenón decía que naufragar fue su mejor viaje",
+  "formato": "9:16",
+  "duracion": "corto",
+  "nicho": "monarca",
+  "idea": "Zenón lo pierde todo en un naufragio y funda el estoicismo",
+  "opciones": {},
+  "guion": {
+    "titulo": "Por qué Zenón decía que naufragar fue su mejor viaje",
+    "gancho": "Este hombre lo perdió *todo*.",
+    "color": "#6A2470",
+    "palabrasFondo": [
+      "ΖΗΝΩΝ",
+      "ΣΤΟΑ",
+      "ΑΘΗΝΑ"
+    ],
+    "escenas": [
+      {
+        "tipo": "pantalla",
+        "tramo": "problema",
+        "voz": "Este hombre lo perdió todo.",
+        "clave": "todo",
+        "modo": "papel",
+        "acto": "acerca",
+        "sonido": "impacto-1",
+        "flowPrompt": "ancient Greek marble bust of a thin bearded man with short curly hair and a draped tunic, stern look",
+        "buscar": "bearded greek bust",
+        "animar": true,
+        "animacion": "the marble bust slowly turns its head and looks straight at the camera"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "problema",
+        "voz": "Se llamaba Zenón.",
+        "clave": "Zenón",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "impacto-2",
+        "misma": true,
+        "piezas": "papeles"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "problema",
+        "voz": "Vendía un tinte morado,",
+        "clave": "morado",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "papel",
+        "flowPrompt": "ancient ceramic amphora spilling thick dye, full object",
+        "buscar": "amphora dye"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "problema",
+        "voz": "de lo más caro del mundo antiguo.",
+        "clave": "caro",
+        "modo": "papel",
+        "acto": "llueve",
+        "sonido": "monedas",
+        "flowPrompt": "open human hand made of marble holding ancient coins",
+        "buscar": "marble hand coins",
+        "piezas": "monedas"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "problema",
+        "voz": "Y su barco se hundió.",
+        "clave": "hundió",
+        "modo": "foto",
+        "acto": "rompe",
+        "sonido": "madera",
+        "flowPrompt": "ancient wooden merchant ship breaking apart in a violent storm near a rocky coast",
+        "buscar": "ancient ship storm"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "problema",
+        "voz": "Llegó a Atenas sin nada.",
+        "clave": "nada",
+        "modo": "papel",
+        "acto": "cae",
+        "sonido": "puerta",
+        "flowPrompt": "empty old wooden chest, open lid, nothing inside",
+        "buscar": "empty wooden chest"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "secreto",
+        "voz": "Entró a una librería",
+        "clave": "librería",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "papel",
+        "flowPrompt": "stack of ancient papyrus scrolls tied with string",
+        "buscar": "papyrus scrolls",
+        "piezas": "papeles"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "secreto",
+        "voz": "y leyó sobre Sócrates.",
+        "clave": "Sócrates",
+        "modo": "papel",
+        "acto": "acerca",
+        "sonido": "impacto-3",
+        "flowPrompt": "ancient marble bust of Socrates, bald, broad nose, full beard",
+        "buscar": "socrates bust"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "pregunta",
+        "voz": "¿Dónde hay hombres así?",
+        "clave": "así",
+        "modo": "papel",
+        "acto": "voltea",
+        "sonido": "carta",
+        "flowPrompt": "old empty wooden chair, front view",
+        "buscar": "empty chair",
+        "pausa": 0.5
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "revelacion",
+        "voz": "El librero señaló la puerta.",
+        "clave": "puerta",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "puerta",
+        "flowPrompt": "marble hand and forearm pointing with the index finger to the right",
+        "buscar": "marble hand pointing"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "revelacion",
+        "voz": "Años después,",
+        "clave": "después",
+        "modo": "papel",
+        "acto": "gira",
+        "sonido": "impacto-1",
+        "flowPrompt": "antique wooden hourglass with sand falling, full object",
+        "buscar": "antique hourglass"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "nombre",
+        "voz": "Zenón fundó el estoicismo.",
+        "clave": "estoicismo",
+        "modo": "oscuro",
+        "acto": "acerca",
+        "sonido": "impacto-2",
+        "flowPrompt": "close portrait of an ancient marble statue of a bearded philosopher, intense eyes",
+        "buscar": "philosopher statue dark",
+        "animar": true,
+        "animacion": "slow light sweep across the marble face, the eyes open"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "revelacion",
+        "voz": "La escuela de Marco Aurelio.",
+        "clave": "Marco Aurelio",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "metal",
+        "flowPrompt": "ancient marble bust of Roman emperor Marcus Aurelius, curly hair and beard, cape",
+        "buscar": "marcus aurelius bust",
+        "piezas": "hojas"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "revelacion",
+        "voz": "Y decía algo que cuesta creer:",
+        "clave": "creer",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "impacto-3",
+        "flowPrompt": "marble statue of a young man holding one finger to his lips, silence gesture, half body",
+        "buscar": "statue finger lips",
+        "animar": true,
+        "animacion": "the statue slowly raises one finger to its lips"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "revelacion",
+        "voz": "naufragar fue su mejor viaje.",
+        "clave": "mejor viaje",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "madera",
+        "flowPrompt": "small ancient wooden sailing ship model with one sail, full object, side view",
+        "buscar": "wooden ship model"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "cierre",
+        "voz": "Tal vez este año tú también naufragaste.",
+        "clave": "naufragaste",
+        "modo": "completa",
+        "acto": "aparece",
+        "sonido": "apagon",
+        "flowPrompt": "man seen from behind sitting alone on a chair in an empty closed shop",
+        "buscar": "man alone shop"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "cierre",
+        "voz": "Y en tu casa alguien te mira",
+        "clave": "te mira",
+        "modo": "papel",
+        "acto": "aparece",
+        "sonido": "impacto-1",
+        "flowPrompt": "young girl about ten years old looking up, half body, calm serious face, school sweater",
+        "buscar": "girl looking up"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "cierre",
+        "voz": "para aprender qué se hace después.",
+        "clave": "después",
+        "modo": "papel",
+        "acto": "acerca",
+        "sonido": "papel",
+        "flowPrompt": "open human hand offering help, palm up, forearm visible",
+        "buscar": "open hand help",
+        "piezas": "papeles"
+      },
+      {
+        "tipo": "pantalla",
+        "tramo": "cierre",
+        "voz": "Perderlo todo no es el final.",
+        "clave": "no es el final",
+        "modo": "muro",
+        "acto": "aparece",
+        "sonido": "impacto-2"
+      }
+    ],
+    "subir": {
+      "titulos": [
+        "Por qué Zenón decía que naufragar fue su mejor viaje",
+        "Lo que Zenón te diría si este año lo perdiste todo",
+        "La verdad sobre el naufragio que creó el estoicismo"
+      ],
+      "descripcion": "Zenón era un comerciante que lo perdió todo en un naufragio cerca de Atenas. Entró a una librería, leyó sobre Sócrates y terminó fundando el estoicismo. ¿Qué pérdida tuya terminó llevándote a algo mejor?",
+      "hashtags": [
+        "#estoicismo",
+        "#zenon",
+        "#resiliencia"
+      ]
+    },
+    "fuentes": [
+      {
+        "dato": "Diógenes Laercio, Vidas de los filósofos, 7.2-5",
+        "url": "https://www.worldhistory.org/Zeno_of_Citium/"
+      }
+    ],
+    "ganchosPrueba": [
+      "El estoicismo nació de un barco hundido.",
+      "Su mejor viaje fue un naufragio."
+    ]
+  }
+}

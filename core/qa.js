@@ -102,6 +102,10 @@ export async function qaVideo(id, { regenerarMetadatos = false } = {}) {
     const rg = revisarGancho(txt);
     ok("gancho", rg.ok ? `«${txt}» (${rg.formula || "sin fórmula"}).` : `«${txt}»: ${rg.avisos.join(" ")}`, { aviso: !rg.ok, formula: rg.formula });
   }
+  if (est.recortes) { // Papel y recorte: imágenes que faltan, recortes que no salieron, claves que no se dicen
+    const av = leer(id, "recortes/pantallas.json")?.avisos || [];
+    ok("pantallas", av.length ? av.slice(0, 6).join(" ") : "Todas las pantallas con su imagen y su palabra clave.", { aviso: !!av.length });
+  }
   if (!descYT || descYT.length < 30) mal("descripcion", "La descripción de YouTube está vacía o es demasiado corta.");
   else if (!String(c.facebook || "").trim()) mal("descripcion", "El texto de Facebook está vacío.");
   else ok("descripcion", "Descripciones de YouTube y Facebook listas.");

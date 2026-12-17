@@ -91,7 +91,9 @@ export async function render(id, avisar = () => {}) {
   const fmt = FORMATOS[proyecto.formato];
   const dir = dirProyecto(id);
   const tmp = path.join(dir, "_render"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
-  const fps = CFG.fps;
+  // Papel y recorte va a 60 cuadros (el corte que atraviesa la pantalla se nota a 30); en el panel se puede bajar a 30
+  const fps = (!estilo.render && (Number((proyecto.opciones || {}).fluidez) || estilo.fps)) || CFG.fps;
+  const portadaEn = estilo.recortes ? Math.min(tiempos.duracion - 0.2, (await import("./recortes.js")).armar(guion, tiempos)[0].tk + 0.5) : estilo.portadaEn ?? 1.2;
   const total = Math.ceil(tiempos.duracion * fps);
   const hilos = Math.min(CFG.hilos, Math.max(1, Math.floor(total / 60)));
   const t0 = Date.now();
@@ -158,7 +160,10 @@ export async function render(id, avisar = () => {}) {
   const nav = await abrirNavegador();
   let hechos = 0;
   try {
-    if (estilo.preparar === "historia") {
+    if (estilo.recortes) {
+      const { prepararRecortes } = await import("./recortes.js");
+      await prepararRecortes(id, avisar);
+    } else if (estilo.preparar === "historia") {
       const { prepararHistoria } = await import("./historia.js");
       await prepararHistoria(id, avisar);
     }
@@ -174,7 +179,7 @@ export async function render(id, avisar = () => {}) {
       const seg = path.join(tmp, `seg${h}.mp4`); segmentos[h] = seg;
       const pag = await abrirPagina(nav, base, proyecto, fmt);
       const tubo = ffmpegTubo(["-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(fps), "-i", "-",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-r", String(fps), seg]);
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", fps > 40 ? "14M" : "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-r", String(fps), seg]);
       for (let f = desde; f < hasta; f += LOTE) {
         const n = Math.min(LOTE, hasta - f);
         const lote = await pag.evaluate(([t, n, dt]) => window.__frames(t, n, dt, 0.9), [f / fps, n, 1 / fps]);
@@ -198,7 +203,7 @@ export async function render(id, avisar = () => {}) {
 
     // portada + texto para subir
     const pag = await abrirPagina(nav, base, proyecto, fmt);
-    const [b64] = await pag.evaluate(([t]) => window.__frames(t, 1, 0, 0.92), [estilo.portadaEn ?? 1.2]);
+    const [b64] = await pag.evaluate(([t]) => window.__frames(t, 1, 0, 0.92), [portadaEn]);
     fs.writeFileSync(path.join(dir, "portada.jpg"), Buffer.from(b64, "base64"));
   } finally { await nav.close(); s.close(); }
   return await terminar();

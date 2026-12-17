@@ -1,0 +1,128 @@
+{
+  "nombre": "Papel y recorte",
+  "descripcion": "Una idea, una pantalla de 1-2 s: sujeto recortado en blanco y negro sobre papel, palabra clave gigante en un solo color y un golpe en cada palabra importante. Para cualquier marca; imágenes de Flow, voz y efectos de ElevenLabs.",
+  "orden": 3,
+  "formatos": [
+    "9:16"
+  ],
+  "duraciones": {
+    "corto": "25 a 45 segundos (16 a 26 pantallas)"
+  },
+  "tipos": [
+    "pantalla"
+  ],
+  "visuales": [],
+  "camposAvanzados": [
+    "clave",
+    "modo",
+    "acto",
+    "tramo",
+    "sonido",
+    "piezas",
+    "relleno",
+    "tam",
+    "color",
+    "flowPrompt",
+    "buscar",
+    "misma",
+    "animar",
+    "animacion",
+    "pausa"
+  ],
+  "preparar": "historia",
+  "recortes": true,
+  "todasLasMarcas": true,
+  "clipsFlow": "imagen",
+  "banco": true,
+  "sinPexels": true,
+  "animar": "hibrido",
+  "animarMax": 4,
+  "vozSeguida": true,
+  "inicioVoz": 0.1,
+  "pausaEntreEscenas": 0.12,
+  "colaFinal": 1.1,
+  "fps": 60,
+  "portadaEn": 1.2,
+  "estiloVisual": "High-end black and white studio photograph, crisp sculptural light with strong contrast, sharp focus, one single isolated subject fully separated from the background, completely plain flat light gray seamless background, no floor line, no scenery, no other objects",
+  "estiloPorModo": {
+    "foto": "Documentary black and white photograph, strong contrast, fine film grain, clear single focal point, editorial composition",
+    "oscuro": "Dramatic low-key black and white photograph, deep black surroundings, hard side light, intense mood, subject centered in the lower two thirds, dark empty space in the top third",
+    "completa": "Striking black and white editorial photograph, strong contrast, subject fills the lower two thirds of the frame, darker empty space in the top third"
+  },
+  "promptAnimar": "{escena}. The subject performs one clear, strong and visible movement from the very first moment (turns the head, raises the hand, opens, falls, breaks). Static locked camera, no zoom, no cuts. The background stays completely plain flat light gray for the whole clip, nothing else appears. Keep the exact same subject, light and black and white look as the first frame.",
+  "marcas": {
+    "monarca": {
+      "color": "#12685F"
+    },
+    "levania": {
+      "color": "#C4837A"
+    },
+    "sryled": {
+      "color": "#E6194B"
+    },
+    "trauma": {
+      "color": "#B3261E"
+    }
+  },
+  "vozPorMarca": {
+    "monarca": "reflexion-estatuas",
+    "sryled": "corporativo",
+    "trauma": "trauma-zack"
+  },
+  "opciones": [
+    {
+      "clave": "color",
+      "nombre": "Color",
+      "valores": {
+        "marca": "El del guion o la marca",
+        "turquesa": "Turquesa",
+        "purpura": "Púrpura",
+        "verde": "Verde",
+        "azul": "Azul",
+        "terracota": "Terracota",
+        "rojo": "Rojo"
+      }
+    },
+    {
+      "clave": "efectos",
+      "nombre": "Efectos de sonido",
+      "valores": {
+        "si": "Golpe en cada palabra clave (ElevenLabs)",
+        "no": "Solo voz y música"
+      }
+    },
+    {
+      "clave": "fluidez",
+      "nombre": "Fluidez",
+      "valores": {
+        "60": "60 cuadros (como la referencia)",
+        "30": "30 cuadros (la mitad de tiempo)"
+      }
+    }
+  ],
+  "sonido": {
+    "ambiente": "oscuro",
+    "volumenAmbiente": 0.3,
+    "volumenMusica": 0.62,
+    "porPantalla": true,
+    "tramos": true,
+    "golpesEn": [],
+    "efectosPorTipo": {}
+  },
+  "musicaIA": {
+    "prompt": "Cinematic trailer underscore for a fast short documentary: ticking pulse, low tense strings and deep sparse percussion from the first second, building steadily with brass swells and stronger drums to a big heroic resolution in the last third. No vocals, leaves space for a deep narrator voice.",
+    "reusar": true,
+    "parametros": {
+      "animo": "tenso y épico",
+      "ritmo": "medio",
+      "energia": "alta",
+      "instrumentos": [
+        "cuerdas",
+        "percusión",
+        "metales"
+      ]
+    }
+  },
+  "vozSugerida": "Narrador grave con ritmo, frases cortas. Cada marca usa la voz que ya tiene.",
+  "creditos": ""
+}

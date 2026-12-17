@@ -78,7 +78,7 @@ async function clipsConSkill(id, avisar, { soloFaltantes = true, conCuadros = tr
         avisar({ paso: "fondo", progreso: 0.9, msg: `Flow dejó ${faltan.length} sin salir; espero 90 s y reintento (vuelta ${vuelta} de 3)…` });
         await new Promise((r) => setTimeout(r, 90000));
       }
-      const jobs = faltan.map(({ e, n }) => ({ type: "image", name: `escena-${n}`, prompt: `${estilo}. ${sinMenciones(String(e.flowPrompt).trim())} One single continuous image, no collage, no split panels, no inset frames, no text, no letters, no logos, no watermark.` }));
+      const jobs = faltan.map(({ e, n }) => ({ type: "image", name: `escena-${n}`, prompt: `${est?.estiloPorModo?.[e.modo] ? `${est.estiloPorModo[e.modo]}, ${ratio === "16:9" ? "horizontal 16:9 widescreen" : "vertical 9:16"}` : estilo}. ${sinMenciones(String(e.flowPrompt).trim())} One single continuous image, no collage, no split panels, no inset frames, no text, no letters, no logos, no watermark.` }));
       avisar({ paso: "fondo", progreso: 0.02, msg: `Flow: ${jobs.length} imágenes${vuelta > 1 ? ` (vuelta ${vuelta})` : ""}…` });
       let r;
       try { r = await lote(id, `imagenes-${Date.now()}`, jobs, (a) => avisar({ ...a, paso: "fondo" }), { ratio, minutos: Math.max(60, jobs.length * 3) }); }

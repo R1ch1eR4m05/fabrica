@@ -28,6 +28,7 @@ export async function nichoDeProyecto(p) {
   const INV = await import("./investigador.js");
   if (p.nicho) return p.nicho;
   if (p.desdeInvestigacion) try { return INV.nichoDe(INV.leerInvestigacion(p.desdeInvestigacion.archivo)); } catch {}
+  if (leerEstilo(p.estilo)?.todasLasMarcas) return INV.nichoActivo(); // estilo para cualquier marca: no «pertenece» a ninguna
   const deEstilo = INV.listarNichos().map((n) => INV.leerConfig(n.id)).find((c) => (c.estilos || []).includes(p.estilo));
   return deEstilo?.id || INV.nichoActivo();
 }

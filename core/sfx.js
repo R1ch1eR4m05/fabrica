@@ -22,6 +22,21 @@ export const PROMPTS_ELEVEN = {
   // golpe del gancho y cierre
   gancho: "Deep cinematic impact hit with a low sub boom and short dark reverb tail, dramatic trailer hit, clean, no music",
   cierre: "Dark cinematic reverse swell rising slowly into a soft deep low hit, emotional, no music",
+  // Papel y recorte: un golpe por palabra clave, del material de lo que se ve
+  "paso-1": "Very short fast cinematic camera zoom whoosh, punchy airy swoosh, tight, no tail, no music",
+  "paso-2": "Short deep zoom-through transition whoosh with a soft sub drop, fast, clean, no music",
+  "impacto-1": "Tight cinematic trailer hit, deep punchy low drum with short dark tail, single hit, no music",
+  "impacto-2": "Single taiko style trailer impact, dry and heavy, short tail, no music",
+  "impacto-3": "Dark sub bass drop hit with a sharp click transient, cinematic, single hit, no music",
+  papel: "Single sheet of thick paper torn quickly by hand, close microphone, crisp, dry room",
+  metal: "Heavy iron gate slammed shut once, metallic clang with short reverb",
+  madera: "Wooden beam cracking and snapping once, close, dry and loud",
+  monedas: "Handful of metal coins dropping and scattering on a stone floor, close, bright, short",
+  vidrio: "Glass breaking once, sharp shatter, close, short tail",
+  apagon: "Old television switching off, electric power down click with falling tone, short",
+  puerta: "Heavy old wooden door shutting once, deep thud, short room reverb",
+  carta: "Single playing card flipped and slapped on a table, crisp and close",
+  subida: "Short tense cinematic riser building to a sudden stop, one and a half seconds, no music",
 };
 const DIR_EL = path.join(DIR, "eleven");
 // segundo de lo más fuerte del audio (para que caiga justo en el corte)

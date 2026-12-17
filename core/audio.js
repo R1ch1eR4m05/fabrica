@@ -5,8 +5,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { DIR_ESTILOS } from "./config.js";
 import { ffmpeg, duracion } from "./ff.js";
+import "../estilos/papel-recorte/pantallas.js";
 
 const SR = 44100;
+
+// Música por tramos (Papel y recorte): una sola pista cuyo volumen cambia con la historia. Devuelve una expresión de ffmpeg.
+// En «pregunta» la música se corta; en «nombre» hay silencio hasta la palabra clave y ahí entra completa.
+const NIVEL = { problema: 0.42, secreto: 0.16, pregunta: 0, revelacion: 0.8, nombre: 0.9, cierre: 0.7 };
+export function tramosMusica(P, D) {
+  const pts = [[0, NIVEL[P[0]?.tramo] ?? 0.42]], pon = (t, v) => { const a = pts.at(-1); if (Math.abs(a[1] - v) < 0.01) return; const t0 = Math.max(a[0] + 0.01, t - 0.06); pts.push([t0, a[1]], [Math.max(t0 + 0.02, t + 0.06), v]); };
+  for (const p of P) { if (p.tramo === "nombre") { pon(Math.max(p.ini, p.tk - 0.45), 0); pon(p.tk, NIVEL.nombre); } else pon(p.ini, NIVEL[p.tramo]); }
+  let x = String(pts.at(-1)[1]);
+  for (let i = pts.length - 2; i >= 0; i--) { const [a, va] = pts[i], [b, vb] = pts[i + 1]; x = `if(lt(t,${b.toFixed(3)}),${va === vb ? va : `${va}+${(vb - va).toFixed(3)}*(t-${a.toFixed(3)})/${(b - a).toFixed(3)}`},${x})`; }
+  return x;
+}
 
 const SINTE = {
   // ambientes (se generan con la duración del video)
@@ -83,7 +95,8 @@ export async function mezclar({ estilo, guion, tiempos, voz, salida, tmp, dirPro
   const D = tiempos.duracion;
   const entradas = ["-i", voz];
   // ráfaga (video de marca): la música manda y baja sola cuando habla la voz (sidechain)
-  const duck = guion.modo === "rafaga";
+  const pant = s.porPantalla ? globalThis.PANTALLAS.armar(guion, tiempos) : null; // Papel y recorte
+  const duck = guion.modo === "rafaga" || !!pant;
   const filtros = [duck ? "[0]volume=1.0,asplit=2[v0][vsc]" : "[0]volume=1.0[v0]"];
   const etiquetas = ["[v0]"];
   let n = 1;
@@ -106,10 +119,11 @@ export async function mezclar({ estilo, guion, tiempos, voz, salida, tmp, dirPro
     try { const da = await duracion(amb); if (da > 0 && da < D) veces = Math.ceil(D / da); } catch {}
     if (veces > 1) amb = await repetirPista(amb, veces, D, tmp);
     entradas.push("-i", amb);
-    const vol = duck ? (guion.volumenMusica ?? 0.85) : (propia || deBiblioteca) ? (tiempos.sinVoz ? s.volumenMusicaSinVoz ?? 0.9 : s.volumenMusica ?? 0.16) : ((tiempos.sinVoz ? s.volumenSinVoz : null) ?? s.volumenAmbiente ?? 0.35);
+    const vol = duck ? (guion.volumenMusica ?? (pant ? s.volumenMusica : null) ?? 0.85) : (propia || deBiblioteca) ? (tiempos.sinVoz ? s.volumenMusicaSinVoz ?? 0.9 : s.volumenMusica ?? 0.16) : ((tiempos.sinVoz ? s.volumenSinVoz : null) ?? s.volumenAmbiente ?? 0.35);
     // las pistas reales vienen a volúmenes muy distintos (de -7 a -18 LUFS): se igualan antes de bajarlas
     const iguala = propia || deBiblioteca ? "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000," : "";
-    if (duck) filtros.push(`[${n}]atrim=0:${D.toFixed(2)},${iguala}volume=${vol},afade=t=out:st=${Math.max(0, D - 3).toFixed(2)}:d=3[m${n}]`, `[m${n}][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350:makeup=1[v${n}]`);
+    const tramos = pant && s.tramos !== false ? `volume='${tramosMusica(pant, D)}':eval=frame,` : "";
+    if (duck) filtros.push(`[${n}]atrim=0:${D.toFixed(2)},${iguala}volume=${vol},${tramos}afade=t=out:st=${Math.max(0, D - 3).toFixed(2)}:d=3[m${n}]`, `[m${n}][vsc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350:makeup=1[v${n}]`);
     else filtros.push(`[${n}]atrim=0:${D.toFixed(2)},${iguala}volume=${vol},afade=t=out:st=${Math.max(0, D - 3).toFixed(2)}:d=3[v${n}]`);
     etiquetas.push(`[v${n}]`); n++;
   }
@@ -131,6 +145,24 @@ export async function mezclar({ estilo, guion, tiempos, voz, salida, tmp, dirPro
       filtros.push(`[${n}]volume=${s.volumenEfectos ?? 0.7},adelay=${ms}|${ms}[v${n}]`);
       etiquetas.push(`[v${n}]`); n++;
     }
+  }
+
+  // Papel y recorte: un golpe en cada palabra clave, un paso de cámara en cada corte, subida antes de los dos momentos grandes
+  if (pant && opciones.efectos !== "no") {
+    const { planEfectos } = await import("./sfx.js"), extra = [], grandes = pant.filter((p) => ["revelacion", "nombre"].includes(p.tramo) && p.i > 2);
+    const subidas = new Set([grandes.find((p) => p.tramo === "revelacion"), grandes.find((p) => p.tramo === "nombre")].filter(Boolean).map((p) => p.i));
+    let giro = 0;
+    for (const p of pant) {
+      if (p.i && pant[p.i - 1].tramo !== "pregunta") extra.push({ id: `eleven:paso-${(p.i % 2) + 1}`, t: p.ini, dur: 0.6, volumen: s.volumenPaso ?? 0.16 });
+      if (subidas.has(p.i)) extra.push({ id: "eleven:subida", t: p.tk - 0.05, dur: 1.5, volumen: 0.22 });
+      const son = p.sonido === "nada" ? null : globalThis.PANTALLAS.SONIDOS.includes(p.sonido) ? p.sonido : null, fuerte = ["nombre", "revelacion"].includes(p.tramo);
+      if (p.sonido !== "nada") extra.push({ id: `eleven:impacto-${(giro++ % 3) + 1}`, t: p.tk, dur: 1.2, volumen: (s.volumenGolpe ?? 0.34) * (fuerte ? 1.5 : son && !/^impacto/.test(son) ? 0.6 : 1) });
+      if (son && !/^(impacto|subida)/.test(son)) extra.push({ id: `eleven:${son}`, t: p.tk, dur: 1.2, volumen: s.volumenObjeto ?? 0.4 });
+    }
+    let puestos = []; try { puestos = await planEfectos({ volumen: 0.4 }, tiempos, { extra }); } catch (e) { console.warn("  · Efectos por pantalla:", e.message); }
+    // sin ElevenLabs: el golpe sintetizado de la fábrica, para que nunca salga mudo
+    if (!puestos.length) { const f = await sintetizar(tmp, "golpe"); puestos = pant.filter((p) => p.sonido !== "nada").map((p) => ({ archivo: f, inicio: Math.max(0, p.tk), volumen: 0.45 })); }
+    for (const fx of puestos) { entradas.push("-i", fx.archivo); const ms = Math.max(0, Math.round(fx.inicio * 1000)); filtros.push(`[${n}]aresample=${SR},volume=${fx.volumen.toFixed(3)},adelay=${ms}|${ms}[v${n}]`); etiquetas.push(`[v${n}]`); n++; }
   }
 
   // efectos del banco de earshot (si está instalado): golpe en el gancho, whoosh en los cortes, swell al cierre

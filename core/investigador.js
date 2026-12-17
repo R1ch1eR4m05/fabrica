@@ -124,6 +124,15 @@ function sembrar() {
       fs.writeFileSync(f, JSON.stringify(c5, null, 2));
     }
   } catch {}
+  // 17 dic 2026: «Papel y recorte» sirve para cualquier marca: entra una vez en cada nicho que tenga lista de estilos (vacía = todos)
+  try {
+    for (const a of fs.readdirSync(DIR_NICHOS).filter((x) => x.endsWith(".json"))) {
+      const fn = path.join(DIR_NICHOS, a), c = JSON.parse(fs.readFileSync(fn, "utf8"));
+      if (!Array.isArray(c.estilos) || !c.estilos.length || (c.migraciones || []).includes("papel-recorte")) continue;
+      c.estilos = [...new Set([...c.estilos, "papel-recorte"])]; c.migraciones = [...(c.migraciones || []), "papel-recorte"];
+      fs.writeFileSync(fn, JSON.stringify(c, null, 2));
+    }
+  } catch {}
 }
 export const ENFOQUE_MONARCA = "Enfoque (22 nov 2026, por un reel de 29 M de vistas): la filosofía aplicada a la vida diaria de la familia. Cada video parte de una ESCENA CONCRETA de casa (el niño que no lava su plato, el papá que nunca dice te quiero, la pareja que revisa el celular, el hijo adulto que no se va, la suegra, la mesa en silencio) con una opinión firme que algunos discuten, y sube de tono (la escena → en qué se convierte con los años → qué hacer hoy). Que una mamá o un papá se lo mande a su pareja o a su hijo. Nada de filosofía abstracta.";
 export const CIERRE_FUERTE = "Cierre de voz (Monarca, 22 nov 2026): NO pidas que lo compartan, lo envíen, lo etiqueten ni lo comenten (Meta lo castiga, también en el audio). La última frase es una verdad fuerte del mismo tema que dé ganas de mandarlo sola, p. ej. «Lavar un plato no es un castigo. Es su primer ensayo para la vida.»";

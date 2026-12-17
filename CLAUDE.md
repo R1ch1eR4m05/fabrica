@@ -38,6 +38,16 @@ Sigue ESTILOS.md: carpeta nueva con `estilo.json`, `GUION.md`, `plantilla.html` 
 Pruébalo con un proyecto de prueba y `node fabrica.js fotos`, en 9:16 y 16:9. Mira las imágenes y corrige lo que se encime o se salga del cuadro.
 Si el estilo ya existía como "pronto", quítale `"estado": "pronto"`.
 
+## Papel y recorte (`papel-recorte`, 17 dic 2026)
+Shorts para **cualquier marca**: una idea = una pantalla de 1-2 s, sujeto recortado en blanco y negro sobre papel, palabra clave gigante en un solo color y un golpe en esa palabra. Nació de medir el estilo «Smooth» de RUSH (`docs/PAPEL-RECORTE.md`); se copia la forma, nunca sus imágenes ni textos.
+- **Cada escena del guion es una pantalla** (`voz`, `clave`, `modo`, `acto`, `tramo`, `sonido`, `piezas`…). Lee `estilos/papel-recorte/GUION.md` antes de escribir. Flow, el banco, «rehacer escena» y la auditoría funcionan igual que en Historia en tinta.
+- `estilos/papel-recorte/pantallas.js` calcula los tiempos (inicio, palabra clave, fin) y los colores; lo usan la plantilla **y** Node. Si cambias un tiempo, cámbialo ahí.
+- **Voz de corrido** (`"vozSeguida": true` en estilo.json, `core/voz.js`): varias escenas en una sola toma; `pausa` en una escena cierra la toma. Rehacer una escena rehace su toma.
+- **Recortes** (`core/recortes.js` → `proyectos/<id>/recortes/`): foto o clip animado de Flow (cuadro por cuadro; si parpadea usa la foto fija). Un recorte malo sale como foto instantánea; sin imagen, solo papel y palabra. Los avisos salen en el QA («pantallas») y no bloquean.
+- **Audio** (`sonido.porPantalla`, `sonido.tramos` en `core/audio.js`): golpes de ElevenLabs en cada clave (se generan una vez, `cache/sfx/eleven/`) y música con volumen por `tramo`.
+- **Marcas**: color en `estilo.json` → `marcas`; voz en `vozPorMarca` (id del estilo cuya voz usa). El color del guion (`"color": "#…"`) manda sobre el de la marca; el menú del panel manda sobre todo.
+- Nada de temblor: solo deriva lenta.
+
 ## Levania · Datos (`render-datos`)
 - Antes de escribir un guion lee `estilos/render-datos/referencia/LEVANIA-REGLAS.md` (reglas duras de ritmo, embudo, reglas fijas) y `estilos/render-datos/GUION.md`.
 - Las dos versiones de un video (Instagram/Facebook y TikTok/YouTube) son el mismo proyecto con la opción Cierre distinta; la voz del cierre de TikTok va en `vozTT`.

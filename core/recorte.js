@@ -45,7 +45,7 @@ async function abrir(avisar) {
 }
 
 // imagen → máscara PNG en gris (blanco = sujeto) del mismo tamaño que la imagen. Devuelve la ruta o null.
-export async function mascara(imagen, salida, { avisar = () => {} } = {}) {
+export async function mascara(imagen, salida, { avisar = () => {}, guardar = true } = {}) { // guardar:false → no se queda en caché (cuadros de un video)
   const buf = fs.readFileSync(imagen), hash = crypto.createHash("sha1").update(buf).digest("hex").slice(0, 16);
   const guardada = path.join(DIR_MASCARAS, hash + "-v3.png");
   if (fs.existsSync(guardada)) { fs.copyFileSync(guardada, salida); return salida; }
@@ -64,6 +64,7 @@ export async function mascara(imagen, salida, { avisar = () => {} } = {}) {
   fs.mkdirSync(DIR_MASCARAS, { recursive: true });
   await correr(["-f", "rawvideo", "-pix_fmt", "gray", "-s", `${LADO}x${LADO}`, "-i", "-", "-filter_complex", `[0]scale=${dims.w}:${dims.h}:flags=bicubic,lut=c0='clip((val-50)*255/120,0,255)',split[c][a];[c][a]alphamerge,format=rgba`, "-frames:v", "1", "-y", guardada], g);
   fs.copyFileSync(guardada, salida);
+  if (!guardar) fs.rmSync(guardada, { force: true });
   return salida;
 }
 

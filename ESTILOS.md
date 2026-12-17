@@ -34,6 +34,9 @@ Mientras no tenga `plantilla.html`, o si tiene `"estado": "pronto"`, sale en el 
   "camposAvanzados": ["mapa", "banderas"],   // el panel muestra un cuadro JSON por escena para estos campos
   "preparar": "mapas",      // paso extra antes del render (core/<nombre>.js), p. ej. bajar teselas de satélite
   "render": "ffmpeg",       // estilos de imagen fija por escena (preparar "historia"): render directo con ffmpeg, sin navegador (videos largos)
+  "vozSeguida": true,       // escenas de 1-2 s: varias en una sola toma de voz (la voz no sale cortada)
+  "fps": 60,                // estilos de navegador: cuadros por segundo (si no, FPS del .env)
+  "todasLasMarcas": true, "marcas": { "levania": { "color": "#C4837A" } }, "vozPorMarca": { "monarca": "reflexion-estatuas" },  // un estilo para varias marcas
   "portadaEn": 1.5,
   "vozSugerida": "…",
   "creditos": "texto de créditos que va en la descripción, si la música lo pide"

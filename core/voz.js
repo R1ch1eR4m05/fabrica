@@ -47,12 +47,14 @@ let modeloBueno = null; // si el modelo pedido no existe, se usa el estable y se
 const normaliza = (m) => String(m || "").replace(/^eleven_multilingual_v(3|4)$/, "eleven_v$1");
 // un estilo puede usar la voz y el modelo de otro mientras no tenga los suyos ("vozComo" en estilo.json; Historia en tinta = Estatuas)
 const vozComo = (estiloId) => { try { return leerEstilo(estiloId)?.vozComo || null; } catch { return null; } };
-export function modeloDe(estiloId) {
-  const a = leerAjustes(), otro = vozComo(estiloId);
+export function modeloDe(estiloId, nicho) {
+  const a = leerAjustes(), otro = vozMarca(estiloId, nicho) || vozComo(estiloId);
   return normaliza(a.modeloPorEstilo?.[estiloId] || (otro && a.modeloPorEstilo?.[otro]) || a.modeloVoz || CFG.elevenModelo);
 }
-function vozPorDefecto(estiloId) {
-  const a = leerAjustes(), otro = vozComo(estiloId);
+// un estilo para varias marcas toma la voz que ya usa cada una ("vozPorMarca": { monarca: "reflexion-estatuas" }, id de otro estilo)
+const vozMarca = (estiloId, nicho) => { try { return (nicho && leerEstilo(estiloId)?.vozPorMarca?.[nicho]) || null; } catch { return null; } };
+function vozPorDefecto(estiloId, nicho) {
+  const a = leerAjustes(), otro = vozMarca(estiloId, nicho) || vozComo(estiloId);
   return a.vozPorEstilo?.[estiloId] || process.env["VOZ_" + estiloId.toUpperCase().replace(/[^A-Z0-9]/g, "_")] || (otro && (a.vozPorEstilo?.[otro] || vozDeEstilo(otro))) || vozDeEstilo(estiloId);
 }
 export const esGoogle = (m) => /^google_/.test(m);
@@ -128,9 +130,10 @@ export async function hacerVoz(id, avisar = () => {}, opciones = {}) {
   const pausaBase = (guion.pausaEntreEscenas ?? estilo.pausaEntreEscenas ?? 0.5) / ({ rapido: 1.35, pausado: 0.78 }[(proyecto.opciones || {}).ritmo] || 1);
   const dir = dirProyecto(id);
   const tmp = path.join(dir, "_voz"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
-  const vozId = proyecto.vozId || vozPorDefecto(estilo.id);
+  const nicho = estilo.vozPorMarca ? await (await import("./banco.js")).nichoDeProyecto(proyecto).catch(() => proyecto.nicho) : null;
+  const vozId = proyecto.vozId || vozPorDefecto(estilo.id, nicho);
   const sinVoz = proyecto.conVoz === false;          // el usuario eligió video sin voz (solo música)
-  const modelo = modeloDe(estilo.id);
+  const modelo = modeloDe(estilo.id, nicho);
   // modo diálogos (Historia con Flow): hablan los personajes en cada clip de Flow; no se usa ElevenLabs, la pista de voz sale del audio de los clips
   const dialogos = (proyecto.opciones || {}).modo === "dialogos" && !sinVoz;
   const HIS = dialogos ? await import("./historia.js") : null;
@@ -152,7 +155,38 @@ export async function hacerVoz(id, avisar = () => {}, opciones = {}) {
   let t = dialogos ? 0 : (guion.inicioVoz ?? estilo.inicioVoz ?? 0.4); // un respiro al principio (Levania: 0, la voz entra en el primer cuadro)
   if (t > 0) piezas.push(await silencio(tmp, "ini", t));
 
-  for (let k = 0; k < escenas.length; k++) {
+  // voz de corrido (Papel y recorte): las escenas duran 1-2 s; con un audio por escena la voz sale cortada y con silencios.
+  // Se graban varias escenas en una sola toma y los tiempos por letra dicen dónde empieza cada una. Una escena con "pausa"
+  // cierra su toma (así el silencio cae donde se pide). Al rehacer una escena se rehace su toma completa.
+  if (estilo.vozSeguida && !prueba && !dialogos) {
+    const tomas = [[]];
+    escenas.forEach((e, k) => { const a = tomas.at(-1), letras = a.reduce((n, j) => n + textoEscena(escenas[j]).length, 0);
+      if (a.length && letras + textoEscena(e).length > (estilo.vozSeguida === true ? 900 : estilo.vozSeguida)) tomas.push([k]); else a.push(k);
+      if (e.pausa > 0 && k < escenas.length - 1) tomas.push([]); });
+    const decir = (ks) => ks.map((k) => textoEscena(escenas[k])).filter(Boolean).join(" ");
+    for (const [j, ks] of tomas.entries()) {
+      const texto = decir(ks); if (!ks.length) continue;
+      const { dicho, mapa } = paraDecir(texto, dic), clave = crypto.createHash("sha1").update([dicho, vozId, modeloBueno || modelo].join("|")).digest("hex").slice(0, 16);
+      const fWav = path.join(dirCache, `t${clave}.wav`), fJson = path.join(dirCache, `t${clave}.json`);
+      let toma = null; try { toma = JSON.parse(fs.readFileSync(fJson, "utf8")); } catch {}
+      if (texto && !(toma && fs.existsSync(fWav) && soloEsc && !ks.some((k) => soloEsc.has(k)))) {
+        avisar({ paso: "voz", progreso: j / tomas.length, msg: `Voz: toma ${j + 1} de ${tomas.length} (${ks.length} pantallas de corrido)` });
+        const mp3 = path.join(tmp, `t${j}.mp3`), al = await sintetizar(modelo, vozId, dicho, tomas[j - 1] ? decir(tomas[j - 1]) : null, tomas[j + 1] ? decir(tomas[j + 1]) : null, mp3);
+        await ffmpeg(["-y", "-i", mp3, "-ar", String(SR), "-ac", "1", fWav]);
+        const ini = al.character_start_times_seconds, fin = al.character_end_times_seconds, d = await duracion(fWav);
+        toma = { clave, texto, dur: d, palabras: mapa.map((p) => ({ w: p.w, t0: ini[p.i] ?? 0, t1: fin[Math.min(p.f, fin.length - 1)] ?? d })) };
+        fs.writeFileSync(fJson, JSON.stringify(toma));
+      } else if (texto) reusadas++;
+      const ini0 = t; let q = 0;
+      for (const k of ks) { const n = palabrasCon(textoEscena(escenas[k])).length, ws = (toma?.palabras || []).slice(q, q + n).map((p) => ({ w: p.w, t0: ini0 + p.t0, t1: ini0 + p.t1 })); q += n; tiempos.push({ palabras: ws }); }
+      if (texto) { piezas.push(fWav); t += toma.dur; }
+      const pausa = escenas[ks.at(-1)].pausa > 0 ? +escenas[ks.at(-1)].pausa : j < tomas.length - 1 ? pausaBase : 0;
+      if (pausa > 0) { piezas.push(await silencio(tmp, `p${j}`, pausa)); t += pausa; }
+    }
+    // inicio y fin de cada escena a partir de sus palabras (una sin texto toma 1.2 s de la anterior… solo si cabe)
+    tiempos.forEach((x, k) => { x.ini = k ? Math.max(0, (x.palabras[0]?.t0 ?? (tiempos[k - 1].palabras.at(-1)?.t1 ?? 0)) - 0.06) : x.palabras[0]?.t0 ?? t; });
+    tiempos.forEach((x, k) => { x.finVoz = x.palabras.at(-1)?.t1 ?? x.ini; x.fin = tiempos[k + 1]?.ini ?? t; });
+  } else for (let k = 0; k < escenas.length; k++) {
     const e = escenas[k];
     const texto = textoEscena(e);
     const pal = palabrasCon(texto);
