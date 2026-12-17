@@ -27,6 +27,27 @@ def cargar(cfg):
     return img, alfa
 
 
+def sin_margen(img, alfa):
+    """Flow a veces entrega la viñeta con margen de papel: se recorta para que no salga una franja blanca"""
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    H, W = g.shape
+    def lisa(v):  # renglón/columna casi de un solo tono
+        return v.std() < 9
+    t = 0
+    while t < H * 0.12 and lisa(g[t]): t += 1
+    b = H
+    while H - b < H * 0.12 and lisa(g[b - 1]): b -= 1
+    l = 0
+    while l < W * 0.12 and lisa(g[:, l]): l += 1
+    r = W
+    while W - r < W * 0.12 and lisa(g[:, r - 1]): r -= 1
+    if t == 0 and l == 0 and b == H and r == W:
+        return img, alfa
+    m = 4  # un poco más para quitar la orilla del recuadro
+    t, l = min(t + m, H // 4), min(l + m, W // 4); b, r = max(b - m, 3 * H // 4), max(r - m, 3 * W // 4)
+    return img[t:b, l:r].copy(), (alfa[t:b, l:r].copy() if alfa is not None else None)
+
+
 def personajes(alfa, semilla):
     """componentes grandes de la máscara: cada uno se mueve por su cuenta"""
     H, W = alfa.shape
@@ -39,11 +60,15 @@ def personajes(alfa, semilla):
         x, y, w, h, area = st[i]
         if area < 0.012 * W * H or h < 0.12 * H:
             continue
-        out.append(dict(x=x, y=y, w=w, h=h, pie=y + h, cx=x + w / 2,
+        out.append(dict(i=i, x=x, y=y, w=w, h=h, pie=y + h, cx=x + w / 2,
                         fase=rnd.uniform(0, 2 * math.pi), vel=rnd.uniform(0.75, 1.15),
                         lado=rnd.choice([-1, 1])))
     out.sort(key=lambda c: -c["w"] * c["h"])
-    return out[:6]
+    out = out[:6]
+    sel = np.isin(lab, [c["i"] for c in out]).astype(np.uint8)
+    sel = cv2.dilate(sel, np.ones((7, 7), np.uint8))
+    # solo los personajes elegidos se separan; lo demás (multitudes, pedazos sueltos) se queda pintado en el fondo
+    return out, np.clip((alfa - 0.3) / 0.35, 0, 1).astype(np.float32) * sel
 
 
 def fondo_limpio(img, alfa):
@@ -98,8 +123,11 @@ def main():
     N, off, T = int(cfg["frames"]), int(cfg.get("offset", 0)), int(cfg.get("total") or cfg["frames"])
     rnd = np.random.default_rng(int(cfg.get("semilla", 7)))
     img, alfa = cargar(cfg)
+    img, alfa = sin_margen(img, alfa)
     sh, sw = img.shape[:2]
-    pers = personajes(alfa, int(cfg.get("semilla", 7))) if alfa is not None else []
+    pers = []
+    if alfa is not None:
+        pers, alfa = personajes(alfa, int(cfg.get("semilla", 7)))
     bg = fondo_limpio(img, alfa) if pers else img
     imgf = img.astype(np.float32)
     bgf = bg.astype(np.float32)
@@ -143,7 +171,8 @@ def main():
     cielo_k = np.clip((0.30 * sh - yy) / (0.12 * sh), 0, 1)[..., None]
     if alfa is not None:
         cielo_k = cielo_k * (1 - np.clip(cv2.dilate(alfa, np.ones((25, 25), np.uint8)), 0, 1))[..., None]
-    capa_humo = ruido(H // 4, W // 2, rnd, 4, 3) if (atm["humo"] or atm["polvo"]) else None
+    capa_humo = ruido(H // 6, W // 3, rnd, 3, 2) if (atm["humo"] or atm["polvo"]) else None
+    polvo_color = np.array([185, 215, 232], np.float32)  # BGR crema de papel
     tinta = np.array([60, 90, 120] if not atm["calido"] else [40, 110, 190], np.float32)  # BGR ocre / cálido
     motas = rnd.random((atm["motas"], 4)).astype(np.float32)   # x, y, tamaño, fase
     brasas = rnd.random((atm["brasas"], 4)).astype(np.float32)
@@ -202,9 +231,9 @@ def main():
             h1 = np.roll(capa_humo, -sx, axis=1)
             h2 = np.roll(capa_humo[::-1], int(t * 9) % hw, axis=1)
             hm = cv2.resize((h1 * 0.6 + h2 * 0.4), (W, H), interpolation=cv2.INTER_LINEAR)
-            grad = np.linspace(0.35, 1.0, H, dtype=np.float32)[:, None]  # más denso abajo
-            k = (atm["humo"] + atm["polvo"]) * np.clip((hm - 0.35) * 2.2, 0, 1) * grad
-            out = out * (1 - k[..., None]) + (tinta * 1.6 + 60)[None, None, :] * k[..., None]
+            grad = np.clip((np.linspace(0, 1, H, dtype=np.float32) - 0.45) / 0.4, 0, 1)[:, None]  # solo en la parte de abajo
+            k = min(0.35, atm["humo"] + atm["polvo"]) * np.clip((hm - 0.4) * 1.8, 0, 1) * grad
+            out = out * (1 - k[..., None]) + polvo_color[None, None, :] * k[..., None]
         for m in motas:
             x = (m[0] * W + 25 * math.sin(t * 0.6 + m[3] * 6)) % W
             y = (m[1] * H - t * 22 * (0.5 + m[2])) % H
