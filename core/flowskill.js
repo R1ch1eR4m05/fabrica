@@ -42,6 +42,7 @@ export function loginCuenta(n, alTerminar = () => {}) {
   if (!flowSkillListo()) throw new Error("No encuentro Google Flow Skill (FLOW_SKILL_DIR en el .env).");
   if (loginActivo) throw new Error(`Ya hay una ventana de inicio de sesión abierta (cuenta ${loginActivo.n}). Termínala primero.`);
   if (flowActivo && flowActivo.exitCode === null && !flowActivo.killed) throw new Error("Flow está generando ahorita. Espera a que termine para iniciar sesión en otra cuenta.");
+  try { parcharSkill(); } catch {}
   const perfil = perfilDe(n); fs.mkdirSync(perfil, { recursive: true });
   const p = spawn(PY(), ["flow.py", "login"], { cwd: CFG.flowSkillDir, env: { ...process.env, PYTHONIOENCODING: "utf-8", FLOW_CHROME_PROFILE: perfil } });
   loginActivo = { n: Number(n), p };
@@ -63,6 +64,15 @@ export const modelos = () => { const a = leerAjustes(); return { video: a.flowVi
 const COMPAT = path.join(path.dirname(fileURLToPath(import.meta.url)), "flow-compat", "agente.py");
 const VIS = (s) => `", ".join(x.strip() + ":visible" for x in ${s}.split(","))`;
 const PARCHES = [
+  // 17 dic 2026: el login esperaba ver «Proyecto nuevo», que ya no sale en el inicio (pestaña «Flujos rápidos»): nunca detectaba la sesión
+  ["flow.py", [`                ready = await page.get_by_role(
+                    "button", name=re.compile(r"Proyecto nuevo|Nuevo proyecto|New project", re.I)
+                ).count() > 0`],
+    `                ready = (await page.get_by_role(
+                    "button", name=re.compile(r"Proyecto nuevo|Nuevo proyecto|New project", re.I)
+                ).count() > 0) or (await page.get_by_role(
+                    "tab", name=re.compile(r"Proyectos|Projects|Flujos r.pidos", re.I)
+                ).count() > 0) or (await page.locator("button.projects-grid-new-project-button, [role=tab]").count() > 0)`],
   // 14 dic 2026: el inicio de Flow abre en «Flujos rápidos»; «Proyecto nuevo» vive en la pestaña «Proyectos»
   ["flow_provider/project.py", [`    new_btn = page.get_by_role("button", name=NEW_PROJECT_BUTTON).first
     await new_btn.wait_for(state="visible", timeout=45_000)`],
