@@ -17,9 +17,10 @@
     "buscar",
     "camara",
     "misma",
-    "animar"
+    "animar",
+    "animacion"
   ],
-  "animar": false,
+  "animar": "hibrido",
   "preparar": "historia",
   "render": "ffmpeg",
   "clipsFlow": "imagen",
@@ -87,5 +88,8 @@
   "portadaEn": 0.4,
   "vozSugerida": "Hombre, voz grave y cálida de narrador (la misma de Reflexión · Estatuas).",
   "creditos": "",
-  "vozComo": "reflexion-estatuas"
+  "vozComo": "reflexion-estatuas",
+  "animarMax": 2,
+  "animacionCodigo": true,
+  "promptAnimar": "Animate this hand-inked comic illustration with lively but simple cartoon motion: {escena}. The characters move naturally (gestures, facial expression, cloth and hair moving), slight camera push-in, keep the exact same bold black ink outlines, halftone shading, colors and character designs as the first frame, no new characters or objects, no cuts."
 }

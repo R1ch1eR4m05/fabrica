@@ -29,5 +29,5 @@ Lo que funcionó y no se negocia:
 
 ## Imagen y ritmo
 - La fábrica genera una imagen por escena en Flow (Nano Banana, gratis) con el estilo de tinta y la mueve con cámara (acercar, paneos). La escena 1 entra con un empujón rápido.
-- Clips animados de Flow: solo si Richie lo pide (gastan créditos de video); se ponen a mano como `clips/escena-N.mp4`.
+- Animación: todas las imágenes cobran vida con código (el personaje en otra capa que respira y se mueve distinto al fondo, trazo que «hierve», grano). Cuando hay créditos de video de Flow, el gancho y 1 escena clave se animan en Flow (híbrido). Marca `"animar": true` en la escena clave que quieras animada (máximo 2 por video) y, si quieres, `"animacion"` con el movimiento en inglés.
 - Gancho grande en mayúsculas arriba (área segura) mientras se dice la escena 1; después, subtítulos dinámicos de 1-3 palabras con la palabra que suena en amarillo (igual que Trauma).

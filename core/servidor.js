@@ -78,8 +78,12 @@ async function hacerTodoProyecto(id, b = {}) {
       try { await HIS.clipsDeFlow(id, avF, { maxCreditos: Number(b?.flow?.maxCreditos) || 25 }); }
       catch (e) { console.error("Flow", e.message); emitir({ id, paso: "fondo", estado: "error", msg: `Flow falló (${e.message}); ${est?.sinPexels ? "sigo con el banco de imágenes (sin Pexels)" : "sigo con Pexels o dibujos"}.` }); }
       // estilos con animaciones (Filosofía larga): 1 de cada 3 escenas, las de agua, humo, niebla…, se animan en Flow desde su imagen
-      if (est?.animar && b?.animar !== false) {
-        try { HIS.elegirAnimadas(id); await HIS.animarEscenas(id, avF); }
+      // Historia en tinta («animar": "hibrido"): sin créditos de video todo va animado con código (render-ffmpeg);
+      // con créditos, solo el gancho y 1 escena clave van con clip de Flow (animarMax) y el resto con código
+      const hibrido = est?.animar === "hibrido";
+      if (hibrido && HIS.flowSinCreditosReciente()) emitir({ id, paso: "fondo", msg: "Flow no tiene créditos de video: todo el video va animado con código." });
+      else if (est?.animar && b?.animar !== false) {
+        try { HIS.elegirAnimadas(id, hibrido ? { max: est.animarMax || 2, proporcion: 0.2 } : {}); await HIS.animarEscenas(id, avF); }
         catch (e) { console.error("Animar", e.message); emitir({ id, paso: "fondo", estado: "error", msg: `No salieron las animaciones de Flow (${e.message}); esas escenas van con movimiento de cámara.` }); }
       }
     });

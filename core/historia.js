@@ -233,10 +233,13 @@ const IMG_ESCENA = (id, n) => { const d = dirClips(id); if (!fs.existsSync(d)) r
 const MOVIBLE = /water|river|stream|waterfall|lake|pond|rain|mist|fog|cloud|steam|smoke|tea|teapot|cup|candle|lantern|fire|flame|brush|ink|calligraph|writ|leaves|petal|snow|wind|bamboo|rice|field|sunset|sunrise|ripple|reflection|breath|walk|pour|stir/i;
 
 // marca (en guion.json) cuáles animar: 1 de cada 3 aprox., las que más se mueven (agua, vapor, pincel…), sin 3 seguidas
-export function elegirAnimadas(id, { proporcion = 1 / 3 } = {}) {
+export function elegirAnimadas(id, { proporcion = 1 / 3, max = Infinity } = {}) {
   const g = leer(id, "guion.json"); if (!g) throw new Error("No hay guion.");
-  if (g.escenas.some((e) => e.animar)) return g.escenas.filter((e) => e.animar).length;
-  const tope = Math.max(1, Math.round(g.escenas.length * proporcion));
+  if (g.escenas.some((e) => e.animar)) { // las marcadas en el guion mandan (con tope en el híbrido)
+    let n = 0; g.escenas.forEach((e) => { if (e.animar && ++n > max) e.animar = false; }); if (n > max) guardar(id, "guion.json", g);
+    return Math.min(n, max);
+  }
+  const tope = Math.min(max, Math.max(1, Math.round(g.escenas.length * proporcion)));
   const puntos = g.escenas.map((e, k) => ({ k, p: (MOVIBLE.test(String(e.flowPrompt || "")) ? 2 : 0) + (e.misma ? -3 : 0) + (e.tipo === "cierre" ? -1 : 0) + (k % 3 === 0 ? 0.5 : 0) + (k === 0 ? 5 : 0) })) // la escena 1 (gancho) se anima siempre
     .filter((x) => x.p > 0 && IMG_ESCENA(id, x.k + 1)).sort((a, b) => b.p - a.p || a.k - b.k);
   const elegidas = new Set();
@@ -246,7 +249,7 @@ export function elegirAnimadas(id, { proporcion = 1 / 3 } = {}) {
   return elegidas.size;
 }
 
-const promptMovimiento = (g, e) => (e.animacion || `Very subtle, calm natural motion only: ${String(e.flowPrompt || "").replace(/\.$/, "")}. Gentle drifting mist or water ripples, soft light changes, slight breathing and small hand movements if a person is present. Camera almost still, no cuts, no new objects, keep the watercolor ink painting style exactly as in the first frame.`) + " No text, no subtitles.";
+const promptMovimiento = (g, e, est) => est?.promptAnimar ? `${e.animacion || est.promptAnimar.replace("{escena}", String(e.flowPrompt || "").replace(/\.$/, ""))} No text, no subtitles.` : (e.animacion || `Very subtle, calm natural motion only: ${String(e.flowPrompt || "").replace(/\.$/, "")}. Gentle drifting mist or water ripples, soft light changes, slight breathing and small hand movements if a person is present. Camera almost still, no cuts, no new objects, keep the watercolor ink painting style exactly as in the first frame.`) + " No text, no subtitles.";
 
 // cuando Flow dice que no hay créditos de video, se anota y por 24 h no se vuelve a intentar animar (cada intento son ~3 min por escena)
 const AVISO_CREDITOS = () => path.join(RAIZ, "cache", "flow-sin-creditos.json");
@@ -269,7 +272,7 @@ export function sinCreditosFlow(id, nombreLote) {
 
 export async function animarEscenas(id, avisar = () => {}, { soloFaltantes = true } = {}) {
   if (!flowSkillListo()) throw new Error("Animar necesita la skill de Flow (FLOW_SKILL_DIR en el .env de la laptop).");
-  const pr = leer(id, "proyecto.json"), g = leer(id, "guion.json");
+  const pr = leer(id, "proyecto.json"), g = leer(id, "guion.json"), est = leerEstilo(pr.estilo) || {};
   const ratio = pr.formato === "16:9" ? "16:9" : "9:16";
   let faltan = g.escenas.map((e, k) => ({ e, n: k + 1, img: IMG_ESCENA(id, k + 1) })).filter(({ e, n, img }) => e.animar && img && (!soloFaltantes || !fs.existsSync(path.join(dirClips(id), `anim-${n}.mp4`))));
   if (!faltan.length) return { generados: 0, fallos: [], motivo: "No hay escenas marcadas para animar que tengan imagen." };
@@ -278,7 +281,7 @@ export async function animarEscenas(id, avisar = () => {}, { soloFaltantes = tru
   let generados = 0, fallos = [];
   for (let vuelta = 1; vuelta <= 3 && faltan.length; vuelta++) {
     if (vuelta > 1) { avisar({ paso: "fondo", progreso: 0.9, msg: `Flow dejó ${faltan.length} animaciones sin salir; espero 90 s y reintento (vuelta ${vuelta} de 3)…` }); await new Promise((r) => setTimeout(r, 90000)); }
-    const jobs = faltan.map(({ e, n, img }) => ({ type: "video", name: `anim-${n}`, start: img, duration: "8s", prompt: promptMovimiento(g, e) }));
+    const jobs = faltan.map(({ e, n, img }) => ({ type: "video", name: `anim-${n}`, start: img, duration: "8s", prompt: promptMovimiento(g, e, est) }));
     avisar({ paso: "fondo", progreso: 0.02, msg: `Flow: animando ${jobs.length} escenas${vuelta > 1 ? ` (vuelta ${vuelta})` : ""}…` });
     let r; const nombreLote = `animar-${Date.now()}`;
     try { r = await lote(id, nombreLote, jobs, (a) => avisar({ ...a, paso: "fondo" }), { ratio, minutos: Math.max(60, jobs.length * 6) }); }
