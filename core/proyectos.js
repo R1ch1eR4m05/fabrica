@@ -15,7 +15,7 @@ export function slug(txt) {
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "video";
 }
 
-export function crearProyecto({ estilo, titulo, formato = "9:16", duracion = "corto", idea = "", conVoz = true, opciones = {}, segundos = null }) {
+export function crearProyecto({ estilo, titulo, formato = "9:16", duracion = "corto", idea = "", conVoz = true, opciones = {}, segundos = null, nicho = null }) {
   let id = slug(titulo || idea);
   let n = 2;
   while (fs.existsSync(dirProyecto(id))) id = `${slug(titulo || idea)}-${n++}`;
@@ -25,6 +25,7 @@ export function crearProyecto({ estilo, titulo, formato = "9:16", duracion = "co
     creado: new Date().toISOString(),
     estado: { guion: "pendiente", voz: "pendiente", render: "pendiente" },
   };
+  if (nicho) p.nicho = String(nicho);
   guardar(id, "proyecto.json", p);
   return p;
 }
