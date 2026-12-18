@@ -237,11 +237,16 @@ const MOVIBLE = /water|river|stream|waterfall|lake|pond|rain|mist|fog|cloud|stea
 export const ESCENA_DE_HOY = /\b(mexican|modern|today|office|apartment|smartphone|cell ?phone|laptop|computer|car|kitchen|living room|school uniform|t-shirt|jeans|sofa|couch|tv)\b/i;
 export function elegirAnimadas(id, { proporcion = 1 / 3, max = Infinity, soloHistoria = false } = {}) {
   const g = leer(id, "guion.json"); if (!g) throw new Error("No hay guion.");
-  if (soloHistoria) { // 17 dic 2026 (Richie: «como el de Diógenes y Alejandro»): toda la parte histórica animada en Flow
-    let n = 0;
-    g.escenas.forEach((e, k) => { const hist = !ESCENA_DE_HOY.test(String(e.flowPrompt || "")) && IMG_ESCENA(id, k + 1); e.animar = !!(hist && ++n <= max); });
+  if (soloHistoria) { // 17 dic 2026 (Richie: «como el de Diógenes y Alejandro»): la parte histórica animada en Flow
+    // 18 dic 2026 (Richie: «código + pocos créditos de Flow»): si el guion ya marca escenas con animar: true, mandan esas
+    // (hasta `max`); si no, el gancho y la escena histórica del medio. Lo demás va con código.
+    const hist = g.escenas.map((e, k) => (!ESCENA_DE_HOY.test(String(e.flowPrompt || "")) && IMG_ESCENA(id, k + 1) ? k : -1)).filter((k) => k >= 0);
+    let elegidas = g.escenas.map((e, k) => (e.animar ? k : -1)).filter((k) => k >= 0 && IMG_ESCENA(id, k + 1));
+    if (!elegidas.length) elegidas = [...new Set([hist[0], hist[Math.floor(hist.length / 2)], ...hist])].filter((k) => k !== undefined);
+    elegidas = elegidas.slice(0, max);
+    g.escenas.forEach((e, k) => { e.animar = elegidas.includes(k); });
     guardar(id, "guion.json", g);
-    return Math.min(n, max);
+    return elegidas.length;
   }
   if (g.escenas.some((e) => e.animar)) { // las marcadas en el guion mandan (con tope en el híbrido)
     let n = 0; g.escenas.forEach((e) => { if (e.animar && ++n > max) e.animar = false; }); if (n > max) guardar(id, "guion.json", g);

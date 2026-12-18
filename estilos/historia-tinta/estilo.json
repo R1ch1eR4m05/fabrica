@@ -89,7 +89,7 @@
   "vozSugerida": "Hombre, voz grave y cálida de narrador (la misma de Reflexión · Estatuas).",
   "creditos": "",
   "vozComo": "reflexion-estatuas",
-  "animarMax": 9,
+  "animarMax": 2,
   "animacionCodigo": true,
   "promptAnimar": "Animate this hand-inked comic illustration as a short cinematic cartoon shot: {escena}. Strong, purposeful camera move (push-in to the face, dolly back, low-angle tilt up or slow orbit around the characters, pick the one that fits the action), the characters really act: clear body movement, big expressive gestures and facial expressions, mouths moving when they speak, cloth, hair, dust and banners moving. Keep the exact same bold black ink outlines, halftone shading, colors and character designs as the first frame. No new characters, no cuts, no text.",
   "animarHistoria": true

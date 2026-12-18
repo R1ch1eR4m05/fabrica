@@ -123,6 +123,14 @@ function sembrar() {
       c5.migraciones = [...(c5.migraciones || []), "historia-tinta"];
       fs.writeFileSync(f, JSON.stringify(c5, null, 2));
     }
+    // 18 dic 2026 (Richie: «ese estilo [frases] no funciona, queremos probar el tipo Diógenes y Alejandro»): las propuestas
+    // del informe de Muse no traen estilo y caían en Frases; en Monarca ahora caen en Historia en tinta
+    const c6 = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (!(c6.migraciones || []).includes("tinta-por-defecto")) {
+      c6.estiloPorDefecto = "historia-tinta";
+      c6.migraciones = [...(c6.migraciones || []), "tinta-por-defecto"];
+      fs.writeFileSync(f, JSON.stringify(c6, null, 2));
+    }
   } catch {}
   // 17 dic 2026: «Papel y recorte» sirve para cualquier marca: entra una vez en cada nicho que tenga lista de estilos (vacía = todos)
   try {

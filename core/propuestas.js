@@ -30,7 +30,7 @@ export async function crearDesdePropuesta(archivo, n, b = {}) {
       }
       // si Richie eligió otro estilo en "Nuevo video" (p. ej. Filosofía larga para una idea que el investigador propuso en Estatuas), manda el suyo
       const elegidoAMano = b.estilo && !String(b.estilo).startsWith("motion") ? leerEstilo(b.estilo) : null;
-      const pedido = elegidoAMano?.listo ? elegidoAMano : prop.estilo ? leerEstilo(prop.estilo) : null;
+      const pedido = elegidoAMano?.listo ? elegidoAMano : prop.estilo ? leerEstilo(prop.estilo) : cfg.estiloPorDefecto ? leerEstilo(cfg.estiloPorDefecto) : null; // sin estilo: el del nicho (Monarca = Historia en tinta), si no, frases
       const est = pedido?.listo && pedido.tipo !== "motion" ? pedido : leerEstilo("frases-desenfocado");
       const esFrases = est.id === "frases-desenfocado";
       const opciones = b.opciones || { ...(esFrases ? { tema: "noche", letra: "serif" } : Object.fromEntries((est.opciones || []).map((o) => [o.clave, Object.keys(o.valores)[0]]))), ...(cfg.opciones?.[est.id] || {}) };
