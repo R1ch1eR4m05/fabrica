@@ -78,7 +78,13 @@ async function clipsConSkill(id, avisar, { soloFaltantes = true, conCuadros = tr
         avisar({ paso: "fondo", progreso: 0.9, msg: `Flow dejó ${faltan.length} sin salir; espero 90 s y reintento (vuelta ${vuelta} de 3)…` });
         await new Promise((r) => setTimeout(r, 90000));
       }
-      const jobs = faltan.map(({ e, n }) => ({ type: "image", name: `escena-${n}`, prompt: `${est?.estiloPorModo?.[e.modo] ? `${est.estiloPorModo[e.modo]}, ${ratio === "16:9" ? "horizontal 16:9 widescreen" : "vertical 9:16"}` : estilo}. ${sinMenciones(String(e.flowPrompt).trim())} One single continuous image, no collage, no split panels, no inset frames, no text, no letters, no logos, no watermark.` }));
+      // 18 dic 2026 (Richie: «cuando pase eso haz otros intentos diferentes»): Flow rechazó la imagen del gancho de Platón
+      // (golpe a un muchacho). Desde la 2.ª vuelta la escena que no salió se pide con otras palabras (suavizarPrompt),
+      // y en la 3.ª, todavía más neutra; así no se queda con una imagen del banco que no cuenta lo que dice la voz.
+      const textos = {};
+      for (const { e, n } of faltan) textos[n] = vuelta === 1 ? String(e.flowPrompt).trim() : await suavizarPrompt(String(e.flowPrompt).trim(), vuelta - 1);
+      if (vuelta > 1) avisar({ paso: "fondo", progreso: 0.05, msg: `Pido ${faltan.length} imagen(es) otra vez con otras palabras por si Flow las bloqueó…` });
+      const jobs = faltan.map(({ e, n }) => ({ type: "image", name: `escena-${n}`, prompt: `${est?.estiloPorModo?.[e.modo] ? `${est.estiloPorModo[e.modo]}, ${ratio === "16:9" ? "horizontal 16:9 widescreen" : "vertical 9:16"}` : estilo}. ${sinMenciones(textos[n])} One single continuous image, no collage, no split panels, no inset frames, no text, no letters, no logos, no watermark.` }));
       avisar({ paso: "fondo", progreso: 0.02, msg: `Flow: ${jobs.length} imágenes${vuelta > 1 ? ` (vuelta ${vuelta})` : ""}…` });
       let r;
       try { r = await lote(id, `imagenes-${Date.now()}`, jobs, (a) => avisar({ ...a, paso: "fondo" }), { ratio, minutos: Math.max(60, jobs.length * 3) }); }
@@ -188,7 +194,14 @@ async function suavizarPrompt(prompt, intento) {
   if (hayIA()) {
     try { const r = await pedir(SIS, `Attempt ${intento}${intento > 1 ? " (be even more neutral)" : ""}. Shot: ${prompt}`); const t = String(r.texto || "").trim().replace(/^["']|["']$/g, ""); if (t.length > 20) return t; } catch {}
   }
-  return String(prompt).replace(/\b(crying|cries|tears?|screaming|screams?|panic(ked)?|terrified|scared|afraid|danger(ous)?|injur\w*|blood\w*|fight\w*|alone|lost|trapped|pajamas|sleepwear)\b/gi, (w) => ({ crying: "looking sad", cries: "looks sad", scared: "uneasy", afraid: "uneasy", alone: "quiet", lost: "thoughtful", pajamas: "cozy clothes", sleepwear: "cozy clothes" }[w.toLowerCase()] || "calm"));
+  let t = String(prompt).replace(/\b(crying|cries|tears?|screaming|screams?|panic(ked)?|terrified|scared|afraid|danger(ous)?|injur\w*|blood\w*|fight\w*|alone|lost|trapped|pajamas|sleepwear)\b/gi, (w) => ({ crying: "looking sad", cries: "looks sad", scared: "uneasy", afraid: "uneasy", alone: "quiet", lost: "thoughtful", pajamas: "cozy clothes", sleepwear: "cozy clothes" }[w.toLowerCase()] || "calm"));
+  // golpes, castigos, armas, cadenas, ejecuciones y niños en peligro: lo que más rechaza Flow en historias antiguas
+  t = t.replace(/\b(about to )?(strike|striking|hit|hitting|slap\w*|beat\w*|punish\w*|attack\w*)\b/gi, "raising a hand").replace(/\b(slave)\b/gi, "servant")
+    .replace(/\b(young )?(boy|girl|child|kid)\b/gi, "young adult").replace(/\bflinch\w*/gi, "looking down")
+    .replace(/\b(execution|executed?)\b/gi, "public square").replace(/\b(chain\w*|shackle\w*)\b/gi, "ropes").replace(/\b(sword|spear|weapon|knife|dagger)s?\b/gi, "staff")
+    .replace(/\b(dead|death|dying|corpse|poison\w*)\b/gi, "resting");
+  if (intento >= 2) t = t.split(",").slice(0, 3).join(",") + ", calm composition, medium shot, expressive faces";
+  return t;
 }
 
 // lo que sale de Flow entra al banco de imágenes en ese momento (y, con espejo, se manda solo al VPS)

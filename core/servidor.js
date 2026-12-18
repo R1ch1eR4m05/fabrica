@@ -142,7 +142,24 @@ async function siguiente() {
     console.error(`[${id}/${paso}]`, e);
     P.marcar(id, paso, "error", { error: e.message });
     emitir({ id, paso, estado: "error", msg: e.message });
-  } finally { if (actual === mia) { actual = null; siguiente(); } }
+  } finally { if (actual === mia) { actual = null; siguiente(); revisarSuspender(); } }
+}
+
+// 18 dic 2026 (Richie: «voy a dejar trabajando la lap, encárgate de que cuando termine entre en suspensión»):
+// con ajustes.suspenderAlTerminar = true, cuando la fila se vacía se espera 5 min (por si entra algo más o el espejo
+// sigue mandando al VPS) y la laptop se suspende. Es de un solo uso: se apaga al usarse. Solo en Windows.
+let relojSuspender = null;
+function revisarSuspender() {
+  if (actual || fila.length || relojSuspender || !leerAjustes().suspenderAlTerminar || process.platform !== "win32") return;
+  console.log("  La fila terminó: la laptop se suspende en 5 min (suspenderAlTerminar).");
+  relojSuspender = setTimeout(async () => {
+    relojSuspender = null;
+    if (actual || fila.length || !leerAjustes().suspenderAlTerminar) return;
+    guardarAjustes({ suspenderAlTerminar: false });
+    const { spawn } = await import("node:child_process");
+    console.log("  Suspendiendo la laptop…");
+    spawn("powershell.exe", ["-NoProfile", "-Command", "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)"], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+  }, 5 * 60000);
 }
 
 // vigilante: si el trabajo en marcha lleva mucho sin avisar nada (Flow colgado, una descarga que nunca termina…),
